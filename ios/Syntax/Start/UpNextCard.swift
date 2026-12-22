@@ -155,9 +155,9 @@ enum UpNextCopy {
       return raw
     }
     switch delta {
-    case 0: return String(localized: String(localized: "Today"))
-    case 1: return String(localized: String(localized: "Tomorrow"))
-    case -1: return String(localized: String(localized: "Yesterday"))
+    case 0: return String(localized: "Today")
+    case 1: return String(localized: "Tomorrow")
+    case -1: return String(localized: "Yesterday")
     case ..<(-1): return "\(-delta)d overdue"
     default: return raw
     }
