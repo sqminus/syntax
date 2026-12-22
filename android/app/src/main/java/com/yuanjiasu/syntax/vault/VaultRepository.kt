@@ -243,7 +243,6 @@ class VaultRepository(val storage: VaultStorage, private val sdk: WorkoutSdk, pr
             storage.archive("next.md", ".syntax-next-${prepared.id}.md", it)
         }
         prepared.scheduleDate?.let { date ->
-            // The workout is already saved; a schedule.md edited meanwhile keeps its own status.
             try {
                 prepared.scheduleRevision?.let { markScheduled(date, it) }
             } catch (cancelled: CancellationException) {

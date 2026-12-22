@@ -14,7 +14,6 @@ struct WorkoutSuperset: Codable, Equatable, Identifiable {
   var completedThisRound: Set<UInt32> = []
 
   mutating func record(_ exercise: UInt32, remaining: Set<UInt32>) -> (next: UInt32?, rest: Bool) {
-    // Repeating a movement starts a new round without logging anything for its partner.
     if completedThisRound.contains(exercise) { completedThisRound.removeAll() }
     completedThisRound.insert(exercise)
     let index = exercises.firstIndex(of: exercise) ?? 0

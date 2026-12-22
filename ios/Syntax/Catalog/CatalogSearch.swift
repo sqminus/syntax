@@ -78,8 +78,6 @@ enum CatalogSearch {
     var best = candidates.compactMap {
       scoreName($0, equipment: equipment, tokens: tokens, phrase: phrase)
     }.max()
-    // Allow mixed-language tokens to match different fields without promoting
-    // a muscle or equipment match over a direct hit on a name or alias.
     if best == nil, let labels = exercise.labels,
       tokens.allSatisfy({
         $0.count >= minimumSubstringLength($0) && labels.searchFields.contains($0)
@@ -130,7 +128,6 @@ enum CatalogSearch {
     if part == token { return 100 }
     if ExerciseNameIndex.singular(part) == ExerciseNameIndex.singular(token) { return 90 }
     if token.count >= 2, part.hasPrefix(token) { return 60 }
-    // A single character can change the implement or movement in Chinese.
     if token.count >= 4, token.allSatisfy(\.isASCII), part.allSatisfy(\.isASCII),
       editDistance(token, part) <= 1
     {

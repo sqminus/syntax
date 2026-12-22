@@ -5,7 +5,6 @@ enum QueueInsert {
   static func inserting(_ inserted: UInt32, after focus: UInt32, order: [UInt32]) -> [UInt32] {
     let kept = order.filter { $0 != inserted }
     guard let place = kept.firstIndex(of: focus) else {
-      // The focused exercise is not in this order, so the new heading stays visible.
       return kept + [inserted]
     }
     var next = kept

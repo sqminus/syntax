@@ -171,8 +171,6 @@ struct SetEntryDraft: Equatable {
     } else {
       return nil
     }
-    // The workout format stores load on cardio lines (`50m × 0:00 @152kg`), so supply `0:00`
-    // when the lifter records weight + distance without a split time.
     if loadValue != nil, durationValue == nil {
       durationValue = "0:00"
     }
@@ -189,8 +187,6 @@ struct SetEntryDraft: Equatable {
     )
   }
 
-  // The DIST column is labelled with the active distance unit, so a bare number
-  // would otherwise be an unwritable line.
   static func withDefaultDistanceUnit(_ text: String, unit: DistanceUnit = .km) -> String {
     let normalized = normalizeLeadingDecimal(text)
     return decimal(normalized) == nil ? normalized : normalized + unit.rawValue
@@ -242,8 +238,6 @@ struct SetEntryDraft: Equatable {
   }
 }
 
-// Same line `format_set` writes: canonical distance, a `×`, and a duration token.
-// `2 km` becomes `2km` so the parser reads the line back as distance × time.
 enum FocusLoggedLine {
   static func markdown(for draft: SetEntryDraft) -> String? {
     guard let spec = draft.spec() else { return nil }
@@ -292,7 +286,6 @@ enum FocusLoggedLine {
     }
     if let distance = text(spec.distance) { return canonicalDistance(distance) }
     guard let duration = text(spec.duration) else { return nil }
-    // `60m` is a duration token and also meters, so a timed line would not read back.
     guard canonicalDistance(duration) == nil, isDuration(duration) else { return nil }
     return duration
   }

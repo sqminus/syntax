@@ -167,7 +167,7 @@ class StagedWorkoutRecoveryTest {
         val ready = staged.updateInput(0, row) { it.copy(first = "20", second = "8") }
         val logged = editor.log(ready, 0, row, WeightUnit.Kg, loggedAt = { now })
         repo.active.checkpoint(staged, logged)
-        file.writeBytes(bytes) // Simulate a crash between the durable first log and draft cleanup.
+        file.writeBytes(bytes)
         val restored = requireNotNull(journal().loadDraft(vault.id))
         assertEquals(now, restored.startedAt)
         assertTrue(restored.canFinish)

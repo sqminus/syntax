@@ -29,7 +29,6 @@ struct TabRootHeader<Trailing: View>: ViewModifier {
 
   @PaletteScheme private var colorScheme
 
-  // Not the size class: the iPad tab bar forces it to compact to keep the bottom bar.
   private var inColumn: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
   func body(content: Content) -> some View {
@@ -47,7 +46,6 @@ struct TabRootHeader<Trailing: View>: ViewModifier {
       }
   }
 
-  // A hidden navigation bar has nowhere to put `.searchable`, so iPad gets its own field.
   @ViewBuilder
   private func searchable(_ content: Content) -> some View {
     if let search, !inColumn {
@@ -112,7 +110,6 @@ struct SettingsToolbarButton: View {
       Image(systemName: "gearshape")
         .foregroundStyle(.primary)
     }
-    // The app tint is the palette accent; the gear stays neutral ink.
     .tint(.primary)
     .accessibilityLabel("Settings")
     .accessibilityIdentifier(id)

@@ -7,7 +7,6 @@ final class WorkoutSession {
   var currentExerciseIndex: UInt32
   private var exerciseOverlays: [UInt32: [Int: SetEntryDraft]]
   var loggedSets: [SessionLoggedSet]
-  // A successfully logged first set establishes the clock.
   var startedAt: Date?
   var restDeadline: Date?
   var restExerciseIndex: UInt32?
@@ -181,7 +180,6 @@ extension ActiveWorkoutModel {
       SessionLoggedSet(exerciseIndex: exercise.index, text: ""), at: exercise.sets.count - 1,
       date: loggedAt)
     pendingSetLog = nil
-    // The recovered document already includes the saved row.
     registerRest(after: exercise.index, warmup: attempt.warmup, at: loggedAt, additionalSets: 0)
     saveSession()
   }

@@ -17,7 +17,6 @@ internal class ActiveWorkoutStore(private val storage: VaultStorage, private val
         return pending
     }
 
-    // The journal contains the candidate and the digest it may replace, so replay is idempotent.
     fun flush(workout: ActiveWorkout): String? {
         val file = workout.file as? Checkpoint ?: return null
         val bytes = workout.document.formatted.bytes()

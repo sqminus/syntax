@@ -286,7 +286,6 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
     }
     picker?.let { open ->
         AddExerciseSheet(model.exercises, open is ExercisePicker.Replace, { picker = null }) { picked ->
-            // A second tap can land before the sheet leaves; only the first one counts.
             val target = picker ?: return@AddExerciseSheet
             picker = null
             when (target) {

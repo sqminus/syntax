@@ -23,7 +23,6 @@ struct ActiveWorkoutView: View {
     .task {
       guard !didPrepare else { return }
       didPrepare = true
-      // A workout started from Train is already open; a resumed path must not replace it.
       guard !model.hasWorkout else { return }
       if let existingPath {
         await model.load(relativePath: existingPath)

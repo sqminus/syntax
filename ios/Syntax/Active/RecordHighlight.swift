@@ -21,7 +21,6 @@ struct RecordHighlight: ViewModifier {
       .task(id: pulse) { await glow() }
   }
 
-  // A record logged this session only; a card that opens on an earlier PR stays quiet.
   private func glow() async {
     guard pulse > 0 else { return }
     withAnimation(reduceMotion ? .easeIn(duration: 0.15) : .spring(duration: 0.3, bounce: 0.4)) {

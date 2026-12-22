@@ -103,7 +103,6 @@ enum DesignTokens {
     }
   }
 
-  // Reads the system button's corner radius. Callers do not substitute 2pt.
   @MainActor static func radius(_ role: Radius) -> CGFloat {
     switch role {
     case .control:

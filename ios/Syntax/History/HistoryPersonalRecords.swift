@@ -113,7 +113,6 @@ enum HistoryPersonalRecords {
     }
   }
 
-  // A one-rep set is already a max, so the rep term starts at two reps.
   private static func unrounded(weight: Double, reps: UInt32) -> Double {
     guard reps > 1 else { return weight }
     return weight * (Double(reps) + epleyDivisor) / epleyDivisor
@@ -123,7 +122,6 @@ enum HistoryPersonalRecords {
     (value / halfStep).rounded() * halfStep
   }
 
-  // A missing date sorts after every dated day. Equal days keep incoming order.
   private static func newestFirst(
     _ sessions: [ExerciseHistoryLookup.IndexedSession]
   ) -> [ExerciseHistoryLookup.IndexedSession] {

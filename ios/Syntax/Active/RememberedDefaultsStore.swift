@@ -5,7 +5,6 @@ struct RememberedDefaultsStore: Equatable {
 
   static let live: RememberedDefaultsStore = {
     #if DEBUG && targetEnvironment(simulator)
-      // A user's previous exercise defaults must not prefill a synthetic test vault.
       if SnapshotLaunch.simulatorRunRoot != nil { return RememberedDefaultsStore(defaults: nil) }
     #endif
     return RememberedDefaultsStore(defaults: .standard)

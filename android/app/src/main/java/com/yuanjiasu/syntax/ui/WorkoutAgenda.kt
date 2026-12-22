@@ -32,7 +32,6 @@ internal fun rememberOpenWorkoutDay(history: HistoryIndex, open: (WorkoutEntry) 
     agenda?.let { day ->
         val date = VaultDay.require(day)
         val entries = history.workoutsByDay[date].orEmpty()
-        // The day's workouts can vanish on refresh or archive; drop the agenda rather than show it empty.
         if (entries.isEmpty()) LaunchedEffect(day) { agenda = null }
         else CalendarAgenda(date, entries, { agenda = null }) {
             agenda = null

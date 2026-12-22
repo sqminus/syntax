@@ -15,7 +15,6 @@ extension ActiveWorkoutModel {
 
   func endLiveWorkoutAndClearRestore() -> Task<Void, Never>? {
     let ending = liveWorkout.end()
-    // A repeat started from the summary may already own the single resume file.
     if let saved = try? restore.load(),
       saved.activityID == nil || saved.activityID == session?.activityID
     {
@@ -93,11 +92,8 @@ extension ActiveWorkoutModel {
     guard hasWorkout, var snapshot = sessionSnapshot(changedSetCount: changedSetCount)
     else { return false }
     if let staged = stagedWorkout {
-      // prepareFirstSet owns the recovery file once a commit has been prepared.
       guard pendingSetLog == nil, !isClosing else { return false }
       guard hasResumableWorkout else {
-        // Removing the last exercise or clearing the last note must not revive
-        // the previous draft on the next launch.
         if let saved = try? restore.load(), saved.stage != nil,
           saved.activityID == snapshot.activityID
         {

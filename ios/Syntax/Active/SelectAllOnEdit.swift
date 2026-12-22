@@ -22,7 +22,7 @@ enum SelectAllOnEdit {
   private static func selectNumericText(_ field: UITextField) {
     guard numericKeyboards.contains(field.keyboardType) || field.inputView != nil else { return }
     let initialText = field.text
-    // UIKit places the caret after this notification; select on the next turn and confirm once.
+    // WORKAROUND: UIKit places the caret after this notification; select on the next turn and confirm once.
     selectAll(in: field, expecting: initialText)
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
       selectAll(in: field, expecting: initialText)

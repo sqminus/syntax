@@ -64,7 +64,6 @@ struct WorkoutCacheFile: Codable {
 
   static func encode(_ cache: [String: CachedWorkoutFile], root: URL) -> Data? {
     let entries = cache.sorted { $0.key < $1.key }.compactMap { name, entry -> Entry? in
-      // An entry without a version came from a failed read and must be retried.
       guard let version = entry.version else { return nil }
       return Entry(
         name: name, modified: version.modified, size: version.size,

@@ -12,7 +12,6 @@ extension ExerciseCategory {
       if tally[category] == nil { firstSeen.append(category) }
       tally[category, default: 0] += 1
     }
-    // Ties go to the earliest exercise, which usually leads the session.
     return firstSeen.max { (tally[$0] ?? 0) < (tally[$1] ?? 0) }
   }
 

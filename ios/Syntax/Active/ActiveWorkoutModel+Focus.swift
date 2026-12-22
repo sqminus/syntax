@@ -110,8 +110,6 @@ extension SetEntryDraft {
 }
 
 enum FocusExerciseKind {
-  // The focus model is built without the vault. The card copies exercises.json
-  // here once it can read that file.
   static var customCatalog: [CatalogExercise] = []
 
   /// Uses the stored per-exercise target, then the cardio/timed tier, then the
@@ -186,8 +184,6 @@ enum FocusExerciseKind {
   static func isCardio(
     _ exercise: ExerciseRecord, custom: [CatalogExercise] = customCatalog
   ) -> Bool {
-    // A logged distance × time line still counts when the name is not cardio
-    // in the catalog. The type field is what decides a row that has no sets.
     kind(of: exercise, custom: custom) == .cardio || hasCardioSet(exercise)
       || hasDistanceSet(exercise)
   }

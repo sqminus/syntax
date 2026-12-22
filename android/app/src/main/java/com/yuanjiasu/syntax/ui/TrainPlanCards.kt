@@ -79,7 +79,6 @@ internal fun UpNextPlanCard(entry: PlanEntry, model: SyntaxViewModel, enabled: B
     SyntaxCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel(stringResource(R.string.ui_up_next), Modifier.weight(1f))
-            // Clear removes next.md; a schedule.md day is edited outside the app.
             PlanMenu("Up Next actions", enabled, stringResource(R.string.ui_save_routine),
                 "Clear Up Next".takeIf { entry.scheduleDate == null },
                 { action = PlanAction.Save }, { action = PlanAction.Clear })

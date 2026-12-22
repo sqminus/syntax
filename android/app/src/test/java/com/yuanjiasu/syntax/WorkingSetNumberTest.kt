@@ -34,11 +34,8 @@ class WorkingSetNumberTest {
         val draft = ExerciseDraft(mode = SetMode.Strength,
             rows = listOf(row(warmup = true), row(warmup = false), row(warmup = false)))
 
-        // Logged rows: warmup -> 1 (shown as "W"), working -> 1.
         assertEquals(1, draft.workingSetNumber(sets, 0))
         assertEquals(1, draft.workingSetNumber(sets, 1))
-        // Draft rows pick up after the one logged working set: warmup draft -> 2 ("W"),
-        // then working draft rows -> 2, 3.
         assertEquals(2, draft.workingSetNumber(sets, 2))
         assertEquals(2, draft.workingSetNumber(sets, 3))
         assertEquals(3, draft.workingSetNumber(sets, 4))

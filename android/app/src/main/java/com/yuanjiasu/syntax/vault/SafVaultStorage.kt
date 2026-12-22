@@ -114,7 +114,6 @@ class SafVaultStorage(context: Context, private val tree: Uri) : VaultStorage {
             if (!readUri(renamed).contentEquals(bytes)) throw IOException("Could not verify $path")
         } catch (failure: Exception) {
             if (retainUnverifiedCopy) runCatching {
-                // Path-based document IDs can be reused by an independent writer.
                 val ours = if (stagedIdentity == null) renamed == staging
                     else stagedIdentity == localFileIdentity(renamed)
                 if (ours && find(parent, name)?.uri == renamed) {
@@ -132,7 +131,7 @@ class SafVaultStorage(context: Context, private val tree: Uri) : VaultStorage {
         }
     }.getOrNull()
 
-    // SAF has no atomic replace. Restore the original if the app stopped after backing it up.
+    // WORKAROUND: SAF has no atomic replace. Restore the original if the app stopped after backing it up.
     private fun recoverEdits(parent: Uri, entries: List<SafDocument<Uri>>): List<SafDocument<Uri>> {
         val names = entries.mapTo(hashSetOf()) { it.name }
         val interrupted = entries.filter {
@@ -180,7 +179,6 @@ class SafVaultStorage(context: Context, private val tree: Uri) : VaultStorage {
 
     private fun retireEditBackup(parent: Uri, name: String) {
         val backup = find(parent, "$editBackupPrefix$name") ?: return
-        // Preserve an earlier backup without treating it as the current replacement.
         val retiredName = ".trash-edit-${UUID.randomUUID()}.md"
         val retired = rename(backup.uri, retiredName)
         if (find(parent, retiredName)?.uri != retired) {

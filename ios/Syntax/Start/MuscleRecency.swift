@@ -26,8 +26,6 @@ enum MuscleRecency {
   }
 
   static func suggested(_ rows: [Recovery]) -> Set<MuscleGroup> {
-    // Every row is "never" until some session has a day. Selecting them all
-    // would start a new person on every muscle.
     guard rows.contains(where: { $0.daysSince != nil }) else { return [] }
     guard let highest = rows.map(\.percent).max() else { return [] }
     return Set(rows.lazy.filter { $0.percent == highest }.map(\.muscle))
@@ -123,7 +121,6 @@ enum MuscleRecency {
     let start = calendar.startOfDay(for: last)
     let end = calendar.startOfDay(for: today)
     let days = calendar.dateComponents([.day], from: start, to: end).day ?? 0
-    // A heading after today still counts as trained on today.
     return max(0, days)
   }
 

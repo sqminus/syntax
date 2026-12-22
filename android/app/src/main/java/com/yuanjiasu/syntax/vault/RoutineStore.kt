@@ -19,7 +19,7 @@ internal class RoutineStore(private val storage: VaultStorage, private val sdk: 
         val name = title.trim().replace(Regex("\\s+"), " ")
         val slug = routineSlug(name)
         require(slug.isNotEmpty()) { "Enter a routine name with letters or numbers." }
-        // The pinned SDK uses ASCII slugs. Use its renderer and supply the Unicode heading here.
+        // WORKAROUND: The pinned SDK uses ASCII slugs. Use its renderer and supply the Unicode heading here.
         val rendered = sdk.routine("Routine", exercises.map { it.name }).markdown
         val body = if (exercises.all { it.target == null }) rendered.substringAfter('\n') else planBody(exercises)
         val draft = RoutineDraft(name, "programs/$slug.md", "# $name\n$body")

@@ -185,8 +185,6 @@ struct RestNotificationAlerts: ViewModifier {
   func body(content: Content) -> some View {
     content
       .onChange(of: scenePhase) { _, phase in
-        // A backgrounded scene cannot present this alert, so the return to
-        // active is what shows it after a denied or deferred permission.
         guard phase == .active, let rest, let deadline = rest.promptDeadline else { return }
         if rest.deadline != nil {
           rest.tick(inForeground: true)

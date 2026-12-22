@@ -76,7 +76,6 @@ enum HistoryCardText {
       parts.append(card.duration)
     }
     parts.append(HistoryListCopy.count(card.setCount, one: setNoun, many: "\(setNoun)s"))
-    // Cardio and bodyweight sessions have no lifted volume; "0 kg" reads as an error.
     if card.volumeKilograms > 0 {
       parts.append(
         HistoryVolumeText.text(
@@ -202,7 +201,6 @@ enum HistoryListGrouping {
     return totals
   }
 
-  // Warmup sets stay out of the card count and the month total.
   private static func record(_ exercise: ExerciseRecord, into totals: inout WorkingTotals) {
     for set in exercise.sets where !set.warmup {
       totals.sets += 1
@@ -261,7 +259,6 @@ enum HistoryDurationText {
     return Self.phrase(minutes)
   }
 
-  // The chart adds the same duration text the card shows, as a minute count.
   static func minutes(_ raw: String?) -> Int {
     let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     guard !trimmed.isEmpty else { return 0 }

@@ -83,7 +83,7 @@ struct WorkoutActions: ViewModifier {
         .accessibilityIdentifier("active-session-note-action")
       }
       Button("Discard workout", systemImage: "trash", role: .destructive) {
-        // Yield past menu dismissal so the confirmation dialog is not dropped.
+        // WORKAROUND: Yield past menu dismissal so the confirmation dialog is not dropped.
         Task { @MainActor in
           await Task.yield()
           if model.hasLoggedSets {

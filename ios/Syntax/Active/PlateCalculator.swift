@@ -35,7 +35,6 @@ enum PlateCalculator {
     }
   }
 
-  // Work in hundredths so 1.25 kg plates add up without floating-point drift.
   private static let scale = 100.0
   static let maxTarget = 10_000.0
 
