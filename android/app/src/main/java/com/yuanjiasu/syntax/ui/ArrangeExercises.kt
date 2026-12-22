@@ -84,7 +84,6 @@ internal fun ArrangeExercisesSheet(
     }
     val swap by rememberUpdatedState<() -> Unit> {
         drag.crossedSlot(list, order)?.let { (source, destination) ->
-            // Keep the viewport anchored to its slot when its first key is the row being dragged.
             list.requestScrollToItem(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
             move(source, destination)
             view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
@@ -273,7 +272,6 @@ private class ExerciseDrag {
     fun crossedSlot(list: LazyListState, order: List<String>): Pair<Int, Int>? {
         val source = order.indexOf(id ?: return null)
         val visible = list.layoutInfo.visibleItemsInfo
-        // Wait for the preceding move to lay out before testing the next neighbor.
         if (visible.none { it.key == id && it.index == source }) return null
         val above = visible.firstOrNull { it.index < source && center < it.offset + it.size / 2f }
         val below = visible.lastOrNull { it.index > source && center > it.offset + it.size / 2f }

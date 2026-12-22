@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Download the syntax-workout-sdk release named by sdk/syntax-workout-sdk.rev.
-#
-# The tag is sdk-<40-hex-sha>. Assets are checked against sdk/SHA256SUMS, then
-# unpacked to the paths the iOS and Android projects already use. A second run
-# does no network I/O when the cached assets and every unpacked file still match
-# the checksums recorded for this pin.
-#
 set -euo pipefail
 
 read_pin() {
@@ -204,7 +197,7 @@ install_tree() {
   local stage
   assert_zip_members ios "$cache/SyntaxWorkoutFFI.xcframework.zip"
   assert_zip_members android "$cache/syntax-workout-android.zip"
-  # The Android runner has Python and does not have unzip.
+  # WHY: The Android runner has Python and does not have unzip.
   stage=$(mktemp -d)
   python3 -m zipfile -e "$cache/SyntaxWorkoutFFI.xcframework.zip" "$stage"
   unpack_ios "$stage"

@@ -21,7 +21,6 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) route(intent)
         enableEdgeToEdge()
         setContent {
-            // Resolve the same resource qualifier as the UI, including script and region fallback.
             val language = when (stringResource(R.string.catalog_locale)) {
                 "zh-Hans" -> model.simplifiedChinese
                 else -> CatalogLanguage.English

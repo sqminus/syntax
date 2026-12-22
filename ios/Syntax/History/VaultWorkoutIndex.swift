@@ -114,7 +114,6 @@ final class VaultWorkoutIndex {
     }
     let source = source
     let cold = snapshot == nil
-    // A cold launch is what the user is waiting on; later refreshes stay in the background.
     let priority: TaskPriority = cold ? .userInitiated : .utility
     let listing = Task.detached(priority: priority) {
       let scoped = root.startAccessingSecurityScopedResource()
@@ -238,7 +237,6 @@ final class VaultWorkoutIndex {
       snapshot = updated
       exercises.install(updated.exercises, loaded: true)
     }
-    // Callers read `snapshot` on the turn this returns. The build runs off this actor.
     await awaitSnapshot(session: session)
   }
 

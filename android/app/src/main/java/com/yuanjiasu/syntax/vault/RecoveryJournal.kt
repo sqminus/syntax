@@ -28,11 +28,8 @@ class RecoveryJournal(
 
     private fun stagedFile(vaultId: String) = stagedDirectory?.resolve(vaultId.bytes().digest() + ".draft")
 
-    // A first-log checkpoint is authoritative even if the process stopped before removing the draft.
     internal fun loadDraft(vaultId: String): ActiveWorkout? = load(vaultId) ?: readStaged(vaultId)
 
-    // A malformed private draft must not block opening a vault or committing a valid first set.
-    // Leave unrecognized files untouched. Regular recovery failures still surface to the caller.
     private fun readStaged(vaultId: String): ActiveWorkout? {
         val draft = stagedFile(vaultId) ?: return null
         return try {
@@ -99,7 +96,6 @@ class RecoveryJournal(
         )
     }
 
-    // A staged workout must never enter the regular recovery log or generate a vault revision.
     internal fun remember(workout: ActiveWorkout) {
         if (!workout.isStaged) return save(workout)
         val target = stagedFile(workout.vaultId) ?: return
@@ -154,7 +150,6 @@ class RecoveryJournal(
             }))
 
     fun clear(vaultId: String) {
-        // Retry cleanup for an interrupted transition before dropping the authoritative journal.
         if (stagedFile(vaultId)?.isFile == true) load(vaultId)?.let(::discardStaged)
         if (Files.deleteIfExists(file(vaultId).toPath())) syncDirectory(directory)
     }

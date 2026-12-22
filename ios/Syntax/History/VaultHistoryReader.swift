@@ -3,7 +3,6 @@ import Foundation
 struct WorkoutFileVersion: Equatable, @unchecked Sendable {
   let modified: Date
   let size: Int
-  // Foundation exposes opaque identifiers. Copy them before crossing executors.
   private let generation: NSObject?
   private let resource: NSObject?
   private let restored: Bool
@@ -91,7 +90,6 @@ enum VaultHistoryReader {
   static func loadVault(_ root: URL, limit: Int? = nil) throws -> [HistoryWorkout] {
     let draft = localDraft()
     let limit = limit.map { min(max($0, 1), IntentSummaries.maxRecentCount) }
-    // Legacy headings and metadata can make an older filename rank first.
     let files = try files(in: root).sorted { $0.name > $1.name }
     var workouts: [HistoryWorkout] = []
     for file in files {

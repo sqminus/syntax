@@ -18,7 +18,6 @@ enum VaultDirectory {
         try FileManager.default.createDirectory(
           at: coordinated, withIntermediateDirectories: true)
       } catch let error as NSError {
-        // A sync provider can create the same folder between the check and this claim.
         guard !isDirectory(coordinated) else { return }
         box.set(vaultFailureKind(error))
       }

@@ -35,7 +35,6 @@ class LocaleWorkoutTest {
         val drafts = File(context.noBackupFilesDir, "staged-workouts")
         val recovery = File(context.filesDir, "recovery")
         val workouts = File(vault, "workouts")
-        // Never overwrite pre-existing data, even in the instrumentation-only sandbox.
         val folders = listOf(drafts, recovery, workouts)
         check(folders.all { it.listFiles().isNullOrEmpty() }) { "Use a clean .localetest installation" }
         try {
@@ -55,7 +54,6 @@ class LocaleWorkoutTest {
                         it.copy(first = "62.50", second = "8", firstEntered = true, secondEntered = true,
                             note = "底部停一秒", rpe = 8.5)
                     }
-                    // This queued edit completes after the asynchronous input checkpoint.
                     sessionNote("今天不加重量") {}
                 }
                 val before = screen.current()
@@ -77,7 +75,6 @@ class LocaleWorkoutTest {
                 before
             }
 
-            // Launch a new Activity and ViewModel to exercise recovery from private storage.
             ActivityScenario.launch(MainActivity::class.java).use { screen ->
                 screen.awaitLocale("en")
                 screen.assertDraft(staged)
@@ -89,8 +86,6 @@ class LocaleWorkoutTest {
                 val bytes = file.readBytes()
                 val rest = RestTimerService.window.value
                 assertTrue(rest.end > SystemClock.elapsedRealtime())
-                // Alternate scripts to ensure every assertion observes fresh resources.
-                // The explicit English fallback makes this deterministic on a Chinese system.
                 for ((tag, expected) in listOf("zh-SG" to "zh-Hans", "zh-TW" to "en",
                     "zh-Hans" to "zh-Hans", "zh-Hant-HK" to "en")) {
                     val requested = LocaleList.forLanguageTags("$tag,en-US")
@@ -176,7 +171,6 @@ class LocaleWorkoutTest {
                 diagnostic = "active window package=$window"
                 false
             } else {
-                // Only inspect our isolated fixture. Never print another app's accessibility tree.
                 val labels = mutableListOf<String>()
                 root.collectVisibleText(labels)
                 diagnostic = "visible text=${labels.take(24)}"

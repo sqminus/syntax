@@ -26,8 +26,6 @@ import XCTest
 
     @MainActor
     private func expectDraft(in app: XCUIApplication, name: String) {
-      // The toolbar wrapper can report enabled even when the SwiftUI button is disabled.
-      // Tap its center and check the draft itself, including after each relaunch.
       let finish = element("active-finish", in: app)
       finish.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
       XCTAssertFalse(
@@ -49,7 +47,6 @@ import XCTest
       element("add-exercise", in: chinese).tap()
       let search = element("add-exercise-search", in: chinese)
       search.tap()
-      // ASCII input exercises mixed-language search without requiring a Chinese IME.
       search.typeText("bench press")
       let bench = element("Bench Press", in: chinese)
       XCTAssertEqual(bench.label, "卧推")

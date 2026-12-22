@@ -9,7 +9,6 @@ struct HistoryEditWorkoutView: View {
   let done: () -> Void
 
   @PaletteScheme private var colorScheme
-  // Empty on purpose: the file being edited would otherwise show as its own previous session.
   @State private var history = ExerciseHistoryIndex()
   @State private var didLoad = false
   @State private var isLoading = true

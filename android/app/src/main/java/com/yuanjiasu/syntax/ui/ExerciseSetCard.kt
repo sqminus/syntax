@@ -134,7 +134,6 @@ private fun ExerciseSetMenu(
     fun close() { options = false; modeMenu = false }
     Box {
         IconButton(onClick = { options = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.exercise_options, name)) }
-        // Set type swaps this menu's items instead of opening a second popup over it.
         DropdownMenu(options, ::close) {
             if (modeMenu) SetModeItems(enabled) { close(); setMode(it) }
             else {

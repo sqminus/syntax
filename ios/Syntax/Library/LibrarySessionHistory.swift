@@ -44,7 +44,6 @@ enum LibrarySessionHistory {
     var found: [LibrarySessionEntry] = []
     for (offset, session) in sessions.enumerated() where found.count < limit {
       let sets = session.exercises.filter { matches($0.name) }.flatMap(\.sets)
-      // An empty heading is not a past session.
       guard !sets.isEmpty else { continue }
       found.append(LibrarySessionEntry(session: session, offset: offset, sets: sets))
     }

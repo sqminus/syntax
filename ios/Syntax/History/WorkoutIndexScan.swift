@@ -21,7 +21,6 @@ struct WorkoutDraftMarker: Sendable {
 
   func canSkip(_ file: VaultWorkoutFile) -> Bool {
     guard matches(file) else { return false }
-    // A save may have completed just before the app stopped, leaving an old marker.
     guard let modified, let version = file.version else { return modified == nil }
     return version.modified < modified
   }
@@ -147,7 +146,6 @@ struct WorkoutScanResult: Sendable {
     guard let version = file.version, let prior, prior.version?.admits(version) == true,
       !invalidated.contains(file.name)
     else { return nil }
-    // Keep the listing's identifiers once a live scan has seen the file.
     return CachedWorkoutFile(version: version, workout: prior.workout)
   }
 
@@ -160,7 +158,6 @@ struct WorkoutScanResult: Sendable {
     do {
       return CachedWorkoutFile(version: file.version, workout: try source.read(file.url))
     } catch {
-      // A provider or a concurrent replacement may make this read transiently fail.
       return CachedWorkoutFile(
         version: nil, workout: HistoryWorkout(fileName: file.name, document: .unreadable))
     }

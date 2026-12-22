@@ -65,7 +65,6 @@ private func statsLine(duration: String, totals: SetTotals, unit: WeightUnit) ->
     parts.append(duration)
   }
   parts.append(HistoryListCopy.count(totals.sets, one: "set", many: "sets"))
-  // A run or plank has no reps or lifted volume, and "0 kg" reads as an error.
   if totals.reps > 0 {
     parts.append(HistoryListCopy.count(totals.reps, one: "rep", many: "reps"))
   }
@@ -155,8 +154,6 @@ private func named(_ label: SetLabelView) -> String {
   }
 }
 
-// The finish line is a fixed English sentence, so the separator stays a comma
-// even when the phone groups digits another way.
 private func formatQuantity(_ value: Double) -> String {
   WeightText.format(value, grouped: true)
 }

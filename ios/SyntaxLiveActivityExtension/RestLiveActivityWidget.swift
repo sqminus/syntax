@@ -54,7 +54,7 @@ struct RestLiveActivityWidget: Widget {
   }
 }
 
-// ActivityKit executes LiveActivityIntent in the app process.
+// WHY: ActivityKit executes LiveActivityIntent in the app process.
 enum LiveWorkoutBridge {
   @MainActor static func perform(_ action: LiveWorkoutAction, sessionID: UUID) async {}
 }

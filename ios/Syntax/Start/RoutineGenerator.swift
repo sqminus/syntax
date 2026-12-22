@@ -58,8 +58,6 @@ enum RoutineGenerator {
     return Self.isIsolation(exercise) ? .isolation : .compound
   }
 
-  // No compound flag in the catalog. A fly, curl, raise, or face pull is
-  // single-joint even with a secondary muscle. An empty secondary list is the rest.
   private static func isIsolation(_ exercise: CatalogExercise) -> Bool {
     let name = exercise.name.lowercased()
     if Self.isolationNames.contains(where: { name.contains($0) }) { return true }

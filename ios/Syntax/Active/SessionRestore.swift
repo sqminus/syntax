@@ -217,7 +217,7 @@ struct SessionRestore {
       await onStale()
       return nil
     } catch {
-      // Protected app data can be temporarily unavailable during a cold launch.
+      // WHY: Protected app data can be temporarily unavailable during a cold launch.
       return nil
     }
     guard snapshot?.stage == nil, let path = snapshot?.workoutPath else { return nil }
@@ -245,7 +245,6 @@ struct SessionRestore {
   static func check(
     _ path: String, vault: VaultStore, creationRoot: URL?, candidateDigest: String?
   ) async -> Check {
-    // No open vault yet is not a verdict on the snapshot.
     guard await vault.recoveryVaultKey() != nil else { return .transient }
     guard await vault.isOpenWritable() else { return .stale }
     if let creationRoot, !(await vault.isOpen(root: creationRoot)) { return .stale }

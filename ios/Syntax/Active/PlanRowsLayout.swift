@@ -13,6 +13,5 @@ enum PlanRowsLayout: Equatable {
     return accessibleBottomClearance
   }
 
-  // The tab bar covers the end of the session at accessibility sizes.
   static let accessibleBottomClearance: CGFloat = 64
 }

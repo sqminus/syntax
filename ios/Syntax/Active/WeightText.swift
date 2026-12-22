@@ -4,8 +4,6 @@ import Foundation
 enum WeightText {
   private static let maxFractionDigits = 2
 
-  // Fixed POSIX digits so a set reads the same in Summary, History and PREVIOUS
-  // regardless of the phone's locale; grouping is a plain comma.
   static func format(_ value: Double, grouped: Bool = false) -> String {
     guard value.isFinite else { return "0" }
     var text = String(

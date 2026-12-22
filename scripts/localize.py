@@ -13,7 +13,7 @@ RES = ROOT / "android/app/src/main/res"
 LOCALES = {"en": "", "zh-Hans": "-b+zh+Hans"}
 
 
-# The app's binary SDK pin predates the translation exporter. Lock the reviewed
+# WORKAROUND: The app's binary SDK pin predates the translation exporter. Lock the reviewed
 # export independently until the source can be fetched at a published revision.
 PACK_SHA256 = {
     "zh-Hans": "f5f265889be3ac8af6e0d2cfa1d632756d80bdf4645067bb75618ffd21f1e234",

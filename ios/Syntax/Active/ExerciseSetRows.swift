@@ -8,8 +8,6 @@ struct ExerciseSetRows: View {
   @State private var focus: ExerciseFocusModel?
 
   var body: some View {
-    // A new exercise has no set rows. An empty view never appears, so the
-    // focus card has to be created from the task, not from onAppear.
     VStack(alignment: .leading, spacing: 0) {
       rows
     }
@@ -228,7 +226,6 @@ struct ExerciseStaticTable: View {
     )
   }
 
-  // Only the next open row logs, and only once per tap, so sets still land in order.
   private func checkAction(
     index: Int, prefill: SetEntryDraft?, kind: SetTableKind
   ) -> (() -> Void)? {

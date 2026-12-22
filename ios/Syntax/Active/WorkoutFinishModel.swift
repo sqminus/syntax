@@ -14,9 +14,6 @@ import Foundation
   private let vault: VaultStore
   private let workoutIndex: VaultWorkoutIndex?
 
-  // The summary view receives the saved exercises and the clock string. The
-  // heading is known only while that file is read, so the view asks the model
-  // that performed the save.
   static weak var current: WorkoutFinishModel?
 
   init(vault: VaultStore, workoutIndex: VaultWorkoutIndex? = nil) {
@@ -56,8 +53,6 @@ import Foundation
       fail()
       return
     }
-    // A file that changed may no longer be workout markdown, so the digest is
-    // compared before that text is parsed.
     guard digest == expectedDigest else {
       status = conflict(path: path, candidate: "", current: source, digest: digest)
       return
@@ -70,7 +65,6 @@ import Foundation
       status = .failed(EditNotice(commandID: nil, message: ActiveCopy.readOnly, digest: nil))
       return
     }
-    // Older headingless logs can still finish, but have no metadata insertion point.
     let secondsToSave = document.heading == nil ? nil : elapsedSeconds
     guard
       let candidate = try? FinishCleanup.finishedMarkdown(

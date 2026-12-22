@@ -237,7 +237,6 @@ struct DiagnosticsRunner: Sendable {
         command: .addSet(exerciseIndex: 1, draft: DiagnosticsFixtures.durationAsMeters)
       )
     }
-    // The hybrid fixture already has a heading, so StartWorkout must not rewrite it.
     let commandOK = command == "validation already_started"
     let invalidOK = invalid == "validation invalid_set"
     return GateRow(

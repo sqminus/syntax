@@ -87,8 +87,6 @@ enum CustomExerciseStore {
     return try JSONSerialization.data(withJSONObject: kept, options: [.prettyPrinted, .sortedKeys])
   }
 
-  // Match the old file's id: lowercase, then collapse each run that is not an
-  // ASCII letter or digit into one hyphen.
   static func identifier(for name: String) -> String {
     var output = ""
     var dash = false
@@ -239,7 +237,6 @@ extension CustomExerciseStore {
         relativePath: path, contents: updated, expectedSHA256: sha)
       return finish(result)
     case .missingFolder:
-      // ENOENT for an absent file is reported as a missing folder.
       guard createsMissingFile else { return .saved }
       guard let created = try? transform(nil) else { return .failed }
       return finish(await vault.create(relativePath: path, contents: created))

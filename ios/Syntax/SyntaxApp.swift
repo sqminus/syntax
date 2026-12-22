@@ -355,7 +355,6 @@ extension AppTabs {
     }
     .tint(DesignTokens.color(.accent, scheme: colorScheme))
     .modifier(BottomTabBar())
-    // The folder picker cannot open over the sheet, so it waits for the dismissal.
     .sheet(isPresented: $showsSettings, onDismiss: chooseVaultIfAsked) {
       settings
     }

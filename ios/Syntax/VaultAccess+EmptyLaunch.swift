@@ -19,7 +19,6 @@ extension VaultAccessStore {
       path: "workouts", directoryHint: .isDirectory)
     try? FileManager.default.createDirectory(at: workouts, withIntermediateDirectories: true)
     clearWorkoutFiles(in: workouts)
-    // A remembered weight from an earlier run would replace the defaults this empty start expects.
     RememberedDefaultsStore.live.clearAll()
     selectionGeneration += 1
     let generation = selectionGeneration

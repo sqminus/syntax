@@ -36,7 +36,6 @@ internal object Space {
     val section = 28.dp
 }
 
-// UIKit resolves the reference design token to 17 pt on iOS 26.5.
 internal val controlShape = RoundedCornerShape(17.dp)
 internal val cardShape = RoundedCornerShape(16.dp)
 

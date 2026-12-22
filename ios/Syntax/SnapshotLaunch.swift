@@ -96,7 +96,6 @@ enum SnapshotLaunch {
     static func markReady() async {
       guard let vault = fixtureVault else { return }
       guard await presentationSettled() else { return }
-      // A cancelled wait means the screen went away mid-settle; shooting now would miss it.
       guard (try? await Task.sleep(for: .milliseconds(settleMilliseconds))) != nil else { return }
       let marker = vault.deletingLastPathComponent().appending(path: "snapshot-ready")
       try? Data((screen?.rawValue ?? "").utf8).write(to: marker)
@@ -293,7 +292,6 @@ struct SnapshotScrollMarker: ViewModifier {
           content
             .id(screen)
             .task {
-              // The first layout pass has to place the target before the proxy can find it.
               try? await Task.sleep(for: .milliseconds(300))
               proxy.scrollTo(screen, anchor: .bottom)
               await SnapshotLaunch.markReady()

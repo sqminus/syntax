@@ -187,7 +187,7 @@ struct LibraryView: View {
     }
     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
       if row.isCustom {
-        // A destructive role animates the row away before the confirmation answers.
+        // WORKAROUND: A destructive role animates the row away before the confirmation answers.
         Button(DeleteCopy.exercise.action, systemImage: "trash") {
           ModalHandoff.afterMenu { pendingDelete = row.exercise.name }
         }

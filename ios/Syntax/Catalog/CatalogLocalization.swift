@@ -46,7 +46,6 @@ struct CatalogLocalization: Decodable {
   static func load(
     bundle: Bundle, language: String?, catalog: Data
   ) -> CatalogLocalization? {
-    // Use the actual resource selected by iOS, including per-app language overrides.
     guard language == "zh-Hans",
       let url = bundle.url(forResource: "exercise-l10n-zh-Hans", withExtension: "json"),
       let metadata = bundle.url(

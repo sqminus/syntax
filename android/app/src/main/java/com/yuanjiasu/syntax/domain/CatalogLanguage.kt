@@ -95,7 +95,6 @@ internal class ExerciseSearchIndex(exercises: List<Exercise>, build: (Exercise) 
             (abbreviatedId != null && abbreviatedId == row.exercise.catalogId) ||
                 tokens.all { token -> row.fields.any { it.contains(token) } }
         }.sortedBy { row ->
-            // Keep legacy alias and partial match order stable.
             when {
                 key in row.names -> 0
                 key in row.translatedAliases || (abbreviatedId != null && abbreviatedId == row.exercise.catalogId) -> 1
@@ -107,7 +106,6 @@ internal class ExerciseSearchIndex(exercises: List<Exercise>, build: (Exercise) 
     }
 }
 
-// Exact search shortcuts only. Do not register them as persisted exercise aliases.
 private val abbreviations = mapOf(
     "bp" to "bench-press", "ohp" to "overhead-press", "rdl" to "romanian-deadlift",
     "sldl" to "romanian-deadlift", "dl" to "deadlift", "cgbp" to "close-grip-bench-press",

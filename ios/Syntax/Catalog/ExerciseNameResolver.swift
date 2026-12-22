@@ -102,8 +102,6 @@ enum TypedExercise: Equatable {
     guard !name.isEmpty, !listed.contains(where: { $0.name == name }) else { return nil }
     let known = vaultNames.contains(name) || catalog.contains { $0.name == name }
     if known { return .use(name) }
-    // Translations are suggestions only. A user must pick the intended catalog row,
-    // particularly when a localized alias matches more than one movement.
     let query = ExerciseNameIndex.key(typed)
     for row in listed {
       guard let labels = row.labels else { continue }

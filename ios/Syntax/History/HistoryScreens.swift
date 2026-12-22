@@ -131,7 +131,6 @@ struct HistoryListView: View {
     model.progressionPoints(name, customExercises: customExercises)
   }
 
-  // Navigation destinations do not inherit the source list's environment.
   private func withWorkoutActions<Content: View>(@ViewBuilder content: () -> Content) -> some View {
     content()
       .environment(\.historyDelete, deleteAction)

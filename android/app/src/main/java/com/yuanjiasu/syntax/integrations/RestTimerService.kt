@@ -143,7 +143,7 @@ class RestTimerService : Service() {
 
         fun cancel(context: Context) {
             rememberEnd(context, 0)
-            // A pending foreground start must promote itself before it can stop.
+            // WHY: A pending foreground start must promote itself before it can stop.
             if (!foregroundStartPending) context.stopService(Intent(context, RestTimerService::class.java))
             context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
         }

@@ -54,7 +54,7 @@ extension VaultStore {
     expectedSHA256: String? = nil
   ) async -> VaultDeleteResult {
     guard let url else { return .missingFolder }
-    // False means this URL is not a security-scoped bookmark. An external vault
+    // SAFETY: False means this URL is not a security-scoped bookmark. An external vault
     // returns true, and ending that nest leaves the open vault's access in place.
     let started = bookmarks.beginAccess(to: root)
     defer {
@@ -186,7 +186,7 @@ private func performVaultDelete(
   let coordinator = NSFileCoordinator()
   holder.store(coordinator)
   var coordinationError: NSError?
-  // `.forReplacing` hands back a URL for a new file. Deleting that URL can
+  // WHY: `.forReplacing` hands back a URL for a new file. Deleting that URL can
   // leave the original in place when a presenter is involved.
   coordinator.coordinate(
     writingItemAt: url, options: .forDeleting, error: &coordinationError

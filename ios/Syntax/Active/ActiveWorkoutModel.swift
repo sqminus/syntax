@@ -115,7 +115,6 @@ final class ActiveWorkoutModel: ObservableObject {
   func load(relativePath: String) async {
     self.relativePath = relativePath
     await refreshDocument()
-    // A saved file has no session, so nothing below can touch a minimized live workout.
     guard !isEditingSavedWorkout else {
       matchTargetsToLoggedSets()
       return
@@ -218,7 +217,6 @@ final class ActiveWorkoutModel: ObservableObject {
       let previousExercises, snapshotDocument.exercises != previousExercises,
       var restored = snapshot
     {
-      // An external change can make identical headings impossible to distinguish.
       let wasPreparedSet = restored.pendingSetLog?.candidateDigest == readDigest
       if !wasPreparedSet { restored.pendingSetLog = nil }
       cancelEdit()

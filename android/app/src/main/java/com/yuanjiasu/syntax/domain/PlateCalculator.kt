@@ -25,7 +25,6 @@ data class PlateBreakdown(
 }
 
 object PlateCalculator {
-    // Hundredths keep 1.25 kg plates free of floating-point drift.
     private const val SCALE = 100.0
     const val MAX_TARGET = 10_000.0
 

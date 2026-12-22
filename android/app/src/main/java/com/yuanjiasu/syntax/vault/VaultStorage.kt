@@ -52,7 +52,7 @@ internal fun durableWrite(target: File, bytes: ByteArray, replace: Boolean) {
             it.write(bytes)
             it.fd.sync()
         }
-        // App-private vault writes are serialized. Android's app sandbox forbids hard links.
+        // WHY: App-private vault writes are serialized. Android's app sandbox forbids hard links.
         if (!replace && Files.exists(target.toPath(), NOFOLLOW_LINKS)) throw VaultConflict(target.name)
         Files.move(temporary, target.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
         syncDirectory(parent)

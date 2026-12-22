@@ -30,7 +30,6 @@ struct FocusSetMenuPolicy: Equatable {
     case .completed: return FocusSetMenuPolicy(removal: .deleteLogged)
     case .current: return FocusSetMenuPolicy(removal: nil)
     case .notStarted:
-      // Planned rows can only go while remaining targets still cover every logged set.
       return FocusSetMenuPolicy(removal: rowCount - 1 >= loggedCount ? .removeUpcoming : nil)
     }
   }

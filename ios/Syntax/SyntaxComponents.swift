@@ -12,7 +12,6 @@ struct SyntaxCardStyle: ViewModifier {
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(shape.fill(DesignTokens.color(.surface1, scheme: colorScheme)))
       .overlay(shape.strokeBorder(DesignTokens.color(.line, scheme: colorScheme), lineWidth: 0.5))
-      // On pure black a shadow is invisible; white cards on grouped grey need the lift.
       .shadow(color: .black.opacity(colorScheme == .light ? 0.04 : 0), radius: 8, y: 2)
   }
 }

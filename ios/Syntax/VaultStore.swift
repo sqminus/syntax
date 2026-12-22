@@ -340,7 +340,6 @@ actor VaultStore {
       let root = opened.session.root.standardizedFileURL
       guard VaultDirectory.isDirectory(root) else { return .missingFolder }
       let parent = url.deletingLastPathComponent().standardizedFileURL
-      // A missing root stays missing. Only a folder under that root is created.
       if parent.path != root.path, !VaultDirectory.isDirectory(parent) {
         let gate = DeadlineGate(deadline: deadline, clock: clock)
         let made = await VaultDirectory.ensure(parent, coordinator: coordinator, gate: gate)
@@ -423,7 +422,7 @@ actor VaultStore {
         box.set(.conflict(actualSHA256: actualSHA256))
         return
       }
-      // Last check before the provider replace. Cancellation and the deadline
+      // SAFETY: Last check before the provider replace. Cancellation and the deadline
       // expire this gate and cancel the NSFileCoordinator claim. Once
       // replaceItemAt has started, that call cannot be rolled back.
       guard gate.allowMutation() else {
@@ -1035,7 +1034,6 @@ struct UserDefaultsVaultBookmarkPersistence: @unchecked Sendable, VaultBookmarkP
   func recoveryKey(for folderKey: String, restoredBookmark: Data?) -> String {
     let entry = "\(key).recovery.\(folderKey)"
     if let stored = defaults.string(forKey: entry) { return stored }
-    // The saved bookmark can still identify a journal entry from before the upgrade.
     let stableKey = restoredBookmark.map { "external-" + FileDigest.sha256($0) } ?? folderKey
     defaults.set(stableKey, forKey: entry)
     return stableKey
@@ -1241,8 +1239,6 @@ struct SystemVaultFileCoordinator: VaultFileCoordinating {
       return .failed
     }
     let holder = VaultCoordinatorBox()
-    // Task.cancel expires the gate and cancels the claim, same as the deadline.
-    // The continuation stays suspended until perform returns.
     return await withTaskCancellationHandler {
       await withCheckedContinuation { continuation in
         let once = VaultResumeOnce(continuation)

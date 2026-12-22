@@ -169,8 +169,6 @@ actor SetCommitCoordinator {
       candidateText: candidate, createsFile: true, creationRoot: root
     )
     if let fault = tripped(.beforeJournalWrite) { throw fault }
-    // The vault and app storage can be on different volumes. Make the first
-    // set recoverable before the journal can publish its markdown.
     try await prepared(entry.afterDigest)
     try journal.write(entry, vaultKey: vaultKey)
     if let fault = tripped(.afterJournalWrite) { throw fault }

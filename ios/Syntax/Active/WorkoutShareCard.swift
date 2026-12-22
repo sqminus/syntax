@@ -86,7 +86,7 @@ struct WorkoutShareCardView: View {
     }
   }
 
-  // A plain Grid, not a lazy one: ImageRenderer draws lazy containers empty.
+  // WHY: A plain Grid, not a lazy one: ImageRenderer draws lazy containers empty.
   private var statGrid: some View {
     let rows = stride(from: 0, to: content.tiles.count, by: 2).map {
       Array(content.tiles[$0..<min($0 + 2, content.tiles.count)])

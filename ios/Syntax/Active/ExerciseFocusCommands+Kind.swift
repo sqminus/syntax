@@ -85,8 +85,6 @@ extension ExerciseFocusModel {
     )
   }
 
-  // The header counts from the workout model's stored target, which does not
-  // see the catalog. Writing 1 makes that count match this card.
   func applyExerciseKind(custom: [CatalogExercise] = FocusExerciseKind.customCatalog) {
     let resolved = FocusExerciseKind.kind(of: exercise, custom: custom)
     guard resolved == .cardio || resolved == .timed else { return }
@@ -96,8 +94,6 @@ extension ExerciseFocusModel {
   }
 
   private func trackStoredTarget() {
-    // Reading the stored count marks this row to redraw when the card writes
-    // it after loading exercises.json. The catalog copy is not observed.
     _ = defaults.targetSetCounts[exercise.index]
   }
 
