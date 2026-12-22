@@ -1,20 +1,81 @@
 name: Community builds
 on:
   pull_request:
-  push:
-    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: community-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
+
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    outputs:
+      android: ${{ steps.paths.outputs.android }}
+      ios: ${{ steps.paths.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - run: bash scripts/check-community.sh
+      - run: python3 scripts/localize.py --check
+      - run: python3 scripts/check_slop.py
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      - name: Select builds from the PR merge diff
+        id: paths
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import subprocess, sys
+          sys.path.insert(0, "scripts")
+          from check_slop import scan_slash_lines
+
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+
+          def code(ref, path):
+              src = git("show", f"{ref}:{path}").decode()
+              comments = {c.line for c in scan_slash_lines(src, "." + path.split(".")[-1])
+                          if c.full_line and not c.is_directive}
+              return [line for n, line in enumerate(src.split("\n"), 1)
+                      if not (n in comments and line.lstrip().startswith("//"))]
+
+          targets = set()
+          for raw in git("diff", "--no-renames", "--name-only", "-z", "HEAD^1", "HEAD").split(b"\0")[:-1]:
+              path = raw.decode()
+              if path.startswith("docs/") or path in ("README.md", "LICENSE", "CONTRIBUTING.md", "CHANGELOG.md"):
+                  continue
+              if path.endswith((".swift", ".kt", ".kts")):
+                  try:
+                      if code("HEAD^1", path) == code("HEAD", path):
+                          continue
+                  except (subprocess.CalledProcessError, UnicodeError):
+                      pass
+              root = path.split("/")[0]
+              if path == "scripts/test-ios.py":
+                  root = "ios"
+              elif path == "scripts/check-sdk-tests.py":
+                  root = "android"
+              targets.update([root] if root in ("android", "ios") else ["android", "ios"])
+          for platform in ("android", "ios"):
+              print(f"{platform}={str(platform in targets).lower()}")
+          PY
+
   android:
+    needs: checks
+    if: github.event_name != 'pull_request' || needs.checks.outputs.android == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: bash scripts/check-community.sh
-      - run: python3 scripts/localize.py --check
-      - run: python3 scripts/check_slop.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -43,6 +104,8 @@ jobs:
           SYNTAX_SDK_HOST_LIBS: ${{ github.workspace }}/syntax-workout-sdk/target/release
       - run: python3 scripts/check-sdk-tests.py
   ios:
+    needs: checks
+    if: github.event_name != 'pull_request' || needs.checks.outputs.ios == 'true'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
