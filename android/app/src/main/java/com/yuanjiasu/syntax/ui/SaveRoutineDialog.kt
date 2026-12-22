@@ -1,5 +1,7 @@
 package com.yuanjiasu.syntax.ui
 
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +41,7 @@ private fun SaveRoutineDialog(
     val complete: () -> Unit = { dismiss(); saved() }
     val replacement = conflict
     if (replacement == null) {
-        TextEntryDialog("Save as routine", "Routine name", title, dismiss, saving = model.busy) {
+        TextEntryDialog(stringResource(R.string.ui_save_routine), stringResource(R.string.ui_routine_name), title, dismiss, saving = model.busy) {
             save(it, { existing -> conflict = existing }, complete)
         }
     } else {

@@ -1,0 +1,47 @@
+<resources>
+    <!-- Match UI resource resolution exactly when selecting the bundled catalog. -->
+    <string name="catalog_locale">en</string>
+    <string name="exercise_other">Other</string>
+    <string name="exercise_form">%1$s form illustration</string>
+    <string name="exercise_equipment">Equipment</string>
+    <string name="exercise_form_cues">Form cues</string>
+    <string name="exercise_sessions">Sessions</string>
+    <string name="exercise_best">Best</string>
+    <string name="exercise_history">Exercise history</string>
+    <string name="exercise_history_empty">No logged sets</string>
+    <string name="exercise_history_hint">Log this exercise to see its history here.</string>
+    <string name="exercise_pause">Pause</string>
+    <string name="exercise_play">Play</string>
+    <string name="exercise_next_frame">Next frame</string>
+    <string name="exercise_use">Use “%1$s”</string>
+    <string name="exercise_chosen">✓ Custom: %1$s</string>
+    <string name="exercise_expand">Expand %1$s</string>
+    <string name="exercise_collapse">Collapse %1$s</string>
+    <string name="exercise_options">%1$s options</string>
+    <string name="exercise_records">Personal records</string>
+    <string name="workout_share">Share</string>
+    <plurals name="workout_sets">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+    <string name="workout_volume">Volume</string>
+    <string name="workout_duration">Duration</string>
+    <string name="workout_set_count">Sets</string>
+    <string name="workout_minimize">Minimize workout</string>
+    <string name="workout_close">Close workout</string>
+    <string name="workout_next">Next: %1$s</string>
+    <string name="workout_all_logged">All planned sets logged</string>
+    <string name="records_empty">No personal records</string>
+    <string name="records_hint">Log sets to track your best performances.</string>
+    <string name="records_show">Show sessions</string>
+    <string name="keypad_previous">Prev</string>
+    <string name="keypad_next">Next</string>
+    <string name="keypad_clear">Clear</string>
+    <string name="keypad_plates">Plates</string>
+    <string name="keypad_delete">Backspace</string>
+    <string name="keypad_next_required">Next required field</string>
+    <string name="keypad_toggle_unit">Toggle unit, %1$s</string>
+    <string name="keypad_start_timer">Start set timer</string>
+    <string name="keypad_log">Log set %1$d</string>
+    <string name="keypad_value">%1$s set %2$d, %3$s</string>
+</resources>

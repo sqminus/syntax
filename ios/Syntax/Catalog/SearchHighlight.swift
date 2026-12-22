@@ -9,7 +9,8 @@ enum SearchHighlight {
     for word in words {
       var start = name.startIndex
       while let range = name.range(
-        of: word, options: [.caseInsensitive, .diacriticInsensitive], range: start..<name.endIndex)
+        of: word, options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
+        range: start..<name.endIndex)
       {
         found.append(range)
         start = range.upperBound

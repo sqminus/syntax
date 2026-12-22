@@ -1,5 +1,7 @@
 package com.yuanjiasu.syntax.ui
 
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,7 +57,7 @@ internal fun RoutineCard(entry: PlanEntry, model: SyntaxViewModel, enabled: Bool
                 Muted(counted(entry.plan.exercises.size, "exercise"))
                 ThumbStrip(entry.plan.exercises.map { it.name }, model::exercise)
             }
-            TextButton(onClick = { model.start(entry) }, enabled = enabled) { Text("Start") }
+            TextButton(onClick = { model.start(entry) }, enabled = enabled) { Text(stringResource(R.string.ui_start)) }
             PlanMenu("Routine actions", enabled, "Preview", "Delete routine",
                 { action = PlanAction.Preview }, { action = PlanAction.Delete })
         }
@@ -66,7 +68,7 @@ internal fun RoutineCard(entry: PlanEntry, model: SyntaxViewModel, enabled: Bool
             model.start(entry)
         }
         PlanAction.Delete -> Confirm("Delete routine?", "“${entry.title}” will be removed from Routines.",
-            "Delete", { action = null }, { action = null; model.removePlan(entry) }, destructive = true, busy = model.busy)
+            stringResource(R.string.ui_delete), { action = null }, { action = null; model.removePlan(entry) }, destructive = true, busy = model.busy)
         else -> Unit
     }
 }
@@ -76,9 +78,9 @@ internal fun UpNextPlanCard(entry: PlanEntry, model: SyntaxViewModel, enabled: B
     var action by rememberSaveable(entry.digest, model.vaultId) { mutableStateOf<PlanAction?>(null) }
     SyntaxCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Up Next", Modifier.weight(1f))
+            SectionLabel(stringResource(R.string.ui_up_next), Modifier.weight(1f))
             // Clear removes next.md; a schedule.md day is edited outside the app.
-            PlanMenu("Up Next actions", enabled, "Save as routine",
+            PlanMenu("Up Next actions", enabled, stringResource(R.string.ui_save_routine),
                 "Clear Up Next".takeIf { entry.scheduleDate == null },
                 { action = PlanAction.Save }, { action = PlanAction.Clear })
         }
@@ -96,7 +98,7 @@ internal fun UpNextPlanCard(entry: PlanEntry, model: SyntaxViewModel, enabled: B
             }
             if (entry.plan.exercises.size > 5) Muted("+${entry.plan.exercises.size - 5} more")
         }
-        PrimaryButton("Start", { model.start(entry) }, Modifier.fillMaxWidth(), enabled) {
+        PrimaryButton(stringResource(R.string.ui_start), { model.start(entry) }, Modifier.fillMaxWidth(), enabled) {
             Icon(Icons.Filled.PlayArrow, null, Modifier.size(18.dp))
         }
     }
@@ -154,7 +156,7 @@ private fun RoutinePreview(
                 }
                 Rule()
             }
-            item { PrimaryButton("Start workout", start, Modifier.fillMaxWidth(), enabled) }
+            item { PrimaryButton(stringResource(R.string.ui_start_workout), start, Modifier.fillMaxWidth(), enabled) }
         }
     }
 }

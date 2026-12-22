@@ -1,1 +1,4 @@
 "NSCalendarsFullAccessUsageDescription" = "请选择日历，以便 Syntax 查找和更新自己创建的训练日程。";
+"NSBluetoothAlwaysUsageDescription" = "Syntax 使用蓝牙与你选择的 Garmin 手表同步训练组。";
+"NSHealthShareUsageDescription" = "Syntax 仅使用 Apple 健康保存你已完成的训练。";
+"NSHealthUpdateUsageDescription" = "Syntax 会将已完成的训练和符合条件的步行与跑步、骑行及划船距离数据保存到 Apple 健康。";

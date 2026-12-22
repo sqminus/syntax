@@ -44,6 +44,16 @@ final class VaultAccessStore: ObservableObject {
         persistence: UserDefaultsVaultBookmarkPersistence(),
         clock: SystemVaultClock()
       )
+    #if DEBUG && targetEnvironment(simulator)
+      if SnapshotLaunch.simulatorRunRoot != nil {
+        let generation = selectionGeneration
+        pendingAccess = Task {
+          let outcome = await self.store.openInternal()
+          await self.applyOpen(outcome, generation: generation)
+        }
+        return
+      }
+    #endif
     #if DEBUG
       if let fixture = SnapshotLaunch.fixtureVault {
         pendingAccess = Task { await self.openContainer(fixture) }

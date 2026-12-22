@@ -6,8 +6,8 @@ enum SegmentName {
     let key = ExerciseCatalog.key(exercise.name)
     let same = exercises.filter { ExerciseCatalog.key($0.name) == key }.map(\.index).sorted()
     guard same.count > 1, let place = same.firstIndex(of: exercise.index) else {
-      return exercise.name
+      return ExerciseCatalog.localizedTitle(for: exercise.name)
     }
-    return "\(exercise.name) \(place + 1)"
+    return "\(ExerciseCatalog.localizedTitle(for: exercise.name)) \(place + 1)"
   }
 }

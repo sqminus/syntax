@@ -24,7 +24,7 @@ struct TrainDiscardDialogs: ViewModifier {
   func body(content: Content) -> some View {
     content
       .confirmationDialog(
-        step == .confirmDiscard ? DiscardCopy.title : "Workout in progress",
+        step == .confirmDiscard ? DiscardCopy.title : String(localized: "Workout in progress"),
         isPresented: Binding(get: { step != nil }, set: { if !$0 { closeStep() } }),
         titleVisibility: .visible,
         presenting: step

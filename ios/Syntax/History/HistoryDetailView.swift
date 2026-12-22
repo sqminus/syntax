@@ -179,7 +179,7 @@ struct HistoryDetailView: View {
         HStack(spacing: DesignTokens.Spacing.md) {
           ExerciseThumbnail(name: exercise.name, size: 40)
           VStack(alignment: .leading, spacing: 2) {
-            Text(exercise.name).font(DesignTokens.font(.cardTitle))
+            Text(ExerciseCatalog.localizedTitle(for: exercise.name)).font(DesignTokens.font(.cardTitle))
             Text(
               [exercise.summary.countLabel, exercise.summary.bestSet].compactMap { $0 }
                 .joined(separator: " · ")
@@ -222,7 +222,7 @@ struct HistoryDetailView: View {
     } label: {
       HStack(spacing: DesignTokens.Spacing.md) {
         ExerciseThumbnail(name: exercise.name, size: 40)
-        Text(exercise.name)
+        Text(ExerciseCatalog.localizedTitle(for: exercise.name))
           .font(DesignTokens.font(.cardTitle))
           .foregroundStyle(DesignTokens.color(.ink1, scheme: colorScheme))
         Spacer(minLength: 0)

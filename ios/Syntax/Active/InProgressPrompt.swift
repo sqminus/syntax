@@ -75,7 +75,7 @@ struct WorkoutActions: ViewModifier {
   private var menu: some View {
     Menu {
       if model.canEditWorkoutHeader {
-        let title = model.sessionNote == nil ? "Add session note" : "Edit session note"
+        let title = model.sessionNote == nil ? String(localized: "Add session note") : String(localized: "Edit session note")
         Button(title, systemImage: "note.text") {
           ModalHandoff.afterMenu { showsSessionNote = true }
         }
@@ -107,8 +107,8 @@ struct WorkoutActions: ViewModifier {
 
 /// iPhone shows these dialogs as popovers, which hide the title unless it is made visible.
 enum DiscardCopy {
-  static let title = "Discard workout?"
-  static let message = "The sets logged in this workout will be removed."
+  static let title = String(localized: "Discard workout?")
+  static let message = String(localized: "The sets logged in this workout will be removed.")
 }
 
 enum WorkoutDiscardScope {

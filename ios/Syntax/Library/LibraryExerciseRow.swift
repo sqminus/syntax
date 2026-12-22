@@ -43,10 +43,12 @@ struct LibraryExerciseRow: View {
     HStack(spacing: DesignTokens.Spacing.md) {
       ExerciseThumbnail(exercise: row.exercise)
       VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
-        Text(SearchHighlight.text(row.exercise.name, query: query))
+        Text(SearchHighlight.text(row.exercise.localizedName, query: query))
           .font(DesignTokens.font(.body))
           .foregroundStyle(DesignTokens.color(.ink1, scheme: colorScheme))
-        if let alias = CatalogSearch.matchedAlias(for: row.exercise, query: query) {
+        if let alias = row.exercise.localizedName == row.exercise.name
+          ? CatalogSearch.matchedAlias(for: row.exercise, query: query) : row.exercise.name
+        {
           Text(SearchHighlight.text(alias, query: query))
             .font(DesignTokens.font(.caption))
             .foregroundStyle(DesignTokens.color(.ink2, scheme: colorScheme))
@@ -54,10 +56,10 @@ struct LibraryExerciseRow: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       if !row.exercise.equipment.isEmpty {
-        tag(row.exercise.equipment.capitalized)
+        tag(row.exercise.localizedEquipment)
       }
       if row.isCustom {
-        tag("Custom")
+        tag(String(localized: "Custom"))
           .accessibilityIdentifier("library-custom-\(row.exercise.name)")
       }
     }

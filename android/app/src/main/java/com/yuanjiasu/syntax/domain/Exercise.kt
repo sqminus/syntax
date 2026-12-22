@@ -26,6 +26,7 @@ data class Exercise(
     val aliases: List<String> = emptyList(),
     val instructions: List<String> = emptyList(),
     val kind: ExerciseKind = ExerciseKind.Compound,
+    val catalogId: String? = null,
 ) {
     fun matches(query: String) = query.exerciseKey().split(' ').all { term ->
         (listOf(name, equipment, group) + aliases + primary + secondary).any { it.contains(term, true) }
@@ -45,13 +46,8 @@ data class Exercise(
             return if (carryExercises.any(key::contains)) SetMode.LoadedDistance else fallback
         }
 
-        fun search(exercises: List<Exercise>, query: String): List<Exercise> {
-            val exactName = query.exerciseKey()
-            if (exactName.isEmpty()) return exercises
-            val (exact, other) = exercises.filter { it.matches(query) }
-                .partition { it.name.exerciseKey() == exactName }
-            return exact + other
-        }
+        fun search(exercises: List<Exercise>, query: String): List<Exercise> =
+            CatalogLanguage.English.index(exercises).search(query)
 
         fun catalog(json: String): List<Exercise> =
             JSONObject(json).getJSONArray("exercises").objects().mapNotNull { fromJson(it, false) }
@@ -92,7 +88,8 @@ data class Exercise(
                 row.optJSONArray("aliases")?.strings().orEmpty(),
                 row.optJSONArray("instructions")?.strings().orEmpty(),
                 ExerciseKind.entries.firstOrNull { it.token == row.optString("type").lowercase(Locale.ROOT) }
-                    ?: ExerciseKind.Compound)
+                    ?: ExerciseKind.Compound,
+                catalogId = if (custom) null else (row.opt("id") as? String)?.takeIf(String::isNotBlank))
         }
     }
 }

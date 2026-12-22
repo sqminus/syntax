@@ -3,7 +3,13 @@ import Foundation
 struct RememberedDefaultsStore: Equatable {
   var defaults: UserDefaults?
 
-  static let live = RememberedDefaultsStore(defaults: .standard)
+  static let live: RememberedDefaultsStore = {
+    #if DEBUG && targetEnvironment(simulator)
+      // A user's previous exercise defaults must not prefill a synthetic test vault.
+      if SnapshotLaunch.simulatorRunRoot != nil { return RememberedDefaultsStore(defaults: nil) }
+    #endif
+    return RememberedDefaultsStore(defaults: .standard)
+  }()
 
   static func == (lhs: RememberedDefaultsStore, rhs: RememberedDefaultsStore) -> Bool {
     lhs.defaults === rhs.defaults

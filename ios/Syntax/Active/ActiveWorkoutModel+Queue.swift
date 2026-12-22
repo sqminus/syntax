@@ -21,7 +21,7 @@ extension ActiveWorkoutModel {
     }
     let previous = queue.order
     queue.order = order
-    let saved = isStaged || saveSession()
+    let saved = saveSession() || isStaged
     if saved {
       withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { objectWillChange.send() }
     } else {

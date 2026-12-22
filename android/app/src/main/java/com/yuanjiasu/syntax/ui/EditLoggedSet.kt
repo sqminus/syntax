@@ -1,5 +1,7 @@
 package com.yuanjiasu.syntax.ui
 
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -77,8 +79,8 @@ internal fun EditLoggedSet(
                         }, save = { save(values) })
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = dismiss, enabled = !saving) { Text("Cancel") }
-                    TextButton(onClick = { save(values) }, enabled = canSave) { Text("Save") }
+                    TextButton(onClick = dismiss, enabled = !saving) { Text(stringResource(R.string.ui_cancel)) }
+                    TextButton(onClick = { save(values) }, enabled = canSave) { Text(stringResource(R.string.ui_save)) }
                 }
             }
         }

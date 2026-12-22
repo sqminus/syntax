@@ -11,6 +11,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.yuanjiasu.syntax.R
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,9 +46,9 @@ internal fun SetTimerDock(state: SetTimerState, model: SyntaxViewModel, onLogged
     val target = state.set.targetSeconds
     val reached = target != null && elapsed >= target
     val status = when (phase) {
-        is SetTimerState.GetReady -> "Get ready"
-        is SetTimerState.Paused -> "Paused"
-        is SetTimerState.Running -> target?.let { "Target ${GymTimeFormatter.clock(it)}" } ?: "Hold"
+        is SetTimerState.GetReady -> stringResource(R.string.timer_ready)
+        is SetTimerState.Paused -> stringResource(R.string.timer_paused)
+        is SetTimerState.Running -> target?.let { stringResource(R.string.timer_target, GymTimeFormatter.clock(it)) } ?: stringResource(R.string.timer_hold)
     }
     Surface(color = colors[Tone.Surface1]) {
         Column {
@@ -54,7 +56,7 @@ internal fun SetTimerDock(state: SetTimerState, model: SyntaxViewModel, onLogged
             Column(Modifier.fillMaxWidth().padding(Space.md), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(state.set.exerciseName, style = MaterialTheme.typography.titleMedium, maxLines = 1,
+                        Text(model.historyLabel(state.set.exerciseName), style = MaterialTheme.typography.titleMedium, maxLines = 1,
                             overflow = TextOverflow.Ellipsis)
                         Muted(status)
                     }
@@ -63,13 +65,13 @@ internal fun SetTimerDock(state: SetTimerState, model: SyntaxViewModel, onLogged
                             fontWeight = FontWeight.Bold))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalAlignment = Alignment.CenterVertically) {
-                    GymKey("Cancel", enabled = !model.busy, compact = true, action = model::cancelSetTimer)
+                    GymKey(stringResource(R.string.ui_cancel), enabled = !model.busy, compact = true, action = model::cancelSetTimer)
                     if (ready) {
-                        GymKey("Skip", Modifier.weight(1f), enabled = !model.busy, action = model::skipSetCountdown)
+                        GymKey(stringResource(R.string.ui_skip), Modifier.weight(1f), enabled = !model.busy, action = model::skipSetCountdown)
                     } else {
-                        GymKey(if (phase is SetTimerState.Paused) "Resume" else "Pause",
+                        GymKey(if (phase is SetTimerState.Paused) stringResource(R.string.ui_resume) else stringResource(R.string.exercise_pause),
                             enabled = !model.busy, compact = true, action = model::toggleSetPause)
-                        GymKey("Log", Modifier.weight(1f).heightIn(min = 56.dp), green = true,
+                        GymKey(stringResource(R.string.timer_log), Modifier.weight(1f).heightIn(min = 56.dp), green = true,
                             enabled = elapsed > 0 && !model.busy) { model.logSetTimer(onLogged) }
                     }
                 }

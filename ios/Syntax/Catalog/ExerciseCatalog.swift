@@ -31,6 +31,8 @@ struct CatalogExercise: Codable, Equatable, Identifiable, Sendable {
   var tags: [String] = []
   var baseExercise: String? = nil
 
+  var labels: CatalogLabels? = nil
+
   var id: String {
     guard let catalogID, !catalogID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     else { return name }
@@ -75,7 +77,9 @@ extension CatalogExercise {
 }
 
 enum ExerciseCatalog {
-  static let bundled: [CatalogExercise] = loadBundled()
+  private static let resources = loadBundled()
+  static let bundled = resources.exercises
+  static let terms = resources.terms
 
   /// Real vaults spell the same exercise in any case and spacing; this is the shared match key.
   static func key(_ name: String) -> String {
@@ -91,20 +95,38 @@ enum ExerciseCatalog {
     entry(named: name)?.name ?? name
   }
 
+  /// Keep unknown spellings and user titles verbatim, even if they match a search alias.
+  static func localizedTitle(for name: String) -> String {
+    guard let row = entry(named: name), row.name == name else { return name }
+    return row.localizedName
+  }
+
+  /// Index localized suggestions only for a canonical heading. Never resolve user
+  /// text through a translated alias, which can describe multiple movements.
+  static func historySearchNames(for name: String, using index: ExerciseNameIndex = bundledNames)
+    -> [String]
+  {
+    guard let row = index.entry(named: name), row.name == name else { return [name] }
+    return [name] + row.aliases + [row.labels?.name].compactMap { $0 } + (row.labels?.aliases ?? [])
+  }
+
   static let bundledNames = ExerciseNameIndex(bundled)
 
   static func load(from data: Data) throws -> [CatalogExercise] {
     try JSONDecoder().decode(CatalogFile.self, from: data).exercises
   }
 
-  private static func loadBundled() -> [CatalogExercise] {
+  private static func loadBundled() -> (exercises: [CatalogExercise], terms: [String: String]) {
+    let bundle = Bundle(for: CatalogAnchor.self)
     guard
-      let url = Bundle(for: CatalogAnchor.self).url(
+      let url = bundle.url(
         forResource: "exercise-catalog", withExtension: "json"),
       let data = try? Data(contentsOf: url),
       let exercises = try? load(from: data)
-    else { return [] }
-    return exercises
+    else { return ([], [:]) }
+    let labels = CatalogLocalization.load(
+      bundle: bundle, language: bundle.preferredLocalizations.first, catalog: data)
+    return (labels?.localizeBuiltins(exercises) ?? exercises, labels?.terms ?? [:])
   }
 }
 

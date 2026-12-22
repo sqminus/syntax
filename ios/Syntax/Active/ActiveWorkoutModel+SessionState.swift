@@ -8,13 +8,19 @@ extension ActiveWorkoutModel {
 
   @discardableResult
   func resetAfterWorkout() -> Task<Void, Never>? {
+    setTimer.timer.onPhaseChange = nil
     setTimer.cancel()
     return endLiveWorkoutAndClearRestore()
   }
 
   func endLiveWorkoutAndClearRestore() -> Task<Void, Never>? {
     let ending = liveWorkout.end()
-    try? restore.clear()
+    // A repeat started from the summary may already own the single resume file.
+    if let saved = try? restore.load(),
+      saved.activityID == nil || saved.activityID == session?.activityID
+    {
+      try? restore.clear()
+    }
     return ending
   }
 
@@ -52,6 +58,15 @@ extension ActiveWorkoutModel {
       setDefaults.setTarget(text, for: index)
     }
     if let counts = snapshot.targetSetCounts { setDefaults.targetSetCounts = counts }
+    setDefaults.loggingModes = snapshot.loggingModes ?? [:]
+    setDefaults.distanceUnits = snapshot.distanceUnits ?? [:]
+    if let phase = snapshot.timedSet,
+      let current = document?.exercises.first(where: {
+        $0.index == snapshot.currentExerciseIndex
+      })
+    {
+      setTimer.timer.restore(phase, for: current)
+    }
     observeRecoveredSetLog()
     selectExercise(snapshot.currentExerciseIndex)
   }
@@ -75,8 +90,25 @@ extension ActiveWorkoutModel {
     changedSetCount: (exercise: UInt32, delta: Int)? = nil, documentDigest: String? = nil
   ) -> Bool {
     if !isEditingSavedWorkout { liveWorkout.requestRefresh() }
-    guard relativePath != nil, var snapshot = sessionSnapshot(changedSetCount: changedSetCount)
+    guard hasWorkout, var snapshot = sessionSnapshot(changedSetCount: changedSetCount)
     else { return false }
+    if let staged = stagedWorkout {
+      // prepareFirstSet owns the recovery file once a commit has been prepared.
+      guard pendingSetLog == nil, !isClosing else { return false }
+      guard hasResumableWorkout else {
+        // Removing the last exercise or clearing the last note must not revive
+        // the previous draft on the next launch.
+        if let saved = try? restore.load(), saved.stage != nil,
+          saved.activityID == snapshot.activityID
+        {
+          try? restore.clear()
+        }
+        return true
+      }
+      snapshot.stage = StagedSession(
+        root: staged.root, markdown: staged.markdown, upNextDigest: staged.upNext?.digest,
+        scheduledDate: staged.scheduled?.date, scheduledRevision: staged.scheduled?.revision)
+    }
     if let documentDigest { snapshot.documentDigest = documentDigest }
     do {
       try restore.save(snapshot)
@@ -96,6 +128,9 @@ extension ActiveWorkoutModel {
     snapshot.organization = arrangement
     snapshot.pendingSetLog = pendingSetLog
     snapshot.documentDigest = readDigest
+    if setTimer.timer.set != nil { snapshot.timedSet = setTimer.timer.phase }
+    if !setDefaults.loggingModes.isEmpty { snapshot.loggingModes = setDefaults.loggingModes }
+    if !setDefaults.distanceUnits.isEmpty { snapshot.distanceUnits = setDefaults.distanceUnits }
     snapshot.exerciseHeadings = document?.exercises.map(\.rawHeading)
     snapshot.loggedSetCounts = document?.exercises.map { exercise in
       let delta = changedSetCount?.exercise == exercise.index ? changedSetCount?.delta ?? 0 : 0

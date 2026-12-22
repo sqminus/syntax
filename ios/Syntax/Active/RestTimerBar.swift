@@ -43,7 +43,7 @@ struct RestTimerBar: View {
 
   private var ticker: some View {
     HStack(spacing: DesignTokens.Spacing.xs) {
-      Text("REST \(RestClock.label(remaining))")
+      Text("\(String(localized: "REST")) \(RestClock.label(remaining))")
         .font(DesignTokens.font(.label).monospacedDigit())
         .lineLimit(1)
         .minimumScaleFactor(0.6)
@@ -96,7 +96,7 @@ struct RestTimerBar: View {
   @ViewBuilder
   private var alertButton: some View {
     if let notifications, notifications.canOfferPermission {
-      TimerAlertButton(notifications: notifications, label: "Enable rest alerts")
+      TimerAlertButton(notifications: notifications, label: String(localized: "Enable rest alerts"))
         .accessibilityIdentifier("rest-enable-alerts")
     }
   }
@@ -126,8 +126,8 @@ struct RestTimerBar: View {
 
   private var controls: some View {
     HStack(spacing: compact ? DesignTokens.Spacing.xs : DesignTokens.Spacing.sm) {
-      adjust("−15s", by: -15, label: "Decrease rest by 15 seconds")
-      adjust("+15s", by: 15, label: "Increase rest by 15 seconds")
+      adjust("−15s", by: -15, label: String(localized: "Decrease rest by 15 seconds"))
+      adjust("+15s", by: 15, label: String(localized: "Increase rest by 15 seconds"))
       skipButton
     }
   }
@@ -148,7 +148,7 @@ struct RestTimerBar: View {
       skipTaps += 1
       Task { await skipRest() }
     } label: {
-      controlLabel("Skip", accent: true)
+      controlLabel(String(localized: "Skip"), accent: true)
     }
     .buttonStyle(.syntaxPressable)
     .accessibilityLabel("Skip rest")

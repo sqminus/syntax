@@ -1,5 +1,7 @@
 package com.yuanjiasu.syntax.ui
 
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -52,9 +54,9 @@ internal fun TrainScreen(
             model.vault.error?.let { message ->
                 item {
                     SyntaxCard {
-                        Text("Vault unavailable", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.ui_vault_unavailable), style = MaterialTheme.typography.titleMedium)
                         Muted(message)
-                        TextButton(onClick = settings) { Text("Vault settings") }
+                        TextButton(onClick = settings) { Text(stringResource(R.string.ui_vault_settings)) }
                     }
                 }
             }
@@ -62,7 +64,7 @@ internal fun TrainScreen(
                 item(key = next.path) { UpNextPlanCard(next, model, ready) }
             }
             item {
-                PrimaryButton("Start Empty Workout", model::startEmpty, Modifier.fillMaxWidth(), ready) {
+                PrimaryButton(stringResource(R.string.ui_start_empty), model::startEmpty, Modifier.fillMaxWidth(), ready) {
                     Icon(Icons.Filled.Add, null, Modifier.size(19.dp))
                 }
             }
@@ -71,7 +73,7 @@ internal fun TrainScreen(
                     SyntaxCard {
                         Muted(listOfNotNull(last.title, last.date?.humanDate()).joinToString(" · "))
                         ThumbStrip(last.document.exercises.map { it.name }, model::exercise)
-                        SecondaryButton("Repeat last", { model.repeat(last) }, Modifier.fillMaxWidth(), ready)
+                        SecondaryButton(stringResource(R.string.ui_repeat_last), { model.repeat(last) }, Modifier.fillMaxWidth(), ready)
                     }
                 }
             }
@@ -80,9 +82,9 @@ internal fun TrainScreen(
                 val week = today.with(previousOrSame(DayOfWeek.MONDAY))
                 WeeklyRhythm(today, week, snapshot.history.workoutsByDay.keys, openDay, openStats)
             }
-            item { SectionLabel("Routines") }
+            item { SectionLabel(stringResource(R.string.ui_routines)) }
             if (snapshot.routines.isEmpty()) {
-                item { Muted("Save a finished workout as a routine to start it again here.") }
+                item { Muted(stringResource(R.string.ui_empty_routines)) }
             }
             items(snapshot.routines, key = { it.path }) { plan ->
                 RoutineCard(plan, model, ready)
@@ -99,10 +101,10 @@ private fun WeeklyRhythm(
     SyntaxCard {
         val count = (0L..6L).count { monday.plusDays(it) in trainingDays }
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .clickable(role = Role.Button, onClickLabel = "Open History", onClick = openStats),
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.ui_open_history), onClick = openStats),
             verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("This week", Modifier.weight(1f))
-            Muted("$count training ${if (count == 1) "day" else "days"}")
+            SectionLabel(stringResource(R.string.ui_this_week), Modifier.weight(1f))
+            Muted(if (count == 1) stringResource(R.string.ui_one_day) else stringResource(R.string.ui_training_days, count))
             Muted(" ›")
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {

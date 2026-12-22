@@ -44,7 +44,7 @@ struct WeeklyActivity: Equatable {
       let key = VaultDayKey.format(day, calendar: calendar)
       return Day(
         dayKey: key,
-        initial: String(name.prefix(1)), name: name,
+        initial: day.formatted(style(calendar).weekday(.narrow)), name: name,
         number: calendar.component(.day, from: day),
         trained: hasWorkout(key),
         isToday: calendar.isDate(day, inSameDayAs: today))
@@ -56,7 +56,7 @@ struct WeeklyActivity: Equatable {
 
   private static func style(_ calendar: Calendar) -> Date.FormatStyle {
     Date.FormatStyle(
-      date: .omitted, time: .omitted, locale: Locale(identifier: "en_US_POSIX"),
+      date: .omitted, time: .omitted, locale: .autoupdatingCurrent,
       calendar: calendar, timeZone: calendar.timeZone)
   }
 }
@@ -160,9 +160,10 @@ struct WeeklyActivityStrip: View {
 
   private var accessibilityText: String {
     let trained = activity.days.filter(\.trained).map(\.name)
-    let days = HistoryListCopy.count(activity.count, one: "training day", many: "training days")
-    guard !trained.isEmpty else { return "\(activity.dateLabel). \(days) this week" }
-    return "\(activity.dateLabel). \(days) this week: \(trained.joined(separator: ", "))"
+    let days = activity.count == 1
+      ? String(localized: "1 training day") : String(localized: "\(activity.count) training days")
+    return ([activity.dateLabel, String(localized: "This week"), days] + trained)
+      .joined(separator: ", ")
   }
 
   private func color(_ name: DesignTokens.ColorName) -> Color {

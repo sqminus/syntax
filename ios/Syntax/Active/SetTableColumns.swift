@@ -155,7 +155,7 @@ struct SetTableHeader: View {
   }
 
   private func label(_ text: String) -> some View {
-    Text(text)
+    Text(LocalizedStringKey(text))
       .font(DesignTokens.font(.columnHeader))
       .tracking(DesignTokens.labelTracking)
       .lineLimit(1)

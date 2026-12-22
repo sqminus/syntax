@@ -10,6 +10,14 @@ enum AddExerciseFilter: Hashable {
       .cardio
     ]
 
+  var localizedTitle: String {
+    switch self {
+    case .all: String(localized: "All")
+    case .muscle(let group): group.localizedTitle
+    case .cardio: String(localized: "Cardio")
+    }
+  }
+
   var title: String {
     switch self {
     case .all: "All"
@@ -79,20 +87,25 @@ struct AddExerciseRow: View {
     }
     .buttonStyle(.plain)
     .accessibilityIdentifier(exercise.name)
-    .accessibilityLabel(exercise.name)
+    .accessibilityLabel(exercise.localizedName)
     .accessibilityAddTraits(selected == true ? .isSelected : [])
   }
 
   private var details: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text(SearchHighlight.text(exercise.name, query: query))
+      Text(SearchHighlight.text(exercise.localizedName, query: query))
         .font(DesignTokens.font(.body))
         .foregroundStyle(DesignTokens.color(.ink1, scheme: colorScheme))
         .frame(maxWidth: .infinity, alignment: .leading)
+      if exercise.localizedName != exercise.name {
+        Text(SearchHighlight.text(exercise.name, query: query))
+          .font(DesignTokens.font(.caption))
+          .foregroundStyle(DesignTokens.color(.ink2, scheme: colorScheme))
+      }
       HStack(spacing: 6) {
-        tag(exercise.muscleGroup.rawValue.capitalized)
+        tag(exercise.localizedGroup)
         if !exercise.equipment.isEmpty {
-          tag(exercise.equipment.capitalized)
+          tag(exercise.localizedEquipment)
         }
       }
     }

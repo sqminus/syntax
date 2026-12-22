@@ -54,6 +54,7 @@ extension ActiveWorkoutModel {
 
   func setLoggingMode(_ mode: ExerciseLoggingMode, for exerciseIndex: UInt32) {
     setDefaults.loggingModes[exerciseIndex] = mode
+    saveSession()
     objectWillChange.send()
   }
 

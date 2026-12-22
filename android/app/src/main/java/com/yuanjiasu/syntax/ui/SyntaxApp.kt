@@ -1,5 +1,7 @@
 package com.yuanjiasu.syntax.ui
 
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
@@ -44,7 +46,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import com.yuanjiasu.syntax.SyntaxViewModel
 
-internal enum class Tab(val label: String) { Exercises("Exercises"), Train("Train"), History("History") }
+internal enum class Tab(val label: Int) { Exercises(R.string.ui_exercises), Train(R.string.ui_train), History(R.string.ui_history) }
 
 @Composable
 internal fun SyntaxApp(model: SyntaxViewModel) {
@@ -111,8 +113,8 @@ internal fun SyntaxApp(model: SyntaxViewModel) {
                     val entry = model.vault.snapshot.history.workouts.firstOrNull { it.path == detail }
                     if (entry != null) WorkoutDetailScreen(entry, model, ::leave)
                     else {
-                        PageHeader("Workout", back = ::leave)
-                        EmptyContent("Workout unavailable", "Refresh History to look for this workout.")
+                        PageHeader(stringResource(R.string.ui_workout), back = ::leave)
+                        EmptyContent(stringResource(R.string.ui_workout_unavailable), stringResource(R.string.workout_refresh_help))
                     }
                 }
                 exercise != null -> {
@@ -120,8 +122,8 @@ internal fun SyntaxApp(model: SyntaxViewModel) {
                         rename = { exercise = it }, onWorkout = { detail = it })
                 }
                 else -> {
-                    PageHeader(tab.label) {
-                        IconButton(onClick = { settings = true }) { Icon(Icons.Filled.Settings, "Settings") }
+                    PageHeader(stringResource(tab.label)) {
+                        IconButton(onClick = { settings = true }) { Icon(Icons.Filled.Settings, stringResource(R.string.ui_settings)) }
                     }
                     stateHolder.SaveableStateProvider(tab.name) {
                         when (tab) {
@@ -150,7 +152,7 @@ private fun SyntaxTabBar(selected: Tab, choose: (Tab) -> Unit) {
         Tab.entries.forEach { tab ->
             NavigationBarItem(selected == tab, { choose(tab) }, icon = {
                 TabIcon(tab, colors[if (selected == tab) Tone.Ink1 else Tone.Ink2])
-            }, label = { Text(tab.label) }, alwaysShowLabel = true,
+            }, label = { Text(stringResource(tab.label)) }, alwaysShowLabel = true,
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = colors[Tone.Ink1], selectedTextColor = colors[Tone.Ink1],
                     indicatorColor = colors[Tone.Surface2], unselectedIconColor = colors[Tone.Ink2],

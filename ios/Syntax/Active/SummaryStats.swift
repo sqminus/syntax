@@ -64,10 +64,10 @@ private func statsLine(duration: String, totals: SetTotals, unit: WeightUnit) ->
   if !duration.isEmpty {
     parts.append(duration)
   }
-  parts.append(counted(totals.sets, one: "set", many: "sets"))
+  parts.append(HistoryListCopy.count(totals.sets, one: "set", many: "sets"))
   // A run or plank has no reps or lifted volume, and "0 kg" reads as an error.
   if totals.reps > 0 {
-    parts.append(counted(totals.reps, one: "rep", many: "reps"))
+    parts.append(HistoryListCopy.count(totals.reps, one: "rep", many: "reps"))
   }
   let quantities = statTiles(duration: "", totals: totals, unit: unit).dropFirst()
   parts.append(contentsOf: quantities.map(\.value))
@@ -79,22 +79,19 @@ private func statTiles(
 ) -> [SummaryStats.Tile] {
   var tiles: [SummaryStats.Tile] = []
   if !duration.isEmpty {
-    tiles.append(SummaryStats.Tile(label: "Duration", value: duration))
+    tiles.append(SummaryStats.Tile(label: String(localized: "Duration"), value: duration))
   }
-  tiles.append(SummaryStats.Tile(label: "Sets", value: "\(totals.sets)"))
+  tiles.append(SummaryStats.Tile(label: String(localized: "Sets"), value: "\(totals.sets)"))
   let volume = formatQuantity(totals.volume)
   if volume != "0" {
-    tiles.append(SummaryStats.Tile(label: "Volume", value: "\(volume) \(unit.rawValue)"))
+    tiles.append(
+      SummaryStats.Tile(label: String(localized: "Volume"), value: "\(volume) \(unit.rawValue)"))
   }
   let distance = formatQuantity(totals.distance)
   if distance != "0" {
-    tiles.append(SummaryStats.Tile(label: "Distance", value: "\(distance) km"))
+    tiles.append(SummaryStats.Tile(label: String(localized: "Distance"), value: "\(distance) km"))
   }
   return tiles
-}
-
-private func counted(_ count: Int, one: String, many: String) -> String {
-  "\(count) \(count == 1 ? one : many)"
 }
 
 private func exerciseLine(_ exercise: ExerciseRecord) -> SummaryStats.ExerciseLine {
@@ -110,7 +107,7 @@ private struct SetRun {
 private func groupedSets(_ sets: [SetRecord]) -> String {
   var runs: [SetRun] = []
   for set in sets {
-    let label = (set.warmup ? "Warm-up · " : "") + setLabel(set)
+    let label = (set.warmup ? String(localized: "Warm-up") + " · " : "") + setLabel(set)
     if let index = runs.indices.last, runs[index].label == label {
       runs[index].count += 1
     } else {
@@ -150,11 +147,11 @@ private func loadLabel(weight: Double?, unit: SetUnitView, reps: UInt32) -> Stri
 
 private func named(_ label: SetLabelView) -> String {
   switch label {
-  case .distance: "Distance"
-  case .pace: "Pace"
-  case .target: "Target"
-  case .time: "Time"
-  case .duration: "Duration"
+  case .distance: String(localized: "Distance")
+  case .pace: String(localized: "Pace")
+  case .target: String(localized: "Target")
+  case .time: String(localized: "Time")
+  case .duration: String(localized: "Duration")
   }
 }
 

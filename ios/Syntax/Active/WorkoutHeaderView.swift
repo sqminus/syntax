@@ -84,18 +84,18 @@ struct WorkoutHeaderView: View {
   static func barStatus(_ acknowledgement: EditAcknowledgement) -> String {
     switch acknowledgement {
     case .idle, .saved: ""
-    case .pending: "Saving"
-    case .conflict, .needsReview, .failed: "Not saved"
+    case .pending: String(localized: "Saving")
+    case .conflict, .needsReview, .failed: String(localized: "Not saved")
     }
   }
 
   static func statusText(_ acknowledgement: EditAcknowledgement) -> String {
     switch acknowledgement {
     case .idle: ""
-    case .pending: "Saving"
-    case .saved: "Saved"
-    case .conflict, .needsReview: "This file changed elsewhere."
-    case .failed: "Could not save. Your numbers are still here."
+    case .pending: String(localized: "Saving")
+    case .saved: String(localized: "Saved")
+    case .conflict, .needsReview: String(localized: "This file changed elsewhere.")
+    case .failed: String(localized: "Could not save. Your numbers are still here.")
     }
   }
 }

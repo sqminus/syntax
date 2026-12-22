@@ -1,32 +1,32 @@
 import Foundation
 
 enum ActiveCopy {
-  static let screenTitle = "Active workout"
-  static let start = "Start"
-  static let logSet = "Log set"
-  static let addSet = "Add set"
-  static let saveSet = "Save set"
-  static let edit = "Edit"
-  static let delete = "Delete"
-  static let cancelEdit = "Cancel"
-  static let finish = "Finish workout"
+  static let screenTitle = String(localized: "Active workout")
+  static let start = String(localized: "Start")
+  static let logSet = String(localized: "Log set")
+  static let addSet = String(localized: "Add set")
+  static let saveSet = String(localized: "Save set")
+  static let edit = String(localized: "Edit")
+  static let delete = String(localized: "Delete")
+  static let cancelEdit = String(localized: "Cancel")
+  static let finish = String(localized: "Finish workout")
   static let readOnly =
-    "Syntax cannot edit some lines in this file, so it is read-only. Nothing was changed."
-  static let distance = "Distance"
-  static let time = "Time"
-  static let load = "Load"
-  static let weight = "Weight"
-  static let reps = "Reps"
-  static let note = "Note"
+    String(localized: "Syntax cannot edit some lines in this file, so it is read-only. Nothing was changed.")
+  static let distance = String(localized: "Distance")
+  static let time = String(localized: "Time")
+  static let load = String(localized: "Load")
+  static let weight = String(localized: "Weight")
+  static let reps = String(localized: "Reps")
+  static let note = String(localized: "Note")
   static let rpe = "RPE"
-  static let warmup = "Warm-up"
+  static let warmup = String(localized: "Warm-up")
   static let kilograms = "kg"
   static let pounds = "lbs"
-  static let bodyweight = "Bodyweight"
-  static let title = "Title"
-  static let weightAndReps = "Weight and reps"
-  static let savingWorkout = "Saving this workout."
-  static let exercise = "Exercise"
+  static let bodyweight = String(localized: "Bodyweight")
+  static let title = String(localized: "Title")
+  static let weightAndReps = String(localized: "Weight and reps")
+  static let savingWorkout = String(localized: "Saving this workout.")
+  static let exercise = String(localized: "Exercise")
 }
 
 enum ActiveWorkoutFiles {
@@ -120,7 +120,7 @@ final class ActiveWorkoutModel: ObservableObject {
       matchTargetsToLoggedSets()
       return
     }
-    if let snapshot = try? restore.load(), snapshot.workoutPath == relativePath {
+    if let snapshot = try? restore.load(), snapshot.stage == nil, snapshot.workoutPath == relativePath {
       installSession(from: snapshot)
     } else if document != nil {
       resetOrganization()
@@ -140,6 +140,7 @@ final class ActiveWorkoutModel: ObservableObject {
     } else {
       setDefaults.addTargetSet(for: draft.exerciseIndex)
     }
+    saveSession()
     objectWillChange.send()
   }
   func targetSetCount(for exercise: ExerciseRecord) -> Int {

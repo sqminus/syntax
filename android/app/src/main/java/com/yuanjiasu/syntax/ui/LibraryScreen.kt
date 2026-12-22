@@ -1,5 +1,7 @@
 package com.yuanjiasu.syntax.ui
 
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,16 +41,18 @@ internal fun LibraryScreen(model: SyntaxViewModel, open: (Exercise) -> Unit) {
     var creating by rememberSaveable { mutableStateOf(false) }
     val exercises = model.exercises
     val history = model.vault.snapshot.history
-    val results = remember(exercises, query, filter, history) {
-        Exercise.search(exercises.filter { exercise ->
+    val language = LocalCatalogLanguage.current
+    val index = remember(exercises, filter, history, language) {
+        language.index(exercises.filter { exercise ->
             when (filter) {
                 "All" -> true
                 "Logged" -> history.hasLogged(exercise)
                 "Custom" -> exercise.custom
                 else -> exercise.libraryGroup()?.name == filter
             }
-        }, query)
+        })
     }
+    val results = remember(index, query) { index.search(query) }
     val listState = rememberLazyListState()
     Column {
         Row(Modifier.padding(horizontal = Space.lg, vertical = Space.sm), verticalAlignment = Alignment.CenterVertically) {
@@ -57,15 +61,15 @@ internal fun LibraryScreen(model: SyntaxViewModel, open: (Exercise) -> Unit) {
                     query = it
                     listState.requestScrollToItem(0)
                 }
-            }, "Search exercises", Modifier.weight(1f))
+            }, stringResource(R.string.ui_search_exercises), Modifier.weight(1f))
             IconButton(onClick = { creating = true }, enabled = model.ready && !model.busy) {
-                Icon(Icons.Filled.Add, "New custom exercise", tint = colors[Tone.Accent])
+                Icon(Icons.Filled.Add, stringResource(R.string.ui_new_custom), tint = colors[Tone.Accent])
             }
         }
         LibraryFilters(filter) { filter = it; listState.requestScrollToItem(0) }
         LazyColumn(state = listState,
             contentPadding = PaddingValues(start = Space.lg, end = Space.lg, bottom = Space.xl)) {
-            if (results.isEmpty()) item { EmptyContent("No exercises found", "Try another name or muscle group.") }
+            if (results.isEmpty()) item { EmptyContent(stringResource(R.string.ui_no_exercises), stringResource(R.string.ui_try_muscle)) }
             else libraryResults(results, query, open)
         }
     }
@@ -77,7 +81,14 @@ private fun LibraryFilters(filter: String, select: (String) -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Space.lg),
         horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
         (listOf("All", "Logged", "Custom") + MuscleGroup.entries.map { it.name }).forEach { label ->
-            FilterChip(selected = filter == label, onClick = { select(label) }, label = { Text(label) },
+            FilterChip(selected = filter == label, onClick = { select(label) }, label = {
+                Text(when (label) {
+                    "All" -> stringResource(R.string.ui_all_filter)
+                    "Logged" -> stringResource(R.string.ui_logged_filter)
+                    "Custom" -> stringResource(R.string.ui_custom_filter)
+                    else -> LocalCatalogLanguage.current.group(MuscleGroup.valueOf(label).token)
+                })
+            },
                 colors = FilterChipDefaults.filterChipColors(
                     labelColor = colors[Tone.Ink2], selectedContainerColor = colors[Tone.AccentWash],
                     selectedLabelColor = colors[Tone.Accent]))
@@ -95,7 +106,8 @@ private fun LazyListScope.libraryResults(results: List<Exercise>, query: String,
         val entries = groups[group].orEmpty()
         if (entries.isNotEmpty()) {
             item(key = "section-$group") {
-                SectionLabel(group?.name ?: "Other", Modifier.padding(top = Space.lg, bottom = Space.sm))
+                SectionLabel(group?.let { LocalCatalogLanguage.current.group(it.token) }
+                    ?: stringResource(R.string.exercise_other), Modifier.padding(top = Space.lg, bottom = Space.sm))
             }
             libraryRows(entries, query, open)
         }

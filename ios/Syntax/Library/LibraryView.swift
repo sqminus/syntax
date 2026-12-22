@@ -34,8 +34,8 @@ struct LibraryView: View {
     .modifier(HistoryProgressionWorkoutNavigation())
     .modifier(
       TabRootHeader(
-        title: "Exercises",
-        search: TabRootSearch(text: $query, prompt: "Search exercises")
+        title: String(localized: "Exercises"),
+        search: TabRootSearch(text: $query, prompt: String(localized: "Search exercises"))
       ) {
         HStack(spacing: DesignTokens.Spacing.sm) {
           if vaultURL != nil {
@@ -124,7 +124,7 @@ struct LibraryView: View {
           Section {
             sectionRows(section)
           } header: {
-            SyntaxSectionLabel(section.muscle)
+            SyntaxSectionLabel(section.localizedTitle)
           }
         }
       }
@@ -147,7 +147,7 @@ struct LibraryView: View {
     ScrollView(.horizontal, showsIndicators: false) {
       HStack(spacing: DesignTokens.Spacing.sm) {
         ForEach(LibraryFilter.options, id: \.self) { item in
-          AddExerciseChip(title: item.title, selected: filter == item) { filter = item }
+          AddExerciseChip(title: item.localizedTitle, selected: filter == item) { filter = item }
             .accessibilityIdentifier("library-filter-\(item.title.lowercased())")
         }
       }

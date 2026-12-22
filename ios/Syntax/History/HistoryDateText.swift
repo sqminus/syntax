@@ -49,34 +49,26 @@ enum HistoryDateText {
       return formatter
     }
 
-  static func placement(_ heading: String?) -> Placement {
+  /// A vault heading is a calendar date, not a timestamp. Localize its display
+  /// without moving midnight UTC into the previous day in western time zones.
+  static func placement(_ heading: String?, locale: Locale = .autoupdatingCurrent) -> Placement {
     guard let day = Self.day(heading),
-      case let parts = Self.calendar.dateComponents([.year, .month], from: day),
-      let year = parts.year, let month = parts.month,
-      Self.months.indices.contains(month - 1)
+      case let parts = calendar.dateComponents([.year, .month, .day], from: day),
+      let year = parts.year, let month = parts.month, let number = parts.day
     else {
       return Placement(
         label: HistoryCopy.noDate, monthKey: Self.undatedKey, monthTitle: HistoryCopy.noDate)
     }
-    let key = String(format: "%04d-%02d", year, month)
+    let style = Date.FormatStyle(
+      date: .omitted, time: .omitted, locale: locale,
+      calendar: calendar, timeZone: calendar.timeZone)
     return Placement(
-      label: day.formatted(Self.cardStyle),
-      dayNumber: day.formatted(Self.baseStyle.day()),
-      weekday: day.formatted(Self.baseStyle.weekday(.abbreviated)).uppercased(),
-      monthKey: key, monthTitle: "\(Self.months[month - 1]) \(year)")
+      label: day.formatted(style.weekday(.abbreviated).month(.abbreviated).day()),
+      dayNumber: number.formatted(.number.locale(locale)),
+      weekday: day.formatted(style.weekday(.abbreviated)).uppercased(with: locale),
+      monthKey: String(format: "%04d-%02d", year, month),
+      monthTitle: day.formatted(style.month(.wide).year()))
   }
-
-  /// "Sun, Jun 7": the month heading above already carries the year.
-  private static let cardStyle = baseStyle.weekday(.abbreviated).month(.abbreviated).day()
-
-  private static let baseStyle = Date.FormatStyle(
-    date: .omitted, time: .omitted, locale: Locale(identifier: "en_US_POSIX"),
-    calendar: calendar, timeZone: calendar.timeZone)
-
-  private static let months = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December",
-  ]
 
   private static let calendar: Calendar = {
     var calendar = Calendar(identifier: .gregorian)

@@ -100,10 +100,17 @@ enum HistoryPersonalRecords {
     return board.rows
   }
 
-  static func matching(_ rows: [HistoryRecordRow], query: String) -> [HistoryRecordRow] {
+  static func matching(
+    _ rows: [HistoryRecordRow], query: String, includeLocalizedNames: Bool = false
+  ) -> [HistoryRecordRow] {
     let needle = historyRecordKey(query)
     guard !needle.isEmpty else { return rows }
-    return rows.filter { historyRecordKey($0.name).contains(needle) }
+    return rows.filter { row in
+      let candidates =
+        includeLocalizedNames
+        ? ExerciseCatalog.historySearchNames(for: row.name) : [row.name]
+      return candidates.contains { historyRecordKey($0).contains(needle) }
+    }
   }
 
   // A one-rep set is already a max, so the rep term starts at two reps.

@@ -8,16 +8,16 @@ enum HistorySectionTab: String, CaseIterable, Identifiable {
 
   var title: String {
     switch self {
-    case .workouts: "Workouts"
-    case .records: "PRs"
+    case .workouts: String(localized: "Workouts")
+    case .records: String(localized: "PRs")
     }
   }
 }
 
 enum HistoryRecordsCopy {
-  static let searchPrompt = "Search exercises"
-  static let empty = "No working sets yet."
-  static let noMatches = "No matching exercises."
+  static let searchPrompt = String(localized: "Search exercises")
+  static let empty = String(localized: "No working sets yet.")
+  static let noMatches = String(localized: "No matching exercises.")
 }
 
 /// Strava-style underline tab bar switching History between Workouts and PRs.
@@ -71,7 +71,7 @@ struct HistoryRecordsList: View {
   @PaletteScheme private var colorScheme
 
   var body: some View {
-    let visible = HistoryPersonalRecords.matching(allRows, query: query)
+    let visible = HistoryPersonalRecords.matching(allRows, query: query, includeLocalizedNames: true)
     VStack(alignment: .leading, spacing: 16) {
       if visible.isEmpty {
         emptyText
@@ -130,7 +130,7 @@ private struct HistoryRecordCard: View {
   private var header: some View {
     HStack(spacing: DesignTokens.Spacing.md) {
       ExerciseThumbnail(name: row.name, size: 40)
-      Text(row.name)
+      Text(ExerciseCatalog.localizedTitle(for: row.name))
         .font(DesignTokens.font(.body))
         .foregroundStyle(DesignTokens.color(.ink1, scheme: colorScheme))
         .accessibilityAddTraits(.isHeader)

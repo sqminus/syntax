@@ -13,6 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import com.yuanjiasu.syntax.R
 import com.yuanjiasu.syntax.domain.Exercise
 import com.yuanjiasu.syntax.sdk.SetRecord
 
@@ -38,8 +40,9 @@ internal sealed interface ExercisePicker {
 
 internal data class LoggedSetEdit(val exerciseId: String, val set: SetRecord)
 
+@Composable
 internal fun loggedSetsRemoved(count: Int): String =
-    if (count == 1) "1 logged set will be removed." else "$count logged sets will be removed."
+    pluralStringResource(R.plurals.workout_logged_sets_removed, count, count)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,7 +53,7 @@ internal fun ExerciseGuideSheet(exercise: Exercise, dismiss: () -> Unit) {
         Column(Modifier.verticalScroll(rememberScrollState())
             .padding(start = Space.lg, end = Space.lg, bottom = Space.xl),
             verticalArrangement = Arrangement.spacedBy(Space.md)) {
-            Text(exercise.name, style = MaterialTheme.typography.titleLarge)
+            Text(LocalCatalogLanguage.current.name(exercise), style = MaterialTheme.typography.titleLarge)
             ExerciseGuide(exercise)
         }
     }

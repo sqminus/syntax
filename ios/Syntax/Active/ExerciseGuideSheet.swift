@@ -45,7 +45,7 @@ struct ExerciseGuideSheet: View {
   private var heading: some View {
     HStack(spacing: DesignTokens.Spacing.md) {
       ExerciseThumbnail(exercise: exercise, size: 44)
-      Text(name)
+      Text(ExerciseCatalog.localizedTitle(for: name))
         .font(DesignTokens.font(.title))
         .foregroundStyle(DesignTokens.color(.ink1, scheme: colorScheme))
         .accessibilityAddTraits(.isHeader)
@@ -104,7 +104,7 @@ private struct ExerciseGuideBadges: View {
   var body: some View {
     HStack(spacing: DesignTokens.Spacing.sm) {
       badge(
-        exercise.muscleGroup.rawValue.capitalized,
+        exercise.localizedGroup,
         systemImage: "figure.strengthtraining.traditional",
         tone: ExerciseCategory(exercise).color)
       badge(equipment, systemImage: "dumbbell", tone: .ink2)
@@ -115,7 +115,7 @@ private struct ExerciseGuideBadges: View {
 
   private var equipment: String {
     let text = exercise.equipment.trimmingCharacters(in: .whitespacesAndNewlines)
-    return text.isEmpty ? "No equipment" : text.capitalized
+    return text.isEmpty ? String(localized: "No equipment") : exercise.localizedEquipment
   }
 
   private func badge(_ text: String, systemImage: String, tone: DesignTokens.ColorName)

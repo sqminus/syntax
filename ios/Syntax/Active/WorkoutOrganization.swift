@@ -94,7 +94,7 @@ extension ActiveWorkoutModel {
     let previousOrder = queue.order
     queue.order = WorkoutOrganization.grouping(exercises, in: order)
     organization.supersets.append(WorkoutSuperset(exercises: exercises))
-    if !isStaged, !saveSession() {
+    if !saveSession(), !isStaged {
       queue.order = previousOrder
       organization.supersets.removeLast()
     }

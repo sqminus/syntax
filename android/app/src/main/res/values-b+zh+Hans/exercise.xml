@@ -1,0 +1,45 @@
+<resources>
+    <string name="catalog_locale">zh-Hans</string>
+    <string name="exercise_other">其他</string>
+    <string name="exercise_form">%1$s动作示范</string>
+    <string name="exercise_equipment">器械</string>
+    <string name="exercise_form_cues">动作要领</string>
+    <string name="exercise_sessions">训练次数</string>
+    <string name="exercise_best">最佳表现</string>
+    <string name="exercise_history">动作历史</string>
+    <string name="exercise_history_empty">暂无训练组记录</string>
+    <string name="exercise_history_hint">记录此动作后，可在这里查看历史。</string>
+    <string name="exercise_pause">暂停</string>
+    <string name="exercise_play">播放</string>
+    <string name="exercise_next_frame">下一帧</string>
+    <string name="exercise_use">使用“%1$s”</string>
+    <string name="exercise_chosen">✓ 自定义：%1$s</string>
+    <string name="exercise_expand">展开%1$s</string>
+    <string name="exercise_collapse">收起%1$s</string>
+    <string name="exercise_options">%1$s选项</string>
+    <string name="exercise_records">个人纪录</string>
+    <string name="workout_share">分享</string>
+    <plurals name="workout_sets">
+        <item quantity="other">%1$d 组</item>
+    </plurals>
+    <string name="workout_volume">训练总量</string>
+    <string name="workout_duration">时长</string>
+    <string name="workout_set_count">组数</string>
+    <string name="workout_minimize">最小化训练</string>
+    <string name="workout_close">关闭训练</string>
+    <string name="workout_next">下一个动作：%1$s</string>
+    <string name="workout_all_logged">已记录全部计划组</string>
+    <string name="records_empty">暂无个人纪录</string>
+    <string name="records_hint">记录训练组后，可在此查看最佳表现。</string>
+    <string name="records_show">查看训练记录</string>
+    <string name="keypad_previous">上一项</string>
+    <string name="keypad_next">下一项</string>
+    <string name="keypad_clear">清空</string>
+    <string name="keypad_plates">杠铃片</string>
+    <string name="keypad_delete">退格</string>
+    <string name="keypad_next_required">下一个必填项</string>
+    <string name="keypad_toggle_unit">切换单位，当前为%1$s</string>
+    <string name="keypad_start_timer">开始本组计时</string>
+    <string name="keypad_log">记录第 %1$d 组</string>
+    <string name="keypad_value">第 %2$d 组%1$s，%3$s</string>
+</resources>

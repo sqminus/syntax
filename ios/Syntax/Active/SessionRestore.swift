@@ -5,6 +5,15 @@ struct SessionLoggedSet: Codable, Equatable {
   var text: String
 }
 
+/// App-private recovery only. There is no workout file to read until the first set commits.
+struct StagedSession: Codable, Equatable {
+  let root: URL
+  let markdown: String
+  let upNextDigest: String?
+  let scheduledDate: String?
+  let scheduledRevision: String?
+}
+
 struct SessionSnapshot: Codable, Equatable {
   var workoutPath: String
   var currentExerciseIndex: UInt32
@@ -25,6 +34,10 @@ struct SessionSnapshot: Codable, Equatable {
   var activityID: UUID?
   var activityStartedAt: Date?
   var restTotalSeconds: Int?
+  var stage: StagedSession?
+  var timedSet: SetTimerModel.Phase?
+  var loggingModes: [UInt32: ExerciseLoggingMode]?
+  var distanceUnits: [UInt32: DistanceUnit]?
 
   mutating func reconcileExercises(
     _ exercises: [ExerciseRecord], trustDuplicatePositions: Bool = true
@@ -56,6 +69,8 @@ struct SessionSnapshot: Codable, Equatable {
     }
     exerciseOverlays = remapDrafts(using: mapping, slotOffsets: slotOffsets)
     exerciseTargets = remap(exerciseTargets, using: mapping)
+    loggingModes = remap(loggingModes, using: mapping)
+    distanceUnits = remap(distanceUnits, using: mapping)
     targetSetCounts = remap(targetSetCounts, using: mapping)
     loggedSets = loggedSets.compactMap {
       guard let index = mapping[$0.exerciseIndex] else { return nil }
@@ -153,6 +168,11 @@ struct SessionRestore {
   let root: URL
 
   static func defaultRoot(fileManager: FileManager = .default) -> URL {
+    #if DEBUG && targetEnvironment(simulator)
+      if let run = SnapshotLaunch.simulatorRunRoot {
+        return run.appending(path: "session", directoryHint: .isDirectory)
+      }
+    #endif
     let base = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
     let container = base ?? fileManager.temporaryDirectory
     return container.appending(path: "Syntax/SessionRestore", directoryHint: .isDirectory)
@@ -170,7 +190,7 @@ struct SessionRestore {
   }
 
   func workoutDraftMarker() throws -> WorkoutDraftMarker? {
-    guard let saved = try load() else { return nil }
+    guard let saved = try load(), saved.stage == nil else { return nil }
     let modified = try? file.resourceValues(forKeys: [.contentModificationDateKey])
       .contentModificationDate
     return WorkoutDraftMarker(path: saved.workoutPath, modified: modified)
@@ -192,12 +212,15 @@ struct SessionRestore {
     let snapshot: SessionSnapshot?
     do {
       snapshot = try load()
-    } catch {
+    } catch is DecodingError {
       try? clear()
       await onStale()
       return nil
+    } catch {
+      // Protected app data can be temporarily unavailable during a cold launch.
+      return nil
     }
-    guard let path = snapshot?.workoutPath else { return nil }
+    guard snapshot?.stage == nil, let path = snapshot?.workoutPath else { return nil }
     switch await Self.check(
       path, vault: vault, creationRoot: snapshot?.creationRoot,
       candidateDigest: snapshot?.pendingSetLog?.candidateDigest)

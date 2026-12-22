@@ -3,7 +3,7 @@ import SwiftUI
 struct RepeatLastButton: View {
   let action: () -> Void
 
-  static let label = "Repeat last"
+  static let label = String(localized: "Repeat last")
 
   @PaletteScheme private var colorScheme
 

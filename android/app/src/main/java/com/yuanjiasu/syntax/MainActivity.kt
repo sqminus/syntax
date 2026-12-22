@@ -6,6 +6,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.res.stringResource
+import com.yuanjiasu.syntax.domain.CatalogLanguage
+import com.yuanjiasu.syntax.ui.LocalCatalogLanguage
 import com.yuanjiasu.syntax.ui.SyntaxApp
 import com.yuanjiasu.syntax.ui.SyntaxTheme
 
@@ -16,7 +20,16 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) route(intent)
         enableEdgeToEdge()
-        setContent { SyntaxTheme(model.themeSettings) { SyntaxApp(model) } }
+        setContent {
+            // Resolve the same resource qualifier as the UI, including script and region fallback.
+            val language = when (stringResource(R.string.catalog_locale)) {
+                "zh-Hans" -> model.simplifiedChinese
+                else -> CatalogLanguage.English
+            }
+            CompositionLocalProvider(LocalCatalogLanguage provides language) {
+                SyntaxTheme(model.themeSettings) { SyntaxApp(model) }
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

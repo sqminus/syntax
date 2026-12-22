@@ -51,7 +51,9 @@ struct AddExerciseSheet: View {
       .background {
         DesignTokens.color(.surface0, scheme: colorScheme).ignoresSafeArea()
       }
-      .navigationTitle(replacing == nil ? "Add exercise" : "Replace exercise")
+      .navigationTitle(
+        replacing == nil ? String(localized: "Add exercise") : String(localized: "Replace exercise")
+      )
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
@@ -109,7 +111,7 @@ struct AddExerciseSheet: View {
     ScrollView(.horizontal, showsIndicators: false) {
       HStack(spacing: DesignTokens.Spacing.sm) {
         ForEach(AddExerciseFilter.shown, id: \.self) { item in
-          AddExerciseChip(title: item.title, selected: filter == item) {
+          AddExerciseChip(title: item.localizedTitle, selected: filter == item) {
             searching = false
             filter = item
           }
@@ -138,7 +140,7 @@ struct AddExerciseSheet: View {
   }
 
   private func sectionTitle(_ title: String) -> some View {
-    Text(title)
+    Text(LocalizedStringKey(title))
       .font(DesignTokens.font(.label))
       .foregroundStyle(DesignTokens.color(.ink2, scheme: colorScheme))
       .accessibilityIdentifier("add-exercise-\(title.lowercased())")
@@ -210,6 +212,6 @@ struct AddExerciseSheet: View {
 
 enum AddExerciseCopy {
   static func confirm(_ count: Int) -> String {
-    count == 1 ? "Add exercise" : "Add \(count) exercises"
+    count == 1 ? String(localized: "Add exercise") : String(localized: "Add \(count) exercises")
   }
 }

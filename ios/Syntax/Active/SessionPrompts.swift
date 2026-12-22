@@ -38,14 +38,15 @@ struct FinishConfirmPrompt: ViewModifier {
 }
 
 enum SessionPromptCopy {
-  static let renameTitle = "Rename workout"
-  static let save = "Save"
-  static let cancel = "Cancel"
-  static let finishTitle = "Finish workout?"
-  static let finish = "Finish"
+  static let renameTitle = String(localized: "Rename workout")
+  static let save = String(localized: "Save")
+  static let cancel = String(localized: "Cancel")
+  static let finishTitle = String(localized: "Finish workout?")
+  static let finish = String(localized: "Finish")
 
   static func discarded(_ count: Int) -> String {
     count == 1
-      ? "1 unlogged set will be discarded." : "\(count) unlogged sets will be discarded."
+      ? String(localized: "1 unlogged set will be discarded.")
+      : String(localized: "\(count) unlogged sets will be discarded.")
   }
 }

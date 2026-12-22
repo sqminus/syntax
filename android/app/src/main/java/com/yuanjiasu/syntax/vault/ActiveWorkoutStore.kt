@@ -1,7 +1,6 @@
 package com.yuanjiasu.syntax.vault
 
 import com.yuanjiasu.syntax.domain.ActiveWorkout
-import com.yuanjiasu.syntax.domain.ActiveWorkoutFile
 import com.yuanjiasu.syntax.domain.ActiveWorkoutFile.Checkpoint
 
 internal class ActiveWorkoutStore(private val storage: VaultStorage, private val journal: RecoveryJournal) {
@@ -14,7 +13,7 @@ internal class ActiveWorkoutStore(private val storage: VaultStorage, private val
             previous.file is Checkpoint && changed -> updated.copy(file = Checkpoint(flush(previous)))
             else -> updated
         }
-        if (!pending.isStaged) journal.save(pending)
+        journal.remember(pending)
         return pending
     }
 
@@ -37,7 +36,7 @@ internal class ActiveWorkoutStore(private val storage: VaultStorage, private val
                 if (archived == ArchiveResult.CHANGED) throw VaultConflict(workout.path)
             }
         }
-        if (workout.file != ActiveWorkoutFile.Staged) journal.clear(workout.vaultId)
+        if (workout.isStaged) journal.discardStaged(workout) else journal.clear(workout.vaultId)
     }
 }
 

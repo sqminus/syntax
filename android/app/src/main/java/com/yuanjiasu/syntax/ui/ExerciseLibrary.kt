@@ -1,5 +1,9 @@
 package com.yuanjiasu.syntax.ui
 
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.yuanjiasu.syntax.domain.CatalogLanguage
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.util.Xml
 import androidx.compose.foundation.Canvas
@@ -66,18 +70,22 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import org.xmlpull.v1.XmlPullParser
 
+internal val LocalCatalogLanguage = staticCompositionLocalOf { CatalogLanguage.English }
+
 @Composable
 internal fun ExerciseRow(exercise: Exercise, alias: String?, onClick: () -> Unit, trailing: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = Space.sm),
         horizontalArrangement = Arrangement.spacedBy(Space.md), verticalAlignment = Alignment.CenterVertically) {
         Thumb(exercise, Modifier.size(46.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-            Text(exercise.name, style = MaterialTheme.typography.titleMedium)
-            alias?.let { Muted(it) }
+            val language = LocalCatalogLanguage.current
+            val title = language.name(exercise)
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            (if (title != exercise.name) exercise.name else alias)?.let { Muted(it) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
                 Box(Modifier.size(7.dp).background(muscleColor(exercise), CircleShape))
-                Muted(listOf(exercise.group.replaceFirstChar(Char::titlecase), exercise.equipment,
-                    if (exercise.custom) "Custom" else "").filter { it.isNotBlank() }.joinToString(" · "),
+                Muted(listOf(language.group(exercise.group), language.equipment(exercise),
+                    if (exercise.custom) stringResource(R.string.ui_custom_filter) else "").filter { it.isNotBlank() }.joinToString(" · "),
                     maxLines = 1)
             }
         }
@@ -88,7 +96,9 @@ internal fun ExerciseRow(exercise: Exercise, alias: String?, onClick: () -> Unit
 internal fun LazyListScope.exerciseHistoryItems(
     history: List<ExerciseVisit>, units: WeightUnit, onWorkout: ((String) -> Unit)? = null,
 ) {
-    if (history.isEmpty()) item { EmptyContent("No logged sets", "Log this exercise to see its history here.") }
+    if (history.isEmpty()) item {
+        EmptyContent(stringResource(R.string.exercise_history_empty), stringResource(R.string.exercise_history_hint))
+    }
     items(history, key = { it.workout.path }) { visit ->
         val modifier = if (onWorkout != null) Modifier.clickable { onWorkout(visit.workout.path) } else Modifier
         SyntaxCard(modifier) {
@@ -115,7 +125,9 @@ internal fun AddExerciseSheet(
                 ?: Exercise(name, Exercise.defaultMode(name), custom = true)
         }
     }
-    val results = remember(exercises, query) { Exercise.search(exercises, query) }
+    val language = LocalCatalogLanguage.current
+    val index = remember(exercises, language) { language.index(exercises) }
+    val results = remember(index, query) { index.search(query) }
     val listState = rememberLazyListState()
     val searchFocus = remember { FocusRequester() }
     fun choose(picked: Exercise) {
@@ -125,9 +137,8 @@ internal fun AddExerciseSheet(
                 selectedNames.filterNot { it.exerciseKey() == picked.name.exerciseKey() } else selectedNames + picked.name)
     }
     val customName = query.trim().replace(Regex("\\s+"), " ")
-    val canAddCustom = customName.isNotBlank() && exercises.none { exercise ->
-        exercise.name.exerciseKey() == customName.exerciseKey() ||
-            exercise.aliases.any { it.exerciseKey() == customName.exerciseKey() }
+    val canAddCustom = remember(index, customName) {
+        customName.isNotBlank() && !index.containsNameOrAlias(customName)
     }
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = dismiss, sheetState = sheet, containerColor = colors[Tone.Surface1]) {
@@ -140,10 +151,10 @@ internal fun AddExerciseSheet(
         }
         Column(Modifier.padding(horizontal = Space.lg).fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (replacement) "Replace exercise" else "Add exercises",
+                Text(if (replacement) stringResource(R.string.ui_replace_exercise) else stringResource(R.string.ui_add_exercises),
                     Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                 if (!replacement) TextButton(onClick = { add(selected) }, enabled = selected.isNotEmpty()) {
-                    Text(if (selected.isEmpty()) "Add" else "Add (${selected.size})")
+                    Text(if (selected.isEmpty()) stringResource(R.string.ui_add) else stringResource(R.string.ui_add_count, selected.size))
                 }
             }
             SearchBox(query, {
@@ -151,13 +162,14 @@ internal fun AddExerciseSheet(
                     query = it
                     listState.requestScrollToItem(0)
                 }
-            }, "Search or enter a name", Modifier.padding(vertical = Space.sm).focusRequester(searchFocus))
+            }, stringResource(R.string.ui_enter_name), Modifier.padding(vertical = Space.sm).focusRequester(searchFocus))
             LazyColumn(Modifier.weight(1f, fill = false), state = listState,
                 contentPadding = PaddingValues(bottom = Space.xl)) {
                 if (canAddCustom) item {
                     val custom = Exercise(customName, Exercise.defaultMode(customName), custom = true)
                     TextButton(onClick = { choose(custom) }) {
-                        Text(if (custom in selected) "✓ Custom: $customName" else "Use “$customName”")
+                        Text(stringResource(if (custom in selected) R.string.exercise_chosen
+                            else R.string.exercise_use, customName))
                     }
                 }
                 items(results, key = { it.name.exerciseKey() }) { exercise ->
@@ -192,8 +204,9 @@ internal fun ExerciseGuide(exercise: Exercise) {
         val frameIndex = frame % frames.size.coerceAtLeast(1)
         val illustration = frames.getOrNull(frameIndex)
         if (illustration != null) {
+            val description = stringResource(R.string.exercise_form, LocalCatalogLanguage.current.name(exercise))
             Thumb(exercise, Modifier.fillMaxWidth().height(210.dp).semantics {
-                contentDescription = "${exercise.name} form illustration"
+                contentDescription = description
             }, illustration)
         }
         if (frames.size > 1) {
@@ -204,8 +217,8 @@ internal fun ExerciseGuide(exercise: Exercise) {
         }
         if (exercise.equipment.isNotBlank()) {
             Column {
-                SectionLabel("Equipment")
-                Text(exercise.equipment.replace('-', ' '))
+                SectionLabel(stringResource(R.string.exercise_equipment))
+                Text(LocalCatalogLanguage.current.equipment(exercise).replace('-', ' '))
             }
         }
     }
@@ -215,9 +228,9 @@ internal fun ExerciseGuide(exercise: Exercise) {
 private fun FrameControls(index: Int, count: Int, playing: Boolean, toggle: () -> Unit, advance: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = toggle) { Text(if (playing) "Pause" else "Play") }
+        TextButton(onClick = toggle) { Text(stringResource(if (playing) R.string.exercise_pause else R.string.exercise_play)) }
         Muted("${index + 1} / $count")
-        TextButton(onClick = advance) { Text("Next frame") }
+        TextButton(onClick = advance) { Text(stringResource(R.string.exercise_next_frame)) }
     }
 }
 

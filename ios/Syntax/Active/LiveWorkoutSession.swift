@@ -20,7 +20,12 @@ import UIKit
     guard let workout, !workout.isEditingSavedWorkout, !ended else { return }
     self.bridge = bridge
     bridge.register(workout)
-    workout.setTimer.timer.onPhaseChange = { [weak self] in self?.holdPhaseChanged() }
+    workout.setTimer.timer.onPhaseChange = { [weak self] in
+      guard let self, !self.ended else { return }
+      self.workout?.saveSession()
+      self.holdPhaseChanged()
+    }
+    if case .getReady = workout.setTimer.timer.phase { holdPhaseChanged() }
     requestRefresh()
   }
 

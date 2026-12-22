@@ -1,19 +1,19 @@
 import Foundation
 
 enum HistoryCopy {
-  static let screenTitle = "History"
-  static let retry = "Try again"
-  static let empty = "No workouts in this vault."
-  static let readOnly = "Read-only"
-  static let noDate = "No date"
-  static let hybrid = "Hybrid"
-  static let unreadable = "This workout could not be read."
+  static let screenTitle = String(localized: "History")
+  static let retry = String(localized: "Try again")
+  static let empty = String(localized: "No workouts in this vault.")
+  static let readOnly = String(localized: "Read-only")
+  static let noDate = String(localized: "No date")
+  static let hybrid = String(localized: "Hybrid")
+  static let unreadable = String(localized: "This workout could not be read.")
 
   static func exerciseCount(_ count: Int) -> String {
     if count == 1 {
-      return "1 exercise"
+      return String(localized: "1 exercise")
     }
-    return "\(count) exercises"
+    return String(localized: "\(count) exercises")
   }
 }
 

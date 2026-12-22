@@ -5,14 +5,14 @@ import UIKit
 @MainActor @Observable final class SetTimerModel {
   static let preparationSeconds = 3
 
-  struct TimedSet: Equatable {
+  struct TimedSet: Codable, Equatable {
     let exerciseIndex: UInt32
     let setIndex: Int
     let exerciseName: String
     let targetSeconds: Int?
   }
 
-  struct Run: Equatable {
+  struct Run: Codable, Equatable {
     let startedAt: Date
     var accumulatedPause: TimeInterval = 0
     var targetNotified = false
@@ -28,7 +28,7 @@ import UIKit
     }
   }
 
-  enum Phase: Equatable {
+  enum Phase: Codable, Equatable {
     case idle
     case getReady(endsAt: Date, set: TimedSet)
     case running(Run)
@@ -114,6 +114,25 @@ import UIKit
     case .getReady(_, let set): set
     case .running(let run), .paused(_, _, let run): run.set
     }
+  }
+
+  /// Resume against the original clock. Never infer a logged set from elapsed time.
+  func restore(_ saved: Phase, for exercise: ExerciseRecord) {
+    guard phase == .idle else { return }
+    let timed: TimedSet
+    switch saved {
+    case .idle: return
+    case .getReady(_, let set): timed = set
+    case .running(let run), .paused(_, _, let run): timed = run.set
+    }
+    guard timed.exerciseIndex == exercise.index, timed.exerciseName == exercise.name,
+      timed.setIndex == exercise.sets.count
+    else { return }
+    phase = saved
+    tick(inForeground: false)
+    if case .paused = phase { return }
+    keepAwake(true)
+    scheduleTargetAlert()
   }
 
   func start(_ set: TimedSet) {

@@ -34,7 +34,7 @@ struct MuscleMapView: View {
       figure(side, primary: primary, secondary: secondary)
         .frame(height: 190)
         .accessibilityHidden(true)
-      Text(side == .front ? "Front" : "Back")
+      Text(side == .front ? String(localized: "Front") : String(localized: "Back"))
         .font(DesignTokens.font(.caption))
         .foregroundStyle(DesignTokens.color(.ink2, scheme: colorScheme))
         .accessibilityHidden(true)
@@ -84,9 +84,12 @@ struct ExerciseMuscleLegend: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
-      legend("Primary", names: primaryMuscles, color: Self.tint(primary: true, scheme: colorScheme))
       legend(
-        "Secondary", names: secondaryMuscles, color: Self.tint(primary: false, scheme: colorScheme))
+        String(localized: "Primary"), names: primaryMuscles,
+        color: Self.tint(primary: true, scheme: colorScheme))
+      legend(
+        String(localized: "Secondary"), names: secondaryMuscles,
+        color: Self.tint(primary: false, scheme: colorScheme))
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
@@ -104,9 +107,12 @@ struct ExerciseMuscleLegend: View {
           .foregroundStyle(DesignTokens.color(.ink2, scheme: colorScheme))
         Circle().fill(color).frame(width: 8, height: 8)
           .accessibilityHidden(true)
-        Text(names.map(CustomExerciseTaxonomy.label).joined(separator: ", "))
-          .font(DesignTokens.font(.body))
-          .foregroundStyle(DesignTokens.color(.ink1, scheme: colorScheme))
+        Text(
+          names.map { ExerciseCatalog.terms["muscle." + $0] ?? CustomExerciseTaxonomy.label($0) }
+            .joined(separator: ", ")
+        )
+        .font(DesignTokens.font(.body))
+        .foregroundStyle(DesignTokens.color(.ink1, scheme: colorScheme))
       }
       .accessibilityElement(children: .combine)
     }
