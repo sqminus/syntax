@@ -190,8 +190,13 @@ struct SessionLoggingView: View {
     }
   }
 
+  private var canRequestFinish: Bool {
+    model.canFinishWorkout && model.readOnlyReasons == nil && !setTimer.isLogging
+      && !model.isFinishing
+  }
+
   private func requestFinish() {
-    guard !model.isFinishing else { return }
+    guard canRequestFinish else { return }
     if model.unloggedSetCount > 0 {
       keypad.dismiss()
       confirmsFinish = true
@@ -221,12 +226,8 @@ struct SessionLoggingView: View {
     }
     if model.session != nil {
       ToolbarItem(placement: .topBarTrailing) {
-        WorkoutFinishButton(
-          enabled: model.canFinishWorkout && model.readOnlyReasons == nil && !setTimer.isLogging
-            && !model.isFinishing,
-          finish: requestFinish
-        )
-        .fixedSize()
+        WorkoutFinishButton(enabled: canRequestFinish, finish: requestFinish)
+          .fixedSize()
       }
       .ownGlassBackground()
     }

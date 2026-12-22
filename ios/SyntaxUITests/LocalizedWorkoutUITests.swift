@@ -26,11 +26,16 @@ import XCTest
 
     @MainActor
     private func expectDraft(in app: XCUIApplication, name: String) {
+      // The toolbar wrapper can report enabled even when the SwiftUI button is disabled.
+      // Tap its center and check the draft itself, including after each relaunch.
+      let finish = element("active-finish", in: app)
+      finish.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+      XCTAssertFalse(
+        app.descendants(matching: .any)["active-finish-confirm"].waitForExistence(timeout: 1))
       XCTAssertEqual(element("active-current-exercise", in: app).label, name)
       XCTAssertEqual(element("active-weight", in: app).value as? String, "62.5")
       XCTAssertEqual(element("active-reps", in: app).value as? String, "8")
       XCTAssertFalse(app.descendants(matching: .any)["focus-logged-set"].exists)
-      XCTAssertFalse(element("active-finish", in: app).isEnabled)
     }
 
     @MainActor
