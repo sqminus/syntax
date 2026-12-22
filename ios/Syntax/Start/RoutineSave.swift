@@ -1,20 +1,20 @@
 import Foundation
 
 enum RoutineSaveCopy {
-  static let title = "Save as routine"
-  static let nameField = "Name"
-  static let save = "Save"
-  static let cancel = "Cancel"
-  static let ok = "OK"
-  static let failureTitle = "Could not save"
-  static let savedTitle = "Routine saved"
-  static let replaceTitle = "Replace existing routine?"
-  static let replace = "Replace"
-  static let needsName = "Enter a name."
-  static let noExercises = "This workout has no exercises to save."
-  static let exists = "A routine with that name already exists."
-  static let changed = "The routine changed. Open Save as routine again to review the replacement."
-  static let failed = "Could not save that routine."
+  static let title = String(localized: "Save as routine")
+  static let nameField = String(localized: "Name")
+  static let save = String(localized: "Save")
+  static let cancel = String(localized: "Cancel")
+  static let ok = String(localized: "OK")
+  static let failureTitle = String(localized: "Could not save")
+  static let savedTitle = String(localized: "Routine saved")
+  static let replaceTitle = String(localized: "Replace existing routine?")
+  static let replace = String(localized: "Replace")
+  static let needsName = String(localized: "Enter a name.")
+  static let noExercises = String(localized: "This workout has no exercises to save.")
+  static let exists = String(localized: "A routine with that name already exists.")
+  static let changed = String(localized: "The routine changed. Open Save as routine again to review the replacement.")
+  static let failed = String(localized: "Could not save that routine.")
 
   static func saved(_ slug: String) -> String { "Saved as \(slug)." }
 }

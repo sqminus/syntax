@@ -9,6 +9,14 @@ import SwiftUI
 
   func resumeOpenWorkout(model: ActiveWorkoutModel, vault: VaultStore) async {
     guard replacement == nil, !model.hasWorkout else { return }
+    if let snapshot = try? model.restore.load(), snapshot.stage != nil {
+      guard let root = await vault.openRoot(), await vault.isOpenWritable(),
+        await vault.isOpen(root: root), !Task.isCancelled, replacement == nil, !isPresented,
+        (try? model.restore.load()) == snapshot, model.resumeStage(snapshot, root: root)
+      else { return }
+      model.liveWorkout.activate()
+      return
+    }
     let path = await model.restore.resumablePath(vault: vault) {
       await self.reconcileLiveActivity(model: model)
     }

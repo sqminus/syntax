@@ -246,10 +246,7 @@ extension TrainView {
     pendingStart = choice
     let current = presentation.replacement ?? active
     let path = current?.relativePath
-    let busy =
-      (path != nil || current?.setTimer.timer.set != nil
-        || (current?.isStaged == true && current?.pendingSetLog != nil))
-      && finishModel?.summary == nil
+    let busy = current?.hasResumableWorkout == true && finishModel?.summary == nil
     guard prompt.requestNewWorkout(hasActiveWorkout: busy, path: path) else { return }
     let selected = pendingStart
     pendingStart = nil
@@ -289,7 +286,7 @@ extension TrainView {
       }
       presentation.isPresented = true
     case .failed(let message): routineMessage = message
-    case .noSession: routineMessage = "Could not start a workout."
+    case .noSession: routineMessage = String(localized: "Could not start a workout.")
     }
   }
 
@@ -339,7 +336,7 @@ extension TrainView {
     guard root == vaultURL, current === (presentation.replacement ?? active),
       force || scope == .includingLoggedSets || current?.hasLoggedSets != true
     else { return }
-    let path = current?.relativePath ?? activePreviewPath
+    let path = current?.isStaged == true ? nil : (current?.relativePath ?? activePreviewPath)
     let failure = force ? nil : await discardFailureMessage(current, path: path)
     guard root == vaultURL, current === (presentation.replacement ?? active) else { return }
     if let failure {

@@ -47,7 +47,7 @@ struct SettingsScreen: View {
 
   private var trainingSection: some View {
     Section {
-      SettingsSegmentedRow(title: "Units") {
+      SettingsSegmentedRow(title: String(localized: "Units")) {
         Picker("Units", selection: $units) {
           ForEach(WeightUnit.allCases) { unit in
             Text(unit.rawValue).tag(unit)
@@ -66,7 +66,7 @@ struct SettingsScreen: View {
       .accessibilityIdentifier("settings-rest")
       .listRowBackground(rowBackground)
     } header: {
-      SyntaxSectionLabel("Training")
+      SyntaxSectionLabel(String(localized: "Training"))
     }
     .font(DesignTokens.font(.body))
     .foregroundStyle(ink1)
@@ -74,7 +74,7 @@ struct SettingsScreen: View {
 
   private var appearanceSection: some View {
     Section {
-      SettingsSegmentedRow(title: "Theme") {
+      SettingsSegmentedRow(title: String(localized: "Theme")) {
         Picker("Theme", selection: $theme) {
           ForEach(AppTheme.allCases) { option in
             Text(option.label).tag(option)
@@ -87,8 +87,17 @@ struct SettingsScreen: View {
       .font(DesignTokens.font(.body))
       .foregroundStyle(ink1)
       .listRowBackground(rowBackground)
+      Button {
+        if let settings = URL(string: UIApplication.openSettingsURLString) {
+          openURL(settings)
+        }
+      } label: {
+        Label("Language", systemImage: "globe")
+      }
+      .accessibilityIdentifier("settings-language")
+      .listRowBackground(rowBackground)
     } header: {
-      SyntaxSectionLabel("Appearance")
+      SyntaxSectionLabel(String(localized: "Appearance"))
     }
   }
 
@@ -127,7 +136,7 @@ struct SettingsScreen: View {
         .listRowBackground(rowBackground)
       SettingsVaultAIRows(vaultURL: vaultURL, inspectionState: inspectionState)
     } header: {
-      SyntaxSectionLabel("Vault & AI")
+      SyntaxSectionLabel(String(localized: "Vault & AI"))
     }
   }
 
@@ -151,7 +160,7 @@ struct SettingsScreen: View {
           if phase == .active { syncHealthToggle() }
         }
     } header: {
-      SyntaxSectionLabel("Integrations")
+      SyntaxSectionLabel(String(localized: "Integrations"))
     } footer: {
       integrationsFooter
     }
@@ -231,7 +240,7 @@ struct SettingsScreen: View {
       .foregroundStyle(ink1)
       .listRowBackground(rowBackground)
     } header: {
-      SyntaxSectionLabel("About")
+      SyntaxSectionLabel(String(localized: "About"))
     }
   }
 

@@ -51,7 +51,7 @@ private struct ExerciseFramePlayer: View {
           .background(Circle().fill(DesignTokens.color(.accent, scheme: colorScheme)))
       }
       .buttonStyle(.plain)
-      .accessibilityLabel(isPlaying ? "Pause" : "Play")
+      .accessibilityLabel(isPlaying ? String(localized: "Pause") : String(localized: "Play"))
       .accessibilityIdentifier("library-illustration-play")
     }
   }
@@ -108,18 +108,18 @@ struct ExerciseInstructions: View {
   @PaletteScheme private var colorScheme
 
   var body: some View {
-    if exercise.baseExercise != nil || !exercise.instructions.isEmpty {
+    if exercise.baseExercise != nil || !exercise.localizedInstructions.isEmpty {
       VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
         if let reference = exercise.baseExercise {
           Text("Based on \(reference)")
             .font(DesignTokens.font(.label))
             .foregroundStyle(DesignTokens.color(.ink2, scheme: colorScheme))
         }
-        if !exercise.instructions.isEmpty {
+        if !exercise.localizedInstructions.isEmpty {
           DisclosureGroup {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-              ForEach(exercise.instructions.indices, id: \.self) { index in
-                Text(exercise.instructions[index])
+              ForEach(exercise.localizedInstructions.indices, id: \.self) { index in
+                Text(exercise.localizedInstructions[index])
                   .font(DesignTokens.font(.body))
               }
             }

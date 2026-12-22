@@ -1,9 +1,9 @@
 import SwiftUI
 
 enum HistoryWorkoutCopy {
-  static let actions = "Workout actions"
-  static let repeatWorkout = "Repeat workout"
-  static let saveRoutine = "Save as routine"
+  static let actions = String(localized: "Workout actions")
+  static let repeatWorkout = String(localized: "Repeat workout")
+  static let saveRoutine = String(localized: "Save as routine")
 }
 
 extension HistoryWorkout {

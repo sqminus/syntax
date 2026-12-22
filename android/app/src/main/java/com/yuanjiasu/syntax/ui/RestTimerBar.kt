@@ -31,6 +31,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.yuanjiasu.syntax.R
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,14 +87,14 @@ private fun RestControls(remaining: Long, progress: Float) {
                 TextButton(onClick = { RestTimerService.adjust(context, -15) }) { Text("−15s") }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(clock(remaining), style = MaterialTheme.typography.titleLarge)
-                    Text("Rest", style = MaterialTheme.typography.labelSmall, color = colors[Tone.Ink2])
+                    Text(stringResource(R.string.timer_rest), style = MaterialTheme.typography.labelSmall, color = colors[Tone.Ink2])
                 }
                 TextButton(onClick = { RestTimerService.adjust(context, 15) }) { Text("+15s") }
-                TextButton(onClick = { RestTimerService.cancel(context) }) { Text("Skip") }
+                TextButton(onClick = { RestTimerService.cancel(context) }) { Text(stringResource(R.string.ui_skip)) }
             }
             if (Build.VERSION.SDK_INT >= 33 && !notificationsEnabled) {
                 TextButton(onClick = { requestPermission.launch(Manifest.permission.POST_NOTIFICATIONS) },
-                    modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Enable rest notifications") }
+                    modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.timer_notify)) }
             }
         }
     }
@@ -109,7 +111,7 @@ private fun RestTicker(remaining: Long, progress: Float) {
                     style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 TextButton(onClick = { RestTimerService.adjust(context, -15) }) { Text("−15s") }
                 TextButton(onClick = { RestTimerService.adjust(context, 15) }) { Text("+15s") }
-                TextButton(onClick = { RestTimerService.cancel(context) }) { Text("Skip") }
+                TextButton(onClick = { RestTimerService.cancel(context) }) { Text(stringResource(R.string.ui_skip)) }
             }
         }
     }

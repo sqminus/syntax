@@ -203,7 +203,7 @@ class VaultRepository(val storage: VaultStorage, private val sdk: WorkoutSdk, pr
         inputUnit: WeightUnit = WeightUnit.Kg, note: String? = null, scheduleDate: String? = null,
         scheduleRevision: String? = null, scheduleSource: ScheduleSource = ScheduleSource.Vault,
     ): ActiveWorkout {
-        check(journal.load(storage.id) == null) { "Resume or discard the workout already in progress." }
+        check(journal.loadDraft(storage.id) == null) { "Resume or discard the workout already in progress." }
         val time = now.atZone(ZoneId.systemDefault())
         val date = time.toLocalDate()
         val id = UUID.randomUUID().toString()

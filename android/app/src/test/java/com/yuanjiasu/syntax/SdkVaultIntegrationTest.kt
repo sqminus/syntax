@@ -35,6 +35,90 @@ class SdkVaultIntegrationTest {
         repo = VaultRepository(vault, sdk, journal)
     }
 
+    @Test fun localizedSelectionReopensWithCanonicalHistoryAndPreviousWeight() {
+        val catalog = CatalogFixture.exercises
+        val picked = CatalogFixture.chinese.index(catalog).search("平板卧推").first()
+        val english = Exercise.search(catalog, "Bench Press").first()
+        assertSame(english, picked)
+        val workout = repo.start("周一卧推", listOf(PlannedExercise(picked.name, picked.mode)), null, start)
+        val row = workout.exercises.single().rows.first().id
+        val logged = editor.log(workout.updateInput(0, row) { it.copy(first = "62.5", second = "8") },
+            0, row, WeightUnit.Kg, loggedAt = { start })
+        val saved = repo.publish(repo.prepareFinish(logged, end)).entry
+        val source = requireNotNull(vault.read(saved.path))
+
+        val history = VaultRepository(vault, sdk, journal).snapshot().history
+        val reopened = history.exercise(english).single().workout
+        assertEquals("周一卧推", reopened.title)
+        assertEquals("Bench Press", reopened.document.exercises.single().name)
+        assertEquals("Bench Press", history.records.single().exercise)
+        assertEquals("62.5 kg × 8", history.previous(english.name, 0).single().label(WeightUnit.Kg))
+        assertArrayEquals(source, vault.read(saved.path))
+    }
+
+    @Test fun switchingLanguagesAcrossRecoveryPreservesDraftAndPublishesOnce() {
+        val journalDir = temp.newFolder()
+        val firstRepo = VaultRepository(vault, sdk, RecoveryJournal(journalDir, sdk))
+        val catalog = CatalogFixture.exercises
+        val chinese = CatalogFixture.chinese
+        val picked = chinese.index(catalog).search("平板卧推").first()
+        val original = firstRepo.start("周一卧推", listOf(
+            PlannedExercise(picked.name, picked.mode, rowCount = 2),
+            PlannedExercise("周一卧推", SetMode.Strength, rowCount = 1),
+        ), null, start, note = "握距不变，pause 1s")
+        val (loggedId, pendingId) = original.exercises.first().rows.map { it.id }
+        val ready = original.updateInput(0, loggedId) {
+            it.copy(first = "62.5", second = "8", note = "胸前停顿", rpe = 8.5)
+        }
+        val logged = editor.log(ready, 0, loggedId, WeightUnit.Kg, loggedAt = { start })
+        val checkpoint = firstRepo.active.checkpoint(original, logged)
+        firstRepo.active.flush(checkpoint)
+        val pending = checkpoint.updateInput(0, pendingId) {
+            it.copy(first = "65.5", second = "6", note = "下一组", massUnit = WeightUnit.Kg)
+        }
+        firstRepo.active.checkpoint(checkpoint, pending)
+        val before = requireNotNull(vault.read(original.path))
+        val journalFile = journalDir.listFiles()!!.single()
+        val journalBytes = journalFile.readBytes()
+
+        val restarted = RecoveryJournal(journalDir, sdk)
+        val reopened = VaultRepository(vault, sdk, restarted)
+        for (language in listOf(CatalogLanguage.English, chinese)) {
+            val restored = requireNotNull(restarted.load(vault.id))
+            reopened.active.flush(restored)
+            assertEquals(original.id, restored.id)
+            assertEquals("周一卧推", restored.title)
+            assertEquals("握距不变，pause 1s", restored.document.sessionNote)
+            assertEquals(listOf("Bench Press", "周一卧推"), restored.document.exercises.map { it.name })
+            val label = language.name(picked)
+            assertSame(picked, language.index(catalog).search(label).first())
+            assertEquals(pending.exercises, restored.exercises)
+            assertEquals(start, restored.startedAt)
+            assertEquals(WeightUnit.Kg, restored.inputUnit)
+            val set = restored.document.exercises.first().sets.single()
+            assertEquals("62.5 kg × 8", set.label(WeightUnit.Kg))
+            assertEquals("胸前停顿", set.note)
+            assertEquals(8.5, set.rpe!!, 0.0)
+            assertArrayEquals(before, vault.read(original.path))
+            assertArrayEquals(journalBytes, journalFile.readBytes())
+            assertTrue(reopened.snapshot().history.workouts.isEmpty())
+        }
+
+        val restored = requireNotNull(restarted.load(vault.id))
+        val resumed = editor.log(restored, 0, pendingId, WeightUnit.Kg)
+        val finalDraft = reopened.active.checkpoint(restored, resumed)
+        reopened.active.flush(finalDraft)
+        val prepared = reopened.prepareFinish(finalDraft, end)
+        reopened.publish(prepared)
+        reopened.publish(prepared)
+        val saved = reopened.snapshot().history.workouts.single()
+        assertEquals(original.path, saved.path)
+        assertEquals("握距不变，pause 1s", saved.document.sessionNote)
+        val sets = saved.document.exercises.single().sets
+        assertEquals(listOf("胸前停顿", "下一组"), sets.map { it.note })
+        assertEquals("65.5 kg × 6", sets.last().label(WeightUnit.Kg))
+    }
+
     @Test fun pinnedSdkPreservesIosFixturesByteForByte() {
         for (name in listOf("timed-and-cardio", "streams-and-laps", "units-kg-lbs-bodyweight",
             "rpe-warmup-notes", "legacy-title-prose-date", "custom-and-duplicate-names")) {

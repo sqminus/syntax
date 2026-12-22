@@ -112,7 +112,7 @@ struct ActiveMiniBarHost: ViewModifier {
   @PaletteScheme private var colorScheme
 
   private var showsBar: Bool {
-    (model.relativePath != nil || (model.isStaged && !model.canCloseEmptyWorkout))
+    model.hasResumableWorkout
       && finishModel.summary == nil && !presentation.isPresented
   }
 

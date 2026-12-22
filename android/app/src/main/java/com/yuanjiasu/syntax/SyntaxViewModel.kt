@@ -14,6 +14,7 @@ import com.yuanjiasu.syntax.domain.ActiveExerciseLayout
 import com.yuanjiasu.syntax.domain.ActiveWorkout
 import com.yuanjiasu.syntax.domain.ActiveWorkoutEditor
 import com.yuanjiasu.syntax.domain.Exercise
+import com.yuanjiasu.syntax.domain.CatalogLanguage
 import com.yuanjiasu.syntax.domain.CustomExerciseDraft
 import com.yuanjiasu.syntax.domain.HistoryIndex
 import com.yuanjiasu.syntax.domain.PersonalRecord
@@ -69,7 +70,8 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
     private val preferences = AppPreferences(app)
     private val sdk = RustWorkoutSdk
     private val editor = ActiveWorkoutEditor(sdk)
-    private val journal = RecoveryJournal(File(app.filesDir, "recovery"), sdk)
+    private val journal = RecoveryJournal(File(app.filesDir, "recovery"), sdk,
+        stagedDirectory = File(app.noBackupFilesDir, "staged-workouts"))
     private val queue = Mutex()
     private val calendars = CalendarSync(app)
     internal var calendarState by mutableStateOf(CalendarState())
@@ -87,6 +89,8 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private val healthConnect = HealthConnect(app)
     private var repository = repository(preferences.load().vault)
+    internal var simplifiedChinese by mutableStateOf(CatalogLanguage.English)
+        private set
     private var catalog: List<Exercise> by mutableStateOf(emptyList())
     private var pendingCount = 0
 
@@ -175,7 +179,13 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
     init {
         RestTimerService.restore(app)
         run {
-            catalog = io { app.assets.open("catalog/exercise-catalog.json").bufferedReader().use { Exercise.catalog(it.readText()) } }
+            val (builtIns, language) = io {
+                fun read(file: String) = app.assets.open("catalog/$file").use { it.readBytes() }
+                val bytes = read("exercise-catalog.json")
+                Exercise.catalog(bytes.decodeToString()) to CatalogLanguage.load("zh-Hans", bytes, ::read)
+            }
+            simplifiedChinese = language
+            catalog = builtIns
             reload()
             recover(open = true)
         }
@@ -217,7 +227,7 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                message = "Could not check Health Connect permissions."
+                message = app.getString(R.string.error_health_check)
             }
         }
     }
@@ -276,7 +286,7 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
         }
         reload()
         saved(name)
-        message = "Exercise saved"
+        message = app.getString(R.string.exercise_saved)
     }
 
     internal fun deleteCustomExercise(
@@ -286,7 +296,7 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
         io { repository.customExercises.delete(name, revision) }
         reload()
         deleted()
-        message = "Exercise deleted"
+        message = app.getString(R.string.exercise_deleted)
     }
 
     internal fun loadCoach(loaded: (CoachProfile) -> Unit) = run {
@@ -298,9 +308,9 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
         try {
             io { CoachProfile.save(repository.storage, text, revision) }
             saved()
-            message = "Coach profile saved"
+            message = app.getString(R.string.settings_coach_saved)
         } catch (_: VaultConflict) {
-            message = "coach.md changed in the vault. Reload to see the latest version."
+            message = app.getString(R.string.settings_coach_changed)
         }
     }
 
@@ -350,7 +360,7 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
         workout = current.updateInput(index, id, change)
         run(indicate = false) {
             val latest = workout
-            if (latest != null && latest.id == current.id && !latest.isStaged) io { journal.save(latest) }
+            if (latest != null && latest.id == current.id) io { journal.remember(latest) }
         }
     }
 
@@ -470,7 +480,7 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private suspend fun routineSaved(saved: () -> Unit) {
         saved()
-        message = "Routine saved"
+        message = app.getString(R.string.ui_routine_saved)
         reload()
     }
 
@@ -514,7 +524,7 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
             val doc = sdk.heading(started.formatted, HeadingEdit.AppendExercises(listOf("Bench Press")))
             check(doc.exercises.single().name == "Bench Press")
             check(sdk.plan("# Example\n## Exercises\n- Plank | 30s\n").exercises.single().target == "30s")
-            "SDK parse and edit checks passed."
+            app.getString(R.string.settings_sdk_passed)
         }
         result(info)
     }
@@ -532,6 +542,7 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
         }
         workout = io {
             repository.start(title, planned, next, Instant.now(), settings.unit, note, scheduleDate, revision, source)
+                .also(journal::remember)
         }
         activeVisible = true
     }
@@ -564,9 +575,9 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun loadDraft(vaultId: String): ActiveWorkout? = io {
-        val restored = journal.load(vaultId) ?: return@io null
+        val restored = journal.loadDraft(vaultId) ?: return@io null
         if (restored.finishAt != null || restored.inputUnit == settings.unit) restored
-        else restored.convertInputs(settings.unit).also(journal::save)
+        else restored.convertInputs(settings.unit).also(journal::remember)
     }
 
     private suspend fun complete(prepared: ActiveWorkout) {
@@ -578,14 +589,14 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
                 io { healthConnect.write(prepared) }
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                message = "Workout saved. ${error.message ?: "Health Connect could not write it."}"
+                message = app.getString(R.string.error_sync)
             }
         }
         io { journal.clear(prepared.vaultId) }
         workout = null
         activeVisible = false
         summary = FinishedWorkout(published.entry, records)
-        if (published.nextArchive == ArchiveResult.CHANGED) message = "The updated Up Next plan is still in your vault."
+        if (published.nextArchive == ArchiveResult.CHANGED) message = app.getString(R.string.error_plan_changed)
         reload()
     }
 
@@ -623,7 +634,7 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
             } catch (error: Exception) {
                 message = errorMessage(error)
             } catch (_: LinkageError) {
-                message = "The native workout SDK could not load."
+                message = app.getString(R.string.error_sdk)
             } finally {
                 if (indicate) busy = --pendingCount > 0
                 ready = true
@@ -633,11 +644,11 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private suspend fun <T> io(work: suspend () -> T): T = withContext(Dispatchers.IO) { work() }
 
-    private fun errorMessage(error: Exception): String = when (error) {
-        is BoundaryException.Validation -> error.errorMessage
-        is BoundaryException.InternalFailure -> error.errorMessage
-        is BoundaryException.UnsupportedSyntax -> "This workout contains syntax the SDK cannot edit."
-        is SecurityException -> "Access to the selected folder was revoked. Pick it again in Settings."
-        else -> error.message ?: "Could not complete the action."
-    }
+    private fun errorMessage(error: Exception): String = app.getString(when (error) {
+        is BoundaryException.Validation -> R.string.error_validation
+        is BoundaryException.UnsupportedSyntax -> R.string.error_unsupported
+        is VaultConflict -> R.string.error_vault_conflict
+        is SecurityException -> R.string.error_access
+        else -> R.string.error_action
+    })
 }

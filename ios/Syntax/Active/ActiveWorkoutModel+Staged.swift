@@ -7,7 +7,47 @@ struct StagedWorkout {
   var scheduled: (link: ScheduleLink, date: String, revision: String?)?
 }
 
+extension DocumentView {
+  /// The default heading alone is just the empty training screen.
+  var hasStagedContent: Bool {
+    if !exercises.isEmpty || sessionNote != nil { return true }
+    let title = heading?.title.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return !title.isEmpty && title != RoutineGenerator.freestyleTitle
+  }
+}
+
 extension ActiveWorkoutModel {
+  var hasResumableWorkout: Bool {
+    relativePath != nil
+      || (isStaged && (document?.hasStagedContent == true || pendingSetLog != nil))
+  }
+
+  /// A staged session belongs to exactly one writable vault. A temporary loss of
+  /// access must not turn it into a missing workout or drop the local draft.
+  func resumeStage(_ snapshot: SessionSnapshot, root: URL) -> Bool {
+    guard !hasWorkout, !isEditingSavedWorkout, !isClosing,
+      let stage = snapshot.stage,
+      stage.root.standardizedFileURL.path == root.standardizedFileURL.path,
+      snapshot.creationRoot == nil, snapshot.pendingSetLog == nil, snapshot.loggedSets.isEmpty,
+      let view = try? documents.document(markdown: stage.markdown), view.editability == .editable,
+      view.hasStagedContent,
+      view.exercises.allSatisfy({ $0.sets.isEmpty }),
+      view.exercises.map(\.rawHeading) == snapshot.exerciseHeadings,
+      !view.metadata.contains(where: {
+        $0.key.lowercased() == "status" && $0.value.lowercased() == "finished"
+      })
+    else { return false }
+    var staged = StagedWorkout(markdown: stage.markdown, root: root)
+    if let digest = stage.upNextDigest { staged.upNext = (UpNextLink(), digest) }
+    if let date = stage.scheduledDate {
+      staged.scheduled = (ScheduleLink(), date, stage.scheduledRevision)
+    }
+    adoptStagedDocument(view, staged: staged)
+    if let heading = view.heading?.title { title = heading }
+    installSession(from: snapshot, trustDuplicatePositions: true)
+    return true
+  }
+
   func stage(title: String, date: Date = .now, note: String? = nil, root: URL) {
     guard !hasWorkout, !isEditingSavedWorkout else { return }
     let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -23,7 +63,7 @@ extension ActiveWorkoutModel {
     adoptStagedDocument(view, staged: StagedWorkout(markdown: markdown, root: root))
     resetOrganization()
     session = WorkoutSession(workoutPath: ActiveWorkoutFiles.relativePath(on: date))
-    liveWorkout.requestRefresh()
+    saveSession()
     acknowledgement = .idle
   }
 
@@ -185,6 +225,7 @@ extension ActiveWorkoutModel {
     pendingSetLog = nil
     stagedWorkout?.upNext?.link.clear()
     stagedWorkout?.scheduled?.link.clear()
+    if !isClosing { saveSession() }
   }
 
   private func adoptWrittenFirstSet(path: String, read: VaultReadResult, alreadyOnDisk: Bool)

@@ -99,7 +99,7 @@ struct UpNextCard: View {
     return VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
       ForEach(Array(shown.enumerated()), id: \.offset) { _, row in
         HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.sm) {
-          Text(row.name)
+          Text(ExerciseCatalog.localizedTitle(for: row.name))
             .font(DesignTokens.font(.body))
             .foregroundStyle(DesignTokens.color(.ink1, scheme: colorScheme))
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -128,12 +128,12 @@ struct UpNextCard: View {
 }
 
 enum UpNextCopy {
-  static let label = "Up Next"
-  static let start = "Start"
-  static let clear = "Clear"
-  static let showLess = "Show less"
-  static let clearTitle = "Clear Up Next?"
-  static let clearConfirm = "Clear plan"
+  static let label = String(localized: "Up Next")
+  static let start = String(localized: "Start")
+  static let clear = String(localized: "Clear")
+  static let showLess = String(localized: "Show less")
+  static let clearTitle = String(localized: "Clear Up Next?")
+  static let clearConfirm = String(localized: "Clear plan")
   static let previewLimit = 5
   static let titleLines = 2
   static let minTapHeight: CGFloat = 44
@@ -155,9 +155,9 @@ enum UpNextCopy {
       return raw
     }
     switch delta {
-    case 0: return "Today"
-    case 1: return "Tomorrow"
-    case -1: return "Yesterday"
+    case 0: return String(localized: String(localized: "Today"))
+    case 1: return String(localized: String(localized: "Tomorrow"))
+    case -1: return String(localized: String(localized: "Yesterday"))
     case ..<(-1): return "\(-delta)d overdue"
     default: return raw
     }

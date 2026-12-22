@@ -17,6 +17,8 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.yuanjiasu.syntax.R
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
@@ -59,18 +61,25 @@ internal fun ActiveSetFields(
             val label = when (field) {
                 GymField.Weight -> unit.label.uppercase()
                 GymField.Distance -> distance.header
-                GymField.Reps, GymField.Time -> field.title.uppercase()
+                GymField.Reps -> stringResource(R.string.ui_reps_header)
+                GymField.Time -> stringResource(R.string.ui_time_header)
             }
+            val title = stringResource(when (field) {
+                GymField.Weight -> R.string.ui_weight
+                GymField.Distance -> R.string.ui_distance
+                GymField.Reps -> R.string.ui_reps
+                GymField.Time -> R.string.ui_time
+            })
             val display = field.display(input, mode, distance)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                 Text(label, color = colors[Tone.Ink2], style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                GymValue(display, if (field == GymField.Time) "m:ss" else "—", "${field.title} set $ordinal, $label",
+                GymValue(display, if (field == GymField.Time) "m:ss" else "—", stringResource(R.string.keypad_value, title, ordinal, label),
                     focused == field, enabled) { focus(field) }
             }
         }
-        if (play != null) GymKey("▶", Modifier.width(44.dp), "Start set timer", enabled, action = play)
-        GymKey("✓", Modifier.width(44.dp), "Log set $ordinal", canLog, green = true, action = log)
+        if (play != null) GymKey("▶", Modifier.width(44.dp), stringResource(R.string.keypad_start_timer), enabled, action = play)
+        GymKey("✓", Modifier.width(44.dp), stringResource(R.string.keypad_log, ordinal), canLog, green = true, action = log)
     }
 }
 

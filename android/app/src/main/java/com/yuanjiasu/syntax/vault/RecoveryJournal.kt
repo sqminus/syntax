@@ -12,21 +12,48 @@ import com.yuanjiasu.syntax.domain.VaultDay
 import com.yuanjiasu.syntax.domain.WeightUnit
 import com.yuanjiasu.syntax.domain.WorkoutSdk
 import com.yuanjiasu.syntax.domain.objects
+import com.yuanjiasu.syntax.domain.sessionNote
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.nio.file.Files
 import java.time.Instant
 
-class RecoveryJournal(private val directory: File, private val sdk: WorkoutSdk) {
+class RecoveryJournal(
+    private val directory: File,
+    private val sdk: WorkoutSdk,
+    private val stagedDirectory: File? = null,
+) {
     private fun file(vaultId: String) = File(directory, vaultId.bytes().digest() + ".json")
 
-    fun load(vaultId: String): ActiveWorkout? {
-        val file = file(vaultId)
+    private fun stagedFile(vaultId: String) = stagedDirectory?.resolve(vaultId.bytes().digest() + ".draft")
+
+    // A first-log checkpoint is authoritative even if the process stopped before removing the draft.
+    internal fun loadDraft(vaultId: String): ActiveWorkout? = load(vaultId) ?: readStaged(vaultId)
+
+    // A malformed private draft must not block opening a vault or committing a valid first set.
+    // Leave unrecognized files untouched. Regular recovery failures still surface to the caller.
+    private fun readStaged(vaultId: String): ActiveWorkout? {
+        val draft = stagedFile(vaultId) ?: return null
+        return try {
+            read(draft, vaultId, staged = true)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun load(vaultId: String): ActiveWorkout? = read(file(vaultId), vaultId, staged = false)
+
+    private fun read(file: File, vaultId: String, staged: Boolean): ActiveWorkout? {
         if (!file.isFile) return null
         val data = JSONObject(file.readBytes().utf8())
         check(data.getInt("version") == 1 && data.getString("vault") == vaultId)
+        check(data.optBoolean("staged") == staged)
         val document = sdk.parse(data.getString("markdown"))
+        if (staged) {
+            check(data.has("firstLog") && data.isNull("firstLog") && data.isNull("finished") && !data.has("vaultBase"))
+            check(document.exercises.all { it.sets.isEmpty() })
+        }
         val exercises = data.getJSONArray("exercises").objects().map { exercise ->
             ExerciseDraft(
                 id = exercise.getString("id"),
@@ -61,16 +88,43 @@ class RecoveryJournal(private val directory: File, private val sdk: WorkoutSdk) 
             scheduleDate = data.optionalString("schedule"),
             scheduleRevision = data.optionalString("scheduleRevision"),
             finishAt = finish,
-            file = if (data.has("vaultBase")) ActiveWorkoutFile.Checkpoint(data.optionalString("vaultBase"))
-                else ActiveWorkoutFile.LegacyJournal,
+            file = when {
+                staged -> ActiveWorkoutFile.Staged
+                data.has("vaultBase") -> ActiveWorkoutFile.Checkpoint(data.optionalString("vaultBase"))
+                else -> ActiveWorkoutFile.LegacyJournal
+            },
             inputUnit = WeightUnit.valueOf(data.optString("inputUnit", WeightUnit.Kg.name)),
             layout = (data.optJSONObject("layout")?.readLayout() ?: ActiveExerciseLayout())
                 .reconcile(exercises.map { it.id }),
         )
     }
 
+    // A staged workout must never enter the regular recovery log or generate a vault revision.
+    internal fun remember(workout: ActiveWorkout) {
+        if (!workout.isStaged) return save(workout)
+        val target = stagedFile(workout.vaultId) ?: return
+        require(workout.startedAt == null && workout.finishAt == null && !workout.canFinish)
+        if (workout.exercises.isEmpty() && workout.title == "Workout" && workout.document.sessionNote == null) {
+            discardStaged(workout)
+            return
+        }
+        val data = encode(workout).put("staged", true)
+        durableWrite(target, data.toString().bytes(), replace = true)
+    }
+
+    internal fun discardStaged(workout: ActiveWorkout) {
+        val target = stagedFile(workout.vaultId) ?: return
+        if (readStaged(workout.vaultId)?.id != workout.id) return
+        if (Files.deleteIfExists(target.toPath())) syncDirectory(checkNotNull(target.parentFile))
+    }
+
     fun save(workout: ActiveWorkout) {
-        val data = JSONObject()
+        durableWrite(file(workout.vaultId), encode(workout).toString().bytes(), replace = true)
+        discardStaged(workout)
+    }
+
+    private fun encode(workout: ActiveWorkout): JSONObject =
+        JSONObject()
             .put("version", 1)
             .put("id", workout.id)
             .put("vault", workout.vaultId)
@@ -98,10 +152,10 @@ class RecoveryJournal(private val directory: File, private val sdk: WorkoutSdk) 
                             .put("rpe", row.rpe).put("note", row.note)
                     }))
             }))
-        durableWrite(file(workout.vaultId), data.toString().bytes(), replace = true)
-    }
 
     fun clear(vaultId: String) {
+        // Retry cleanup for an interrupted transition before dropping the authoritative journal.
+        if (stagedFile(vaultId)?.isFile == true) load(vaultId)?.let(::discardStaged)
         if (Files.deleteIfExists(file(vaultId).toPath())) syncDirectory(directory)
     }
 

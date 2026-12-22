@@ -18,7 +18,7 @@ struct SetNoteRpeSheet: View {
       ScrollView {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.lg) {
           section("RPE") { rpeGrid }
-          section("Note") { noteField }
+          section(String(localized: "Note")) { noteField }
           if failed {
             Text("Couldn't save this set.")
               .font(DesignTokens.font(.caption))
@@ -63,7 +63,7 @@ struct SetNoteRpeSheet: View {
     let columns = Array(
       repeating: GridItem(.flexible(), spacing: DesignTokens.Spacing.sm), count: 5)
     return LazyVGrid(columns: columns, spacing: DesignTokens.Spacing.sm) {
-      rpeButton(title: "None", value: "")
+      rpeButton(title: String(localized: "None"), value: "")
       ForEach(SetAnnotation.rpeChoices, id: \.self) { value in
         rpeButton(title: value, value: value)
       }
@@ -88,7 +88,7 @@ struct SetNoteRpeSheet: View {
         .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(value.isEmpty ? "No RPE" : "RPE \(value)")
+    .accessibilityLabel(value.isEmpty ? String(localized: "No RPE") : "RPE \(value)")
     .accessibilityAddTraits(selected ? .isSelected : [])
     .accessibilityIdentifier("set-rpe-\(value.isEmpty ? "none" : value)")
   }

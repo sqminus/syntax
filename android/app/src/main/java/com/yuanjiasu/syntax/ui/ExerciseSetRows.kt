@@ -1,5 +1,7 @@
 package com.yuanjiasu.syntax.ui
 
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -152,15 +154,15 @@ private fun TableHeader(
 ) {
     Row(Modifier.fillMaxWidth().padding(vertical = Space.xs), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
-        TableTitle("SET", 0.63f)
-        TableTitle("PREVIOUS", 1.48f)
+        TableTitle(stringResource(R.string.ui_set_header), 0.63f)
+        TableTitle(stringResource(R.string.ui_previous), 1.48f)
         if (mode != SetMode.Cardio) TableTitle(firstLabel(mode, unit, distance).uppercase(), 1f)
         if (mode.hasDistance) {
             Text(distance.header, Modifier.weight(1.35f)
                 .clickable(enabled, onClickLabel = "Toggle distance unit", onClick = toggle).padding(vertical = Space.sm),
                 color = colors[Tone.Ink1], style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
         }
-        TableTitle(secondLabel(mode).uppercase(), 1f)
+        TableTitle(stringResource(if (mode.hasTime) R.string.ui_time_header else R.string.ui_reps_header), 1f)
         TableTitle("✓", 0.68f)
     }
 }
@@ -215,10 +217,10 @@ private fun RowScope.SetBadge(
                 .clickable(enabled = enabled, onClickLabel = "Set $ordinal options") { open = true }
                 .padding(vertical = Space.sm))
         DropdownMenu(open, { open = false }) {
-            DropdownMenuItem(text = { Text(if (warmup) "Working set" else "Warm-up") }, enabled = enabled,
+            DropdownMenuItem(text = { Text(if (warmup) stringResource(R.string.ui_working_set) else stringResource(R.string.ui_warmup)) }, enabled = enabled,
                 onClick = { open = false; toggle() })
             DropdownMenuItem(text = { Text("RPE & note") }, enabled = enabled, onClick = { open = false; annotate() })
-            DropdownMenuItem(text = { Text("Delete set", color = colors[Tone.Red]) }, enabled = enabled,
+            DropdownMenuItem(text = { Text(stringResource(R.string.ui_delete_set), color = colors[Tone.Red]) }, enabled = enabled,
                 onClick = { open = false; delete() })
         }
     }
@@ -311,5 +313,3 @@ private fun firstLabel(mode: SetMode, unit: WeightUnit, distance: DistanceUnit) 
     SetMode.Timed -> "—"
     SetMode.Cardio -> distance.header
 }
-
-private fun secondLabel(mode: SetMode) = if (mode.hasTime) "Time" else "Reps"

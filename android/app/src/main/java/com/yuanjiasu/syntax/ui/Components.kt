@@ -1,5 +1,7 @@
 package com.yuanjiasu.syntax.ui
 
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -135,7 +137,7 @@ internal fun Confirm(
     AlertDialog(onDismissRequest = { if (!busy) dismiss() }, title = { Text(title) }, text = { Text(message) },
         confirmButton = { TextButton(onClick = action, enabled = !busy) {
             Text(confirm, color = if (busy) colors[Tone.Ink3] else if (destructive) colors[Tone.Red] else colors[Tone.Accent])
-        } }, dismissButton = { TextButton(onClick = dismiss, enabled = !busy) { Text("Cancel") } })
+        } }, dismissButton = { TextButton(onClick = dismiss, enabled = !busy) { Text(stringResource(R.string.ui_cancel)) } })
 }
 
 @Composable

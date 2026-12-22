@@ -45,10 +45,10 @@ struct TrainStart {
     } else if let source = await routineMarkdown(name) {
       routine = RoutineFile.parse(source)
     } else {
-      return .failed("Could not read that routine.")
+      return .failed(String(localized: "Could not read that routine."))
     }
     guard !routine.exerciseNames.isEmpty else {
-      return .failed("That routine has no exercises.")
+      return .failed(String(localized: "That routine has no exercises."))
     }
     guard let model = session() else { return .noSession }
     await WorkoutStarter().begin(
@@ -57,7 +57,7 @@ struct TrainStart {
       model: model
     )
     guard model.isStaged else {
-      return .failed("Could not start that routine.")
+      return .failed(String(localized: "Could not start that routine."))
     }
     return .started
   }
@@ -67,7 +67,7 @@ struct TrainStart {
     await WorkoutStarter().begin(
       title: RoutineGenerator.freestyleTitle, exerciseNames: [], model: model)
     guard model.isStaged else {
-      return .failed("Could not start a workout.")
+      return .failed(String(localized: "Could not start a workout."))
     }
     return .started
   }
@@ -78,7 +78,7 @@ struct TrainStart {
     guard let model = session() else { return .noSession }
     await WorkoutStarter().begin(repeating: plan, model: model)
     guard model.isStaged else {
-      return .failed("Could not start that workout.")
+      return .failed(String(localized: "Could not start that workout."))
     }
     return .started
   }
@@ -87,16 +87,17 @@ struct TrainStart {
     _ loaded: NextWorkoutVault.Loaded, session: () -> ActiveWorkoutModel?
   ) async -> TrainStartResult {
     guard !loaded.file.exercises.isEmpty else {
-      return .failed("Up Next has no exercises.")
+      return .failed(String(localized: "Up Next has no exercises."))
     }
     guard let model = session() else { return .noSession }
     await WorkoutStarter().begin(
       title: loaded.file.displayTitle, exercises: loaded.file.exercises, note: loaded.file.note,
       model: model)
     guard model.isStaged else {
-      return .failed("Could not start Up Next.")
+      return .failed(String(localized: "Could not start Up Next."))
     }
     model.stagedWorkout?.upNext = (upNextLink, loaded.sha256)
+    model.saveSession()
     return .started
   }
 
@@ -104,16 +105,17 @@ struct TrainStart {
     _ planned: ScheduledSession, root: URL? = nil, session: () -> ActiveWorkoutModel?
   ) async -> TrainStartResult {
     guard !planned.exercises.isEmpty else {
-      return .failed("That scheduled workout has no exercises.")
+      return .failed(String(localized: "That scheduled workout has no exercises."))
     }
     guard let model = session(), !model.hasWorkout else { return .noSession }
     await WorkoutStarter().begin(
       title: planned.title.isEmpty ? NextWorkoutFile.defaultTitle : planned.title,
       exercises: planned.exercises, note: planned.note, model: model, expectedRoot: root)
     guard model.isStaged else {
-      return .failed("Could not start that scheduled workout.")
+      return .failed(String(localized: "Could not start that scheduled workout."))
     }
     model.stagedWorkout?.scheduled = (scheduleLink, planned.date, planned.revision)
+    model.saveSession()
     return .started
   }
 

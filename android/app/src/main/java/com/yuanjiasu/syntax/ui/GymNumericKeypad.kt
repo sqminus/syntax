@@ -24,6 +24,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.yuanjiasu.syntax.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
@@ -150,7 +152,7 @@ internal fun unitLabel(field: GymField, weight: WeightUnit, distance: DistanceUn
 internal fun GymNumericKeypad(
     decimal: Boolean, stepLabel: String, unit: String?, previous: (() -> Unit)?, next: (() -> Unit)?,
     enabled: Boolean, commit: GymCommit, toggle: (() -> Unit)?, done: () -> Unit, step: (Int) -> Unit,
-    key: (String) -> Unit, clear: () -> Unit, backspace: () -> Unit, save: () -> Unit, commitLabel: String = "Log set",
+    key: (String) -> Unit, clear: () -> Unit, backspace: () -> Unit, save: () -> Unit, commitLabel: String = stringResource(R.string.ui_log_set),
     plates: (() -> Unit)? = null,
 ) {
     Surface(Modifier.fillMaxWidth(), color = colors[Tone.Surface1]) {
@@ -165,13 +167,13 @@ internal fun GymNumericKeypad(
                             haptic = HapticFeedbackConstants.CLOCK_TICK) { step(-1) }
                         GymKey("+$stepLabel", enabled = enabled, compact = true,
                             haptic = HapticFeedbackConstants.CLOCK_TICK) { step(1) }
-                        if (unit != null) GymKey(unit, description = "Toggle unit, $unit",
+                        if (unit != null) GymKey(unit, description = stringResource(R.string.keypad_toggle_unit, unit),
                             enabled = enabled && toggle != null, compact = true) { toggle?.invoke() }
-                        if (plates != null) GymKey("Plates", enabled = enabled, compact = true, action = plates)
-                        GymKey("Prev", enabled = enabled && previous != null, compact = true) { previous?.invoke() }
-                        GymKey("Next", enabled = enabled && next != null, compact = true) { next?.invoke() }
+                        if (plates != null) GymKey(stringResource(R.string.keypad_plates), enabled = enabled, compact = true, action = plates)
+                        GymKey(stringResource(R.string.keypad_previous), enabled = enabled && previous != null, compact = true) { previous?.invoke() }
+                        GymKey(stringResource(R.string.keypad_next), enabled = enabled && next != null, compact = true) { next?.invoke() }
                     }
-                    GymKey("Done", compact = true, action = done)
+                    GymKey(stringResource(R.string.ui_done), compact = true, action = done)
                 }
                 GymDigitGrid(decimal, enabled, commit, key, clear, backspace, save, commitLabel)
             }
@@ -197,11 +199,11 @@ private fun GymDigitGrid(
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(gap)) {
-            GymKey("Clear", Modifier.fillMaxWidth(), enabled = enabled, action = clear)
-            GymKey("⌫", Modifier.fillMaxWidth(), "Backspace", enabled, action = backspace)
+            GymKey(stringResource(R.string.keypad_clear), Modifier.fillMaxWidth(), enabled = enabled, action = clear)
+            GymKey("⌫", Modifier.fillMaxWidth(), stringResource(R.string.keypad_delete), enabled, action = backspace)
             GymKey(if (commit == GymCommit.Next) "→" else "✓",
                 Modifier.fillMaxWidth().heightIn(min = 88.dp + gap),
-                if (commit == GymCommit.Next) "Next required field" else commitLabel,
+                if (commit == GymCommit.Next) stringResource(R.string.keypad_next_required) else commitLabel,
                 enabled && commit != GymCommit.Disabled, green = true, action = save)
         }
     }

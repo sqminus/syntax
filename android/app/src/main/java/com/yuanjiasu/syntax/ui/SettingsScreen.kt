@@ -1,5 +1,6 @@
 package com.yuanjiasu.syntax.ui
 
+import androidx.compose.ui.res.stringResource
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -73,7 +74,7 @@ internal fun SettingsScreen(model: SyntaxViewModel, close: () -> Unit) {
         CoachProfileEditor(model) { editingCoach = false }
         return
     }
-    PageHeader("Settings", back = close)
+    PageHeader(stringResource(R.string.ui_settings), back = close)
     val context = LocalContext.current
     val settings = model.settings
     var choice by rememberSaveable { mutableStateOf("") }
@@ -90,40 +91,50 @@ internal fun SettingsScreen(model: SyntaxViewModel, close: () -> Unit) {
                     Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 model.switchVault(uri)
             } catch (_: SecurityException) {
-                model.onError("The selected folder did not grant persistent read and write access.")
+                model.onError(context.getString(R.string.vault_permission))
             }
         }
     }
     val health = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
         model.setHealthSync(HealthConnect.permission in granted)
-        if (HealthConnect.permission !in granted) model.onError("Health Connect permission was not granted.")
+        if (HealthConnect.permission !in granted) model.onError(context.getString(R.string.health_permission))
     }
 
     LazyColumn(contentPadding = PaddingValues(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.lg)) {
         item {
             SyntaxCard {
-                SectionLabel("Training")
-                SettingRow("Units", settings.unit.label) { choice = "Units" }
+                SectionLabel(stringResource(R.string.ui_training))
+                SettingRow(stringResource(R.string.ui_units), settings.unit.label) { choice = "Units" }
                 Rule()
-                SettingRow("Default rest", RestChoice.label(settings.rest)) { choice = "Default rest" }
+                SettingRow(stringResource(R.string.ui_rest), RestChoice.label(settings.rest)) { choice = "Default rest" }
             }
         }
         item {
             SyntaxCard {
-                SectionLabel("Appearance")
-                SettingRow("Theme", settings.theme.name) { choice = "Theme" }
-                Rule()
+                SectionLabel(stringResource(R.string.ui_appearance))
+                SettingRow(stringResource(R.string.ui_theme), stringResource(settings.theme.titleRes)) { choice = "Theme" }
+                if (android.os.Build.VERSION.SDK_INT >= 33) {
+                    Rule()
+                    SettingRow(stringResource(R.string.ui_language), "") {
+                        val intent = Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS,
+                            Uri.fromParts("package", context.packageName, null))
+                        runCatching { context.startActivity(intent) }.onFailure {
+                            runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_LOCALE_SETTINGS)) }
+                                .onFailure { model.onError(context.getString(R.string.settings_language_unavailable)) }
+                        }
+                    }
+                }
             }
         }
         item {
             SyntaxCard {
-                SectionLabel("Vault directory")
+                SectionLabel(stringResource(R.string.ui_vault))
                 Text(model.vaultLabel, style = MaterialTheme.typography.titleMedium)
-                SecondaryButton("Choose folder", { folder.launch(settings.vault) }, Modifier.fillMaxWidth(), !model.busy)
-                SecondaryButton("Export Vault", { model.exportVault { shareArchive(context, it, model::onError) } },
+                SecondaryButton(stringResource(R.string.ui_choose_folder), { folder.launch(settings.vault) }, Modifier.fillMaxWidth(), !model.busy)
+                SecondaryButton(stringResource(R.string.ui_export_vault), { model.exportVault { shareArchive(context, it, model::onError) } },
                     Modifier.fillMaxWidth(), !model.busy)
                 if (settings.vault != null) TextButton(onClick = { choice = "Reset vault" }, enabled = !model.busy) {
-                    Text("Use internal vault")
+                    Text(stringResource(R.string.ui_use_internal_vault))
                 }
             }
         }
@@ -132,19 +143,20 @@ internal fun SettingsScreen(model: SyntaxViewModel, close: () -> Unit) {
         item {
             val available = healthStatus == HealthConnectClient.SDK_AVAILABLE
             SyntaxCard {
-                SectionLabel("Integrations")
+                SectionLabel(stringResource(R.string.ui_integrations))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                        Text("Health Connect", style = MaterialTheme.typography.titleMedium)
-                        if (!available) Muted("Unavailable on this device")
+                        Text(stringResource(R.string.health_name), style = MaterialTheme.typography.titleMedium)
+                        if (!available) Muted(stringResource(R.string.health_unavailable))
                     }
+                    val syncLabel = stringResource(R.string.health_sync)
                     Switch(checked = settings.health && available, onCheckedChange = { enable ->
                         if (enable) {
                             runCatching { health.launch(setOf(HealthConnect.permission)) }
-                                .onFailure { model.onError("Could not open Health Connect permissions.") }
+                                .onFailure { model.onError(context.getString(R.string.health_open)) }
                         } else model.setHealthSync(false)
                     }, enabled = available, modifier = Modifier.semantics {
-                        contentDescription = "Sync workouts with Health Connect"
+                        contentDescription = syncLabel
                     })
                 }
                 if (healthStatus == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) {
@@ -152,34 +164,35 @@ internal fun SettingsScreen(model: SyntaxViewModel, close: () -> Unit) {
                         val intent = Intent(Intent.ACTION_VIEW,
                             Uri.parse("market://details?id=com.google.android.apps.healthdata"))
                         runCatching { context.startActivity(intent) }
-                            .onFailure { model.onError("Open Health Connect from the Play Store.") }
-                    }) { Text("Install or update Health Connect") }
+                            .onFailure { model.onError(context.getString(R.string.health_store)) }
+                    }) { Text(stringResource(R.string.health_install)) }
                 }
             }
         }
         item { AboutRows(model) { diagnostic = it } }
     }
+    val themeLabels = ThemeMode.entries.associateWith { stringResource(it.titleRes) }
     fun dismiss() { choice = "" }
     when (choice) {
-        "Units" -> Choices(choice, WeightUnit.entries, settings.unit, ::dismiss, { it.label }) { unit ->
+        "Units" -> Choices(stringResource(R.string.ui_units), WeightUnit.entries, settings.unit, ::dismiss, { it.label }) { unit ->
             model.settings { it.copy(unit = unit) }
             dismiss()
         }
-        "Default rest" -> Choices(choice, (RestChoice.seconds + settings.rest).distinct().sorted(),
+        "Default rest" -> Choices(stringResource(R.string.ui_rest), (RestChoice.seconds + settings.rest).distinct().sorted(),
             settings.rest, ::dismiss, RestChoice::label) { seconds ->
             model.settings { it.copy(rest = seconds) }
             dismiss()
         }
-        "Theme" -> Choices(choice, ThemeMode.entries, settings.theme, ::dismiss, { it.name }) { theme ->
+        "Theme" -> Choices(stringResource(R.string.ui_theme), ThemeMode.entries, settings.theme, ::dismiss, { themeLabels.getValue(it) }) { theme ->
             model.settings { it.copy(theme = theme) }
             dismiss()
         }
-        "Reset vault" -> Confirm("Use internal vault?", "Syntax will open its app storage vault.",
-            "Use internal vault", ::dismiss, { dismiss(); model.switchVault(null) })
+        "Reset vault" -> Confirm(stringResource(R.string.settings_internal), stringResource(R.string.settings_internal_hint),
+            stringResource(R.string.ui_use_internal_vault), ::dismiss, { dismiss(); model.switchVault(null) })
     }
     diagnostic?.let { result ->
-        AlertDialog(onDismissRequest = { diagnostic = null }, title = { Text("Diagnostics") },
-            text = { Text(result) }, confirmButton = { TextButton(onClick = { diagnostic = null }) { Text("Done") } })
+        AlertDialog(onDismissRequest = { diagnostic = null }, title = { Text(stringResource(R.string.ui_diagnostics)) },
+            text = { Text(result) }, confirmButton = { TextButton(onClick = { diagnostic = null }) { Text(stringResource(R.string.ui_done)) } })
     }
 }
 
@@ -191,23 +204,23 @@ private fun AboutRows(model: SyntaxViewModel, showDiagnostics: (String) -> Unit)
         if (!LegalLinks.open(context, url)) model.onError(context.getString(R.string.browser_unavailable))
     }
     SyntaxCard {
-        SectionLabel("About")
+        SectionLabel(stringResource(R.string.ui_about))
         AboutBrandHeader()
         Rule()
-        SettingRow("Illustrations", "") { open(ILLUSTRATION_LICENSE) }
-        Muted("Workout Guide by Bryl Lim, adapted from Everkinetic (CC BY-SA 4.0).")
+        SettingRow(stringResource(R.string.ui_illustrations), "") { open(ILLUSTRATION_LICENSE) }
+        Muted(stringResource(R.string.settings_credit))
         Rule()
-        SettingRow("Privacy Policy", "") { open(LegalLinks.privacy) }
+        SettingRow(stringResource(R.string.ui_privacy_policy), "") { open(LegalLinks.privacy) }
         Rule()
-        SettingRow("Terms of Use", "") { open(LegalLinks.terms) }
+        SettingRow(stringResource(R.string.ui_terms_of_use), "") { open(LegalLinks.terms) }
         Rule()
-        SettingRow("Support", "") { open(LegalLinks.support) }
+        SettingRow(stringResource(R.string.ui_support), "") { open(LegalLinks.support) }
         Rule()
-        SettingRow("Advanced", if (advanced) "Hide" else "Show") { advanced = !advanced }
+        SettingRow(stringResource(R.string.ui_advanced), if (advanced) stringResource(R.string.ui_hide) else stringResource(R.string.ui_show)) { advanced = !advanced }
         if (advanced) {
-            SettingRow("Diagnostics", "Run SDK check") { model.diagnose(showDiagnostics) }
+            SettingRow(stringResource(R.string.ui_diagnostics), stringResource(R.string.settings_sdk)) { model.diagnose(showDiagnostics) }
             val skipped = model.vault.snapshot.skipped
-            if (skipped.isNotEmpty()) Muted(skipped.joinToString("\n"))
+            if (skipped.isNotEmpty()) Muted(stringResource(R.string.settings_skipped, skipped.size))
         }
     }
 }
@@ -225,7 +238,7 @@ private fun AboutBrandHeader() {
         }
         Column {
             Text("Syntax", style = MaterialTheme.typography.titleMedium)
-            Text("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+            Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                 style = MaterialTheme.typography.bodySmall, color = colors[Tone.Ink3])
         }
     }
@@ -235,16 +248,16 @@ private fun AboutBrandHeader() {
 private fun VaultAIRows(model: SyntaxViewModel, editCoach: () -> Unit) {
     val context = LocalContext.current
     SyntaxCard {
-        SectionLabel("Vault & AI")
-        SettingRow("Coach profile (coach.md)", "", enabled = model.ready && !model.busy, action = editCoach)
+        SectionLabel(stringResource(R.string.ui_vault_ai))
+        SettingRow(stringResource(R.string.settings_coach), "", enabled = model.ready && !model.busy, action = editCoach)
         Rule()
-        SettingRow("Copy MCP config", "") {
+        SettingRow(stringResource(R.string.settings_mcp_copy), "") {
             val folder = model.settings.vault?.let { model.vaultLabel.substringAfterLast('/') }
             val clipboard = context.getSystemService(ClipboardManager::class.java)
             clipboard.setPrimaryClip(ClipData.newPlainText("Syntax MCP config", mcpConfigSnippet(folder)))
-            model.onError("Copied MCP config")
+            model.onError(context.getString(R.string.settings_mcp_copied))
         }
-        Muted("Replace the placeholder with your vault path on the computer running Syntax MCP.")
+        Muted(stringResource(R.string.settings_mcp_hint))
     }
 }
 
@@ -254,8 +267,8 @@ private fun shareArchive(context: Context, archive: File, failed: (String) -> Un
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", archive)
     val send = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    runCatching { context.startActivity(Intent.createChooser(send, "Export Vault")) }
-        .onFailure { failed("No app is available to share the vault archive.") }
+    runCatching { context.startActivity(Intent.createChooser(send, context.getString(R.string.ui_export_vault))) }
+        .onFailure { failed(context.getString(R.string.settings_share_error)) }
 }
 
 @Composable
@@ -277,7 +290,7 @@ private fun <T> Choices(
     ModalBottomSheet(onDismissRequest = dismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = colors[Tone.Surface0]) {
-        PageHeader(title) { TextButton(onClick = dismiss) { Text("Done") } }
+        PageHeader(title) { TextButton(onClick = dismiss) { Text(stringResource(R.string.ui_done)) } }
         LazyColumn(Modifier.selectableGroup(), contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm)) {
             items(choices) { choice ->
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -291,3 +304,10 @@ private fun <T> Choices(
         }
     }
 }
+
+private val ThemeMode.titleRes: Int
+    get() = when (this) {
+        ThemeMode.System -> R.string.ui_theme_system
+        ThemeMode.Light -> R.string.ui_theme_light
+        ThemeMode.Dark -> R.string.ui_theme_dark
+    }

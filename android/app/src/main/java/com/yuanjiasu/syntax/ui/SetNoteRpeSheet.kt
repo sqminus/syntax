@@ -1,5 +1,7 @@
 package com.yuanjiasu.syntax.ui
 
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -45,25 +47,26 @@ internal fun SetNoteRpeSheet(
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = Space.lg, end = Space.lg, bottom = Space.xl),
             verticalArrangement = Arrangement.spacedBy(Space.md)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = dismiss, enabled = !saving) { Text("Cancel") }
-                Text("Set $ordinal", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
+                TextButton(onClick = dismiss, enabled = !saving) { Text(stringResource(R.string.ui_cancel)) }
+                Text(stringResource(R.string.ui_set_count, ordinal), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                TextButton(onClick = ::commit, enabled = !saving) { Text("Save") }
+                TextButton(onClick = ::commit, enabled = !saving) { Text(stringResource(R.string.ui_save)) }
             }
             if (error != null) Text(error, color = MaterialTheme.colorScheme.error)
+            val noRpe = stringResource(R.string.ui_no_rpe)
             SectionLabel("RPE")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
-                FilterChip(selected = rpe == null, onClick = { rpe = null }, enabled = !saving, label = { Text("None") },
-                    modifier = Modifier.semantics { contentDescription = "No RPE" })
+                FilterChip(selected = rpe == null, onClick = { rpe = null }, enabled = !saving, label = { Text(stringResource(R.string.ui_none)) },
+                    modifier = Modifier.semantics { contentDescription = noRpe })
                 SetAnnotation.rpeChoices.forEach { value ->
                     FilterChip(selected = rpe == value, onClick = { rpe = value }, enabled = !saving,
                         label = { Text(quantity(value)) },
                         modifier = Modifier.semantics { contentDescription = "RPE ${quantity(value)}" })
                 }
             }
-            SectionLabel("Note")
+            SectionLabel(stringResource(R.string.ui_note))
             OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), enabled = !saving, singleLine = true,
-                placeholder = { Text("Note (e.g. paused, felt light)") }, shape = controlShape,
+                placeholder = { Text(stringResource(R.string.ui_note_e_g_paused_felt_light)) }, shape = controlShape,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done))
         }
     }

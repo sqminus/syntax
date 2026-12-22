@@ -1,5 +1,7 @@
 package com.yuanjiasu.syntax.ui
 
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
 import com.yuanjiasu.syntax.domain.PlateCalculator
 import com.yuanjiasu.syntax.domain.quantity
 
@@ -68,7 +70,8 @@ internal fun ExerciseSetCard(
     var plates by remember { mutableStateOf(false) }
     var records by remember { mutableStateOf(false) }
 
-    val collapseLabel = "${if (collapsed) "Expand" else "Collapse"} ${exercise.name}"
+    val title = LocalCatalogLanguage.current.name(exercise)
+    val collapseLabel = stringResource(if (collapsed) R.string.exercise_expand else R.string.exercise_collapse, title)
     val rotation by animateFloatAsState(if (collapsed) 180f else 0f, label = "Collapse chevron")
     SyntaxCard(modifier.animateContentSize(), padding = Space.md) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.md), verticalAlignment = Alignment.CenterVertically) {
@@ -76,18 +79,18 @@ internal fun ExerciseSetCard(
             Column(Modifier.weight(1f).heightIn(min = 48.dp)
                 .clickable(enabled = mutable, onClickLabel = collapseLabel, onClick = toggleCollapsed),
                 verticalArrangement = Arrangement.Center) {
-                Text(supersetLabel?.let { "$it · ${exercise.name}" } ?: exercise.name,
+                Text(supersetLabel?.let { "$it · $title" } ?: title,
                     style = MaterialTheme.typography.titleMedium)
                 if (collapsed) Muted("${record.sets.size} / ${record.sets.size + draft.rows.size} sets")
                 draft.target?.let {
-                    val label = if (model.workout?.nextDigest != null) "Up Next" else "Target"
+                    val label = if (model.workout?.nextDigest != null) stringResource(R.string.ui_up_next) else "Target"
                     Muted("$label · $it")
                 }
             }
             IconButton(onClick = toggleCollapsed, enabled = mutable) {
                 Icon(Icons.Filled.KeyboardArrowUp, collapseLabel, Modifier.rotate(rotation))
             }
-            ExerciseSetMenu(exercise.name, mutable, replace, remove, guide, focus, editSuperset, unlinkSuperset,
+            ExerciseSetMenu(title, mutable, replace, remove, guide, focus, editSuperset, unlinkSuperset,
                 plates = if (draft.mode == SetMode.Strength) ({ plates = true }) else null,
                 records = { select(null); records = true }) {
                 model.mode(index, it)
@@ -98,7 +101,7 @@ internal fun ExerciseSetCard(
                 select(null)
                 editLogged(it)
             }, onLogged)
-            if (enabled) SecondaryButton("+ Add set", { model.addSet(index) }, Modifier.fillMaxWidth(), mutable)
+            if (enabled) SecondaryButton("+ " + stringResource(R.string.ui_add_set), { model.addSet(index) }, Modifier.fillMaxWidth(), mutable)
         }
     }
     if (plates) CardPlateCalculator(model, record, draft, index) { plates = false }
@@ -130,7 +133,7 @@ private fun ExerciseSetMenu(
     var modeMenu by remember { mutableStateOf(false) }
     fun close() { options = false; modeMenu = false }
     Box {
-        IconButton(onClick = { options = true }) { Icon(Icons.Filled.MoreVert, "$name options") }
+        IconButton(onClick = { options = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.exercise_options, name)) }
         // Set type swaps this menu's items instead of opening a second popup over it.
         DropdownMenu(options, ::close) {
             if (modeMenu) SetModeItems(enabled) { close(); setMode(it) }
@@ -147,10 +150,10 @@ private fun ExerciseSetMenu(
                 DropdownMenuItem(text = { Text("Form guide") }, onClick = { close(); guide() })
                 if (plates != null) DropdownMenuItem(text = { Text("Plate calculator") }, onClick = { close(); plates() })
                 DropdownMenuItem(text = { Text(ExerciseRecordsCopy.MENU) }, onClick = { close(); records() })
-                DropdownMenuItem(text = { Text("Replace exercise") }, enabled = enabled,
+                DropdownMenuItem(text = { Text(stringResource(R.string.ui_replace_exercise)) }, enabled = enabled,
                     onClick = { close(); replace() })
                 DropdownMenuItem(text = { Text("Set type") }, enabled = enabled, onClick = { modeMenu = true })
-                DropdownMenuItem(text = { Text("Remove exercise", color = colors[Tone.Red]) }, enabled = enabled,
+                DropdownMenuItem(text = { Text(stringResource(R.string.ui_remove_exercise), color = colors[Tone.Red]) }, enabled = enabled,
                     onClick = { close(); remove() })
             }
         }

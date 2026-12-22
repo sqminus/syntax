@@ -1,5 +1,7 @@
 package com.yuanjiasu.syntax.ui
 
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -143,7 +145,7 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
             verticalAlignment = Alignment.CenterVertically) {
             IconButton(model::closeActive, enabled = !model.busy) {
                 Icon(if (canClose) Icons.Filled.Close else Icons.Filled.KeyboardArrowDown,
-                    if (canClose) "Close workout" else "Minimize workout")
+                    stringResource(if (canClose) R.string.workout_close else R.string.workout_minimize))
             }
             Column(Modifier.weight(1f).clickable(enabled = !resumedFinish) { ask("title") }
                 .padding(vertical = Space.xs)) {
@@ -151,17 +153,17 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
                     overflow = TextOverflow.Ellipsis)
                 Text(workoutElapsed(workout), style = MaterialTheme.typography.labelMedium, color = colors[Tone.Ink2])
             }
-            if (!canClose) PrimaryButton(if (resumedFinish) "Retry finish" else "Finish", ::finish, enabled = !model.busy)
+            if (!canClose) PrimaryButton(if (resumedFinish) stringResource(R.string.ui_retry_finish) else stringResource(R.string.ui_finish), ::finish, enabled = !model.busy)
             androidx.compose.foundation.layout.Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Workout options") }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.ui_workout_options)) }
                 DropdownMenu(menu, { menu = false }) {
-                    DropdownMenuItem(text = { Text(if (canClose) "Close workout" else "Minimize workout") },
+                    DropdownMenuItem(text = { Text(stringResource(if (canClose) R.string.workout_close else R.string.workout_minimize)) },
                         enabled = !model.busy, onClick = { menu = false; model.closeActive() })
                     if (!resumedFinish) {
-                        DropdownMenuItem(text = { Text("Edit title") }, onClick = { menu = false; ask("title") })
-                        DropdownMenuItem(text = { Text(if (note == null) "Add session note" else "Edit session note") },
+                        DropdownMenuItem(text = { Text(stringResource(R.string.ui_edit_title)) }, onClick = { menu = false; ask("title") })
+                        DropdownMenuItem(text = { Text(if (note == null) stringResource(R.string.ui_add_session_note) else stringResource(R.string.ui_edit_session_note)) },
                             enabled = !model.busy, onClick = { menu = false; ask("note") })
-                        DropdownMenuItem(text = { Text("Discard workout", color = colors[Tone.Red]) },
+                        DropdownMenuItem(text = { Text(stringResource(R.string.ui_discard_workout), color = colors[Tone.Red]) },
                             enabled = !model.busy, onClick = {
                                 menu = false
                                 if (canClose) model.discard() else ask("discard")
@@ -173,10 +175,10 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
         Rule()
         if (resumedFinish) {
             SyntaxCard(Modifier.padding(Space.lg)) {
-                Text("Finish interrupted", style = MaterialTheme.typography.titleMedium)
-                Muted("Retry saving your workout and archiving its Up Next plan.")
+                Text(stringResource(R.string.ui_finish_interrupted), style = MaterialTheme.typography.titleMedium)
+                Muted(stringResource(R.string.workout_retry_help))
                 if (workout.nextDigest != null) TextButton(onClick = { ask("keep") }, enabled = !model.busy) {
-                    Text("Keep plan and close")
+                    Text(stringResource(R.string.workout_keep_close))
                 }
             }
         }
@@ -187,7 +189,8 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
         if (!keypadVisible) workout.layout.next?.let { id ->
             indexOf[id]?.takeIf { index -> workout.exercises[index].rows.any { !it.warmup } }?.let { index ->
                 TextButton(onClick = { select(id) }, enabled = !model.busy) {
-                    Text("Next: ${workout.document.exercises[index].name}")
+                    val next = model.exercise(workout.document.exercises[index].name)
+                    Text(stringResource(R.string.workout_next, LocalCatalogLanguage.current.name(next)))
                 }
             }
         }
@@ -196,7 +199,7 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
             verticalArrangement = Arrangement.spacedBy(Space.md)) {
             note?.let { item { SyntaxCard { Text(it) } } }
             if (workout.exercises.isEmpty()) item {
-                EmptyContent("No exercises yet", "Add exercises to begin logging sets.")
+                EmptyContent(stringResource(R.string.ui_no_exercises_yet), stringResource(R.string.ui_begin_sets))
             }
             items(ordered, key = { it }) { id ->
                 val index = indexOf.getValue(id)
@@ -226,11 +229,11 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
             if (!resumedFinish) item {
                 if (workout.canFinish && !hasPendingSets) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Muted("All planned sets logged", Modifier.weight(1f))
-                        TextButton(onClick = ::finish, enabled = !model.busy) { Text("Save and finish") }
+                        Muted(stringResource(R.string.workout_all_logged), Modifier.weight(1f))
+                        TextButton(onClick = ::finish, enabled = !model.busy) { Text(stringResource(R.string.ui_save_finish)) }
                     }
                 }
-                PrimaryButton("Add exercise", { selectKeypad(null); picker = ExercisePicker.Add }, Modifier.fillMaxWidth(), !model.busy) {
+                PrimaryButton(stringResource(R.string.ui_add_exercise), { selectKeypad(null); picker = ExercisePicker.Add }, Modifier.fillMaxWidth(), !model.busy) {
                     Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
                 }
             }
@@ -242,7 +245,7 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
             ) {
                 TextButton(onClick = {
                     model.arrangeExercises(previous) { undoOrder = null }
-                }, enabled = !model.busy) { Text("Undo order") }
+                }, enabled = !model.busy) { Text(stringResource(R.string.ui_undo_order)) }
             }
         }
         if (setTimer != null) SetTimerDock(setTimer, model, onLogged)
@@ -261,7 +264,8 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
         val rows = ordered.map { id ->
             val index = indexOf.getValue(id)
             val record = workout.document.exercises[index]
-            OrganizableExercise(id, record.name, "${record.sets.size} / ${record.sets.size + workout.exercises[index].rows.size} sets")
+            OrganizableExercise(id, model.historyLabel(record.name), stringResource(R.string.workout_progress,
+                record.sets.size, record.sets.size + workout.exercises[index].rows.size))
         }
         if (arranging) ArrangeExercisesSheet(rows, model.busy, { arranging = false }) { order ->
             model.arrangeExercises(order) { previous ->
@@ -294,14 +298,14 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
     guideName?.let { name -> ExerciseGuideSheet(model.exercise(name)) { guideName = null } }
     replaceId?.let(indexOf::get)?.let { index ->
         val record = workout.document.exercises[index]
-        Confirm("Replace ${record.name}?", loggedSetsRemoved(record.sets.size), "Replace",
+        Confirm(stringResource(R.string.workout_replace, model.historyLabel(record.name)), loggedSetsRemoved(record.sets.size), stringResource(R.string.ui_replace),
             { replaceId = null }, {
                 picker = replaceId?.let(ExercisePicker::Replace)
                 replaceId = null
             }, destructive = true)
     }
     removalId?.let(indexOf::get)?.let { index ->
-        Confirm("Remove exercise?", "Its sets will be removed from this workout.", "Remove",
+        Confirm(stringResource(R.string.ui_confirm_remove_exercise), stringResource(R.string.workout_remove_help), stringResource(R.string.ui_remove),
             { removalId = null }, {
                 if (!model.busy) {
                     removalId = null
@@ -318,26 +322,26 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
         }
     }
     when (prompt) {
-        "title" -> TextEntryDialog("Workout title", "Title", workout.title, { prompt = "" }, saving = model.busy) {
+        "title" -> TextEntryDialog(stringResource(R.string.ui_workout_title), stringResource(R.string.ui_title), workout.title, { prompt = "" }, saving = model.busy) {
             prompt = ""; model.rename(it)
         }
-        "finish" -> Confirm("Finish workout?",
-            if (hasPendingSets && !resumedFinish) "Some planned sets aren’t logged. Logged sets will be saved to your vault."
-            else "Logged sets will be saved to your vault.",
-            "Finish", { prompt = "" }, { prompt = ""; model.finish() })
-        "discard" -> Confirm("Discard workout?", "This will discard the current session and its logged sets.",
-            "Discard", { prompt = "" }, { prompt = ""; model.discard() }, destructive = true)
+        "finish" -> Confirm(stringResource(R.string.ui_confirm_finish),
+            if (hasPendingSets && !resumedFinish) stringResource(R.string.ui_save_pending)
+            else stringResource(R.string.ui_save_logged),
+            stringResource(R.string.ui_finish), { prompt = "" }, { prompt = ""; model.finish() })
+        "discard" -> Confirm(stringResource(R.string.ui_confirm_discard), stringResource(R.string.ui_discard_message),
+            stringResource(R.string.ui_discard), { prompt = "" }, { prompt = ""; model.discard() }, destructive = true)
         "note" -> SessionNoteSheet(note, model.busy, { prompt = "" }) { model.sessionNote(it) { prompt = "" } }
-        "keep" -> Confirm("Keep Up Next?", "The workout will close and the plan will stay in your vault.",
-            "Keep plan", { prompt = "" }, { prompt = ""; model.finish(keepPlan = true) })
+        "keep" -> Confirm(stringResource(R.string.ui_keep_up_next), stringResource(R.string.workout_keep_help),
+            stringResource(R.string.ui_keep_plan), { prompt = "" }, { prompt = ""; model.finish(keepPlan = true) })
     }
 }
 
 @Composable
 private fun WorkoutActions(enabled: Boolean, arrange: () -> Unit, group: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = Space.md), horizontalArrangement = Arrangement.End) {
-        TextButton(onClick = arrange, enabled = enabled) { Text("Arrange") }
-        TextButton(onClick = group, enabled = enabled) { Text("Create superset") }
+        TextButton(onClick = arrange, enabled = enabled) { Text(stringResource(R.string.ui_arrange)) }
+        TextButton(onClick = group, enabled = enabled) { Text(stringResource(R.string.ui_create_superset)) }
     }
 }
 
@@ -367,7 +371,7 @@ internal fun ActiveMiniBar(workout: ActiveWorkout, timer: SetTimerState?, resume
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(if (timer == null) workoutElapsed(workout) else timer.display(setTimerNow(timer)),
                 style = MaterialTheme.typography.labelLarge)
-            Text("Resume", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.ui_resume), style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -394,6 +398,6 @@ internal fun TextEntryDialog(
                 keyboardActions = KeyboardActions(onDone = { if (canSave) commit() }),
                 supportingText = error?.let { { Text(it) } }, isError = error != null, enabled = !saving)
         },
-        confirmButton = { TextButton(onClick = ::commit, enabled = canSave) { Text("Save") } },
-        dismissButton = { TextButton(onClick = dismiss, enabled = !saving) { Text("Cancel") } })
+        confirmButton = { TextButton(onClick = ::commit, enabled = canSave) { Text(stringResource(R.string.ui_save)) } },
+        dismissButton = { TextButton(onClick = dismiss, enabled = !saving) { Text(stringResource(R.string.ui_cancel)) } })
 }

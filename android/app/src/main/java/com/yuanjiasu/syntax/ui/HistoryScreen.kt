@@ -1,5 +1,8 @@
 package com.yuanjiasu.syntax.ui
 
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,7 +66,7 @@ import com.yuanjiasu.syntax.sdk.EditabilityView
 import com.yuanjiasu.syntax.sdk.SetBodyView
 import com.yuanjiasu.syntax.sdk.SetRecord
 
-internal enum class HistoryTab(val label: String) { Workouts("Workouts"), Records("PRs") }
+internal enum class HistoryTab(val label: Int) { Workouts(R.string.ui_workouts), Records(R.string.ui_records) }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,29 +79,32 @@ internal fun HistoryScreen(
     var saveRoutinePath by rememberSaveable { mutableStateOf<String?>(null) }
     val history = model.vault.snapshot.history
     val today = java.time.LocalDate.now()
-    val workouts = remember(history, query, today) {
+    val language = LocalCatalogLanguage.current
+    val exercises = model.exercises
+    val names = remember(language, exercises) { exercises.associate { it.name to language.name(it) } }
+    val workouts = remember(history, query, today, names) {
         val term = query.trim()
         history.workouts.filter { inHistoryWindow(it.date, today) }.filter { entry ->
             entry.title.contains(term, true) || entry.date?.humanDate()?.contains(term, true) == true ||
-                entry.document.exercises.any { it.name.contains(term, true) }
+                entry.document.exercises.any { it.name.contains(term, true) || names[it.name]?.contains(term, true) == true }
         }
     }
     val months = remember(workouts) { historyMonths(workouts) }
     Column {
         PrimaryTabRow(tab.ordinal, containerColor = colors[Tone.Surface0], divider = { Rule() }) {
             HistoryTab.entries.forEach { item ->
-                Tab(selected = tab == item, onClick = { selectTab(item) }, text = { Text(item.label) })
+                Tab(selected = tab == item, onClick = { selectTab(item) }, text = { Text(stringResource(item.label)) })
             }
         }
         PullToRefreshBox(isRefreshing = model.refreshing, onRefresh = model::refresh, modifier = Modifier.weight(1f)) {
             when (tab) {
                 HistoryTab.Workouts -> Column {
-                    SearchBox(query, { query = it }, "Search workouts", Modifier.padding(Space.lg))
+                    SearchBox(query, { query = it }, stringResource(R.string.ui_search_workouts), Modifier.padding(Space.lg))
                     LazyColumn(contentPadding = PaddingValues(start = Space.lg, end = Space.lg, bottom = Space.xl),
                         verticalArrangement = Arrangement.spacedBy(Space.md)) {
                         if (workouts.isEmpty()) item {
-                            EmptyContent(if (query.isBlank()) "No workouts yet" else "No matches",
-                                if (query.isBlank()) "Finished workouts will appear here." else "Try a different search.")
+                            EmptyContent(if (query.isBlank()) stringResource(R.string.ui_no_workouts) else stringResource(R.string.ui_no_matches),
+                                if (query.isBlank()) stringResource(R.string.ui_history_hint) else stringResource(R.string.ui_search_hint))
                         }
                         months.forEach { month ->
                             item(key = "month-${month.month}") { HistoryMonthHeader(month, model.settings.unit) }
@@ -107,11 +113,11 @@ internal fun HistoryScreen(
                             }
                         }
                         if (model.vault.snapshot.skipped.isNotEmpty()) item {
-                            Muted("${model.vault.snapshot.skipped.size} vault files could not be read.")
+                            Muted(stringResource(R.string.settings_skipped, model.vault.snapshot.skipped.size))
                         }
                     }
                 }
-                HistoryTab.Records -> PersonalRecordsScreen(history, model.settings.unit, progression) { path ->
+                HistoryTab.Records -> PersonalRecordsScreen(history, model.settings.unit, names, progression) { path ->
                     history.workouts.firstOrNull { it.path == path }?.let(open)
                 }
             }
@@ -135,17 +141,17 @@ private fun WorkoutCard(
             Column(Modifier.weight(1f)) {
                 Text(entry.title, style = MaterialTheme.typography.titleMedium, maxLines = 2,
                     overflow = TextOverflow.Ellipsis)
-                Muted(entry.date?.humanDate() ?: "Date unavailable")
+                Muted(entry.date?.humanDate() ?: stringResource(R.string.workout_no_date))
             }
             Box {
-                IconButton(onClick = { options = true }) { Icon(Icons.Filled.MoreVert, "Workout options") }
+                IconButton(onClick = { options = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.ui_workout_options)) }
                 DropdownMenu(options, { options = false }) {
-                    DropdownMenuItem(text = { Text("Repeat workout") }, enabled = !model.busy,
+                    DropdownMenuItem(text = { Text(stringResource(R.string.ui_repeat_workout)) }, enabled = !model.busy,
                         onClick = { options = false; model.repeat(entry) })
-                    DropdownMenuItem(text = { Text("Save as routine") },
+                    DropdownMenuItem(text = { Text(stringResource(R.string.ui_save_routine)) },
                         enabled = entry.document.exercises.isNotEmpty() && !model.busy,
                         onClick = { options = false; saveRoutine() })
-                    DropdownMenuItem(text = { Text("Archive workout") }, enabled = !model.busy,
+                    DropdownMenuItem(text = { Text(stringResource(R.string.workout_archive)) }, enabled = !model.busy,
                         onClick = { options = false; archive() })
                 }
             }
@@ -154,10 +160,10 @@ private fun WorkoutCard(
         val metrics = entry.stats
         val count = entry.document.exercises.size
         val facts = listOf(
-            "$count ${if (count == 1) "exercise" else "exercises"}",
-            "${metrics.sets} ${if (metrics.sets == 1) "set" else "sets"}",
+            if (count == 1) stringResource(R.string.ui_one_exercise) else stringResource(R.string.ui_exercise_count, count),
+            pluralStringResource(R.plurals.workout_sets, metrics.sets, metrics.sets),
         )
-        val volume = stats(entry, model.settings.unit).firstOrNull { it.first == "Volume" }?.second
+        val volume = metrics.volumeKg.takeIf { it > 0 }?.let { volumeText(it, model.settings.unit) }
         Muted((facts + listOfNotNull(volume)).joinToString(" · "))
     }
 }
@@ -182,8 +188,8 @@ internal fun WorkoutDetailScreen(entry: WorkoutEntry, model: SyntaxViewModel, ex
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = colors[Tone.Surface0]) {
             LazyColumn(contentPadding = PaddingValues(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.md)) {
-                item { Text(name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge) }
-                item { SectionLabel("Exercise history") }
+                item { Text(model.historyLabel(name), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge) }
+                item { SectionLabel(stringResource(R.string.exercise_history)) }
                 exerciseHistoryItems(history, model.settings.unit)
             }
         }
@@ -205,22 +211,22 @@ private fun WorkoutDetailMenu(
         WorkoutReceipt.from(entry, HistoryIndex(prior).newRecords(entry), unit)
     }
     Box {
-        IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Workout actions") }
+        IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.ui_workout_actions)) }
         DropdownMenu(menu, { menu = false }) {
-            DropdownMenuItem(text = { Text("Edit workout") }, enabled = canEdit && !model.busy,
+            DropdownMenuItem(text = { Text(stringResource(R.string.workout_edit)) }, enabled = canEdit && !model.busy,
                 onClick = { menu = false; edit() })
-            DropdownMenuItem(text = { Text("Repeat workout") }, enabled = !model.busy,
+            DropdownMenuItem(text = { Text(stringResource(R.string.ui_repeat_workout)) }, enabled = !model.busy,
                 onClick = { menu = false; model.repeat(entry) })
-            DropdownMenuItem(text = { Text("Save as routine") }, enabled = entry.document.exercises.isNotEmpty() && !model.busy,
+            DropdownMenuItem(text = { Text(stringResource(R.string.ui_save_routine)) }, enabled = entry.document.exercises.isNotEmpty() && !model.busy,
                 onClick = { menu = false; saveRoutine = true })
-            DropdownMenuItem(text = { Text("Share") }, onClick = { menu = false; share() })
-            DropdownMenuItem(text = { Text("Share Markdown") }, onClick = {
+            DropdownMenuItem(text = { Text(stringResource(R.string.workout_share)) }, onClick = { menu = false; share() })
+            DropdownMenuItem(text = { Text(stringResource(R.string.workout_share_md)) }, onClick = {
                 menu = false
                 val intent = Intent(Intent.ACTION_SEND).setType("text/markdown")
                     .putExtra(Intent.EXTRA_TEXT, entry.document.formatted)
                 context.startActivity(Intent.createChooser(intent, null))
             })
-            DropdownMenuItem(text = { Text("Archive workout") }, enabled = !model.busy,
+            DropdownMenuItem(text = { Text(stringResource(R.string.workout_archive)) }, enabled = !model.busy,
                 onClick = { menu = false; archive = true })
         }
     }
@@ -237,15 +243,15 @@ private fun WorkoutDetailContent(entry: WorkoutEntry, model: SyntaxViewModel, on
     LazyColumn(contentPadding = PaddingValues(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.md)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
-                Muted(entry.date?.humanDate() ?: "Date unavailable")
+                Muted(entry.date?.humanDate() ?: stringResource(R.string.workout_no_date))
                 StatStrip(stats(entry, unit))
-                PrimaryButton("Repeat workout", { model.repeat(entry) }, Modifier.fillMaxWidth(), !model.busy) {
+                PrimaryButton(stringResource(R.string.ui_repeat_workout), { model.repeat(entry) }, Modifier.fillMaxWidth(), !model.busy) {
                     Icon(Icons.Filled.PlayArrow, null, Modifier.size(18.dp))
                 }
                 if (entry.document.editability == EditabilityView.READ_ONLY) {
-                    Muted("This workout contains legacy sections and is read-only.")
+                    Muted(stringResource(R.string.workout_legacy))
                 } else if (entry.document.diagnostics.isNotEmpty()) {
-                    Muted("This workout includes legacy sections that are preserved in its Markdown file.")
+                    Muted(stringResource(R.string.workout_legacy_saved))
                 }
             }
         }
@@ -260,11 +266,17 @@ private fun WorkoutDetailContent(entry: WorkoutEntry, model: SyntaxViewModel, on
 }
 
 @Composable
+internal fun SyntaxViewModel.historyLabel(raw: String): String {
+    val match = exercise(raw)
+    return if (match.name == raw) LocalCatalogLanguage.current.name(match) else raw
+}
+
+@Composable
 private fun HistoryExerciseHeading(name: String, model: SyntaxViewModel, open: () -> Unit) {
-    Row(Modifier.clickable(onClickLabel = "Show recent sets", onClick = open).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.md),
+    Row(Modifier.clickable(onClickLabel = stringResource(R.string.workout_show_recent), onClick = open).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.md),
         verticalAlignment = Alignment.CenterVertically) {
         Thumb(model.exercise(name), Modifier.size(42.dp))
-        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Text(model.historyLabel(name), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
     }
 }
@@ -301,13 +313,13 @@ internal fun WorkoutSummaryScreen(summary: FinishedWorkout, model: SyntaxViewMod
                     metrics.chunked(rowSize).forEach { StatStrip(it) }
                 }
             }
-            if (summary.records.isNotEmpty()) item { SummaryRecords(summary, unit) }
+            if (summary.records.isNotEmpty()) item { SummaryRecords(summary, unit, model) }
             items(entry.document.exercises, key = { it.index.toInt() }) { exercise ->
                 SyntaxCard {
                     Row(horizontalArrangement = Arrangement.spacedBy(Space.md), verticalAlignment = Alignment.CenterVertically) {
                         Thumb(model.exercise(exercise.name), Modifier.size(42.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                            Text(exercise.name, style = MaterialTheme.typography.titleMedium)
+                            Text(model.historyLabel(exercise.name), style = MaterialTheme.typography.titleMedium)
                             Muted(groupedSets(exercise.sets.map {
                                 val label = it.label(unit)
                                 if (it.warmup) "Warm-up · $label" else label
@@ -316,26 +328,26 @@ internal fun WorkoutSummaryScreen(summary: FinishedWorkout, model: SyntaxViewMod
                     }
                 }
             }
-            item { SecondaryButton("Share", share, Modifier.fillMaxWidth()) }
+            item { SecondaryButton(stringResource(R.string.workout_share), share, Modifier.fillMaxWidth()) }
             item {
-                SecondaryButton(if (saved) "Routine saved" else "Save as routine", { name = true },
+                SecondaryButton(if (saved) stringResource(R.string.ui_routine_saved) else stringResource(R.string.ui_save_routine), { name = true },
                     Modifier.fillMaxWidth(), !saved && !model.busy)
             }
         }
         Rule()
-        PrimaryButton("Done", model::closeSummary, Modifier.fillMaxWidth().padding(Space.lg))
+        PrimaryButton(stringResource(R.string.ui_done), model::closeSummary, Modifier.fillMaxWidth().padding(Space.lg))
     }
     if (name) SaveRoutineDialog(entry, model, { name = false }) { saved = true }
 }
 
 @Composable
-private fun SummaryRecords(summary: FinishedWorkout, unit: WeightUnit) {
+private fun SummaryRecords(summary: FinishedWorkout, unit: WeightUnit, model: SyntaxViewModel) {
     SyntaxCard {
-        SectionLabel("Personal records")
+        SectionLabel(stringResource(R.string.exercise_records))
         summary.records.forEach { record ->
             val performance = record.performance
             val label = performance.title.takeUnless { performance is SetPerformance.Strength }
-            Text(listOfNotNull(record.exercise, label, performance.display(unit)).joinToString(" · "),
+            Text(listOfNotNull(model.historyLabel(record.exercise), label, performance.display(unit)).joinToString(" · "),
                 color = colors[Tone.Green])
         }
     }
@@ -345,7 +357,7 @@ private fun SummaryRecords(summary: FinishedWorkout, unit: WeightUnit) {
 private fun SavedWorkoutHeading(title: String) {
     Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         Icon(Icons.Filled.CheckCircle, null, Modifier.size(32.dp), tint = colors[Tone.Green])
-        Text("Workout saved", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
+        Text(stringResource(R.string.ui_saved), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
         if (title.isNotBlank() && title != "Workout") Muted(title)
     }
 }
@@ -364,14 +376,15 @@ private fun groupedSets(labels: List<String>): String {
 
 @Composable
 private fun ArchiveWorkoutDialog(entry: WorkoutEntry, dismiss: () -> Unit, action: () -> Unit) {
-    Confirm("Archive workout?", "“${entry.title}” will be removed from History. Its Markdown will stay in the vault.",
-        "Archive", dismiss, action, destructive = true)
+    Confirm(stringResource(R.string.workout_archive_title), stringResource(R.string.workout_archive_help, entry.title),
+        stringResource(R.string.workout_archive_action), dismiss, action, destructive = true)
 }
 
+@Composable
 private fun stats(entry: WorkoutEntry, unit: WeightUnit): List<Pair<String, String>> = buildList {
-    entry.duration?.let { add("Duration" to clock(it.toLong())) }
-    add("Sets" to entry.stats.sets.toString())
-    if (entry.stats.volumeKg > 0) add("Volume" to volumeText(entry.stats.volumeKg, unit))
-    if (entry.stats.distanceM > 0) add("Distance" to distanceText(entry.stats.distanceM, unit))
-    if (size < 2 && entry.stats.reps > 0) add("Reps" to entry.stats.reps.toString())
+    entry.duration?.let { add(stringResource(R.string.workout_duration) to clock(it.toLong())) }
+    add(stringResource(R.string.workout_set_count) to entry.stats.sets.toString())
+    if (entry.stats.volumeKg > 0) add(stringResource(R.string.workout_volume) to volumeText(entry.stats.volumeKg, unit))
+    if (entry.stats.distanceM > 0) add(stringResource(R.string.ui_distance) to distanceText(entry.stats.distanceM, unit))
+    if (size < 2 && entry.stats.reps > 0) add(stringResource(R.string.ui_reps) to entry.stats.reps.toString())
 }

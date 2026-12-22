@@ -283,7 +283,7 @@ private struct StaticSetRow: View {
       if done {
         checkButton(action: { onField(0) }, label: "Edit \(exerciseName) set \(number)")
       } else if let onCheck {
-        checkButton(action: onCheck, label: "Log set \(number)")
+        checkButton(action: onCheck, label: String(localized: "Log set \(number)"))
       } else {
         checkLabel.accessibilityHidden(true)
       }

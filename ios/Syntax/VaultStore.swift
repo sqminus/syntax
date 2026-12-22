@@ -291,6 +291,11 @@ actor VaultStore {
   }
 
   static func defaultInternalVaultURL(fileManager: FileManager = .default) -> URL {
+    #if DEBUG && targetEnvironment(simulator)
+      if let run = SnapshotLaunch.simulatorRunRoot {
+        return run.appending(path: "vault", directoryHint: .isDirectory)
+      }
+    #endif
     let base = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
     let root = base ?? fileManager.temporaryDirectory
     return root.appending(path: "Syntax/InternalVault", directoryHint: .isDirectory)

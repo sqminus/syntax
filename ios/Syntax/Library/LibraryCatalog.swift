@@ -12,6 +12,11 @@ struct LibrarySection: Equatable, Identifiable, Sendable {
   var rows: [LibraryRow]
 
   var id: String { muscle }
+
+  var localizedTitle: String {
+    guard let token = rows.first?.exercise.primaryMuscles.first else { return muscle }
+    return ExerciseCatalog.terms["muscle." + token] ?? muscle
+  }
 }
 
 struct LibraryBestSet: Equatable, Sendable {
@@ -30,6 +35,15 @@ enum LibraryFilter: Equatable, Hashable, Sendable {
   case muscle(MuscleGroup)
 
   static let options: [Self] = [.all, .logged, .custom] + MuscleGroup.allCases.map(Self.muscle)
+
+  var localizedTitle: String {
+    switch self {
+    case .all: String(localized: "All")
+    case .logged: String(localized: "Logged")
+    case .custom: String(localized: "Custom")
+    case .muscle(let group): group.localizedTitle
+    }
+  }
 
   var title: String {
     switch self {

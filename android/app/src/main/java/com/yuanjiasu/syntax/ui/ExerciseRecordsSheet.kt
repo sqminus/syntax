@@ -33,7 +33,7 @@ internal fun ExerciseRecordsSheet(model: SyntaxViewModel, exercise: Exercise, di
             containerColor = colors[Tone.Surface0]) {
         LazyColumn(contentPadding = PaddingValues(start = Space.lg, end = Space.lg, bottom = Space.xl),
             verticalArrangement = Arrangement.spacedBy(Space.md)) {
-            item { Text(exercise.name, style = MaterialTheme.typography.titleLarge) }
+            item { Text(LocalCatalogLanguage.current.name(exercise), style = MaterialTheme.typography.titleLarge) }
             item {
                 StatStrip(listOf("Sessions" to records.sessions.toString(),
                     "Best" to (records.best?.display(unit) ?: "—")), valueLines = 3)

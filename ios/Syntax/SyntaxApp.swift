@@ -268,7 +268,7 @@ extension AppTabs {
           .modifier(miniBarHost(.tabContent))
           .background { BottomTabBarEnforcer() }
           .tabItem {
-            Label(tab.rawValue, systemImage: tab.symbol(selected: selection == tab))
+            Label(LocalizedStringKey(tab.rawValue), systemImage: tab.symbol(selected: selection == tab))
               .environment(\.symbolVariants, .none)
           }
           .tag(tab)

@@ -14,6 +14,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.yuanjiasu.syntax.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -25,17 +27,17 @@ import com.yuanjiasu.syntax.domain.humanDate
 
 @Composable
 internal fun PersonalRecordsScreen(
-    history: HistoryIndex, unit: WeightUnit, progression: (String) -> Unit, open: (String) -> Unit,
+    history: HistoryIndex, unit: WeightUnit, names: Map<String, String>, progression: (String) -> Unit, open: (String) -> Unit,
 ) {
     LazyColumn(contentPadding = PaddingValues(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.md)) {
-        if (history.records.isEmpty()) item { EmptyContent("No personal records", "Log sets to track your best performances.") }
+        if (history.records.isEmpty()) item { EmptyContent(stringResource(R.string.records_empty), stringResource(R.string.records_hint)) }
         items(history.records, key = { "${it.exercise.exerciseKey()}/${it.performance.kind}" }) { record ->
             SyntaxCard {
                 Row(Modifier.fillMaxWidth().heightIn(min = 44.dp)
-                    .clickable(onClickLabel = "Show sessions") { progression(record.exercise) },
+                    .clickable(onClickLabel = stringResource(R.string.records_show)) { progression(record.exercise) },
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text(record.exercise, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Sessions", tint = colors[Tone.Ink3])
+                    Text(names[record.exercise] ?: record.exercise, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.exercise_sessions), tint = colors[Tone.Ink3])
                 }
                 if (record.performance !is SetPerformance.Strength) Muted(record.performance.title)
                 Text(record.performance.display(unit), Modifier.fillMaxWidth().heightIn(min = 44.dp)

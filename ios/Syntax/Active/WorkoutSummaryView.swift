@@ -152,7 +152,7 @@ struct WorkoutSummaryView: View {
 
   private var summaryTitle: String {
     let name = workoutName.trimmingCharacters(in: .whitespacesAndNewlines)
-    return name.isEmpty ? "Workout saved" : name
+    return name.isEmpty ? String(localized: "Workout saved") : name
   }
 
   private var workoutName: String {
@@ -165,7 +165,7 @@ struct WorkoutSummaryView: View {
     let records = recordLines
     if !records.isEmpty {
       VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-        SyntaxSectionLabel("PRs")
+        SyntaxSectionLabel(String(localized: "PRs"))
         ForEach(records, id: \.self) { record in
           Text(record)
             .foregroundStyle(DesignTokens.color(.green, scheme: colorScheme))
@@ -208,7 +208,7 @@ struct WorkoutSummaryView: View {
           ExerciseThumbnail(name: line.name, size: 36)
             .accessibilityHidden(true)
           VStack(alignment: .leading, spacing: 2) {
-            Text(line.name)
+            Text(ExerciseCatalog.localizedTitle(for: line.name))
               .font(DesignTokens.font(.cardTitle))
               .foregroundStyle(DesignTokens.color(.ink1, scheme: colorScheme))
             if !line.sets.isEmpty {

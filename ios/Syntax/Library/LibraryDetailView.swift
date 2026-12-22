@@ -44,7 +44,7 @@ struct LibraryDetailView: View {
           calendar: HistoryStatsDates.calendar)
         progression = (history.generation, points)
       }
-      .navigationTitle(exercise.name)
+      .navigationTitle(exercise.localizedName)
       .navigationBarTitleDisplayMode(.inline)
       .accessibilityIdentifier("library-detail")
       .toolbar {
@@ -126,7 +126,7 @@ struct LibraryDetailView: View {
           badge(equipment, tint: DesignTokens.color(.ink2, scheme: colorScheme))
         }
         if row.isCustom {
-          badge("Custom", tint: DesignTokens.color(.accent, scheme: colorScheme))
+          badge(String(localized: "Custom"), tint: DesignTokens.color(.accent, scheme: colorScheme))
         }
       }
     }
@@ -137,8 +137,8 @@ struct LibraryDetailView: View {
     VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
       SyntaxStatStrip(
         [
-          .init(label: "Sessions", value: "\(facts.sessionCount)"),
-          .init(label: "Best", value: facts.bestSet?.line ?? "—", valueLineLimit: nil),
+          .init(label: String(localized: "Sessions"), value: "\(facts.sessionCount)"),
+          .init(label: String(localized: "Best"), value: facts.bestSet?.line ?? "—", valueLineLimit: nil),
         ],
         accessibilityIdentifier: "library-history-stats")
       if let points = progressionPoints {
@@ -178,11 +178,15 @@ struct LibraryDetailView: View {
   }
 
   private var typeLabel: String {
-    exercise.type.rawValue.capitalized
+    switch exercise.type {
+    case .strength: String(localized: "Strength")
+    case .timed: String(localized: "Timed")
+    case .cardio: String(localized: "Cardio")
+    }
   }
 
   private var equipment: String {
-    exercise.equipment.trimmingCharacters(in: .whitespacesAndNewlines).capitalized
+    exercise.localizedEquipment.trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
   private func badge(_ text: String, tint: Color) -> some View {

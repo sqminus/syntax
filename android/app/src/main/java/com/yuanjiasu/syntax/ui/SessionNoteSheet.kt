@@ -1,5 +1,7 @@
 package com.yuanjiasu.syntax.ui
 
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,16 +39,16 @@ internal fun SessionNoteSheet(
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = Space.lg, end = Space.lg, bottom = Space.xl),
             verticalArrangement = Arrangement.spacedBy(Space.md)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = dismiss, enabled = !saving) { Text("Cancel") }
-                Text(if (initial == null) "Add session note" else "Edit session note", Modifier.weight(1f),
+                TextButton(onClick = dismiss, enabled = !saving) { Text(stringResource(R.string.ui_cancel)) }
+                Text(if (initial == null) stringResource(R.string.ui_add_session_note) else stringResource(R.string.ui_edit_session_note), Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                TextButton(onClick = { save(note.trim().ifEmpty { null }) }, enabled = !saving) { Text("Save") }
+                TextButton(onClick = { save(note.trim().ifEmpty { null }) }, enabled = !saving) { Text(stringResource(R.string.ui_save)) }
             }
             if (error != null) Text(error, color = MaterialTheme.colorScheme.error)
             OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp), enabled = !saving,
-                placeholder = { Text("Session note") }, shape = controlShape)
+                placeholder = { Text(stringResource(R.string.ui_session_note)) }, shape = controlShape)
             if (note.isNotEmpty()) TextButton(onClick = { note = "" }, enabled = !saving) {
-                Text("Clear note", color = colors[Tone.Red])
+                Text(stringResource(R.string.ui_clear_note), color = colors[Tone.Red])
             }
         }
     }

@@ -41,11 +41,20 @@ struct HistoryMonthSection: Equatable, Identifiable, Sendable {
 }
 
 enum HistoryListCopy {
-  static let searchPrompt = "Search workouts"
-  static let noMatches = "No matching workouts."
+  static let searchPrompt = String(localized: "Search workouts")
+  static let noMatches = String(localized: "No matching workouts.")
 
   static func count(_ count: Int, one: String, many: String) -> String {
-    "\(count) \(count == 1 ? one : many)"
+    switch one {
+    case "workout":
+      count == 1 ? String(localized: "1 workout") : String(localized: "\(count) workouts")
+    case "exercise": HistoryCopy.exerciseCount(count)
+    case "set": count == 1 ? String(localized: "1 set") : String(localized: "\(count) sets")
+    case "working set":
+      count == 1 ? String(localized: "1 working set") : String(localized: "\(count) working sets")
+    case "rep": count == 1 ? String(localized: "1 rep") : String(localized: "\(count) reps")
+    default: "\(count) \(count == 1 ? one : many)"
+    }
   }
 }
 
@@ -77,7 +86,7 @@ enum HistoryCardText {
   }
 
   static func names(_ card: HistoryCardFacts) -> String {
-    card.exerciseNames.joined(separator: " · ")
+    card.exerciseNames.map(ExerciseCatalog.localizedTitle).joined(separator: " · ")
   }
 }
 
@@ -135,7 +144,9 @@ enum HistoryListGrouping {
       muscles: Self.muscles(names, groups: groups),
       monthKey: placed.monthKey,
       monthTitle: placed.monthTitle,
-      searchFields: ([workout.title] + names).map(normalize)
+      searchFields: ([workout.title] + names.flatMap { ExerciseCatalog.historySearchNames(for: $0) })
+        .map(
+          normalize)
     )
   }
 

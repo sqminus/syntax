@@ -61,7 +61,8 @@ enum CatalogSearch {
   ]
 
   private static func queryTokens(_ query: String) -> [String] {
-    tokenize(ExerciseCatalog.key(query)).map { equipmentAbbreviations[$0] ?? $0 }
+    let folded = query.folding(options: .widthInsensitive, locale: nil)
+    return tokenize(ExerciseCatalog.key(folded)).map { equipmentAbbreviations[$0] ?? $0 }
   }
 
   private static func score(
@@ -69,11 +70,25 @@ enum CatalogSearch {
   ) -> RankedExercise? {
     let equipment = ExerciseCatalog.key(exercise.equipment)
     let names = [exercise.name] + ExerciseNameIndex.aliases(for: exercise)
-    guard
-      let best = names.compactMap({
-        scoreName($0, equipment: equipment, tokens: tokens, phrase: phrase)
-      }).max()
-    else { return nil }
+    var candidates = names
+    if let labels = exercise.labels {
+      if let name = labels.name { candidates.append(name) }
+      candidates += labels.aliases
+    }
+    var best = candidates.compactMap {
+      scoreName($0, equipment: equipment, tokens: tokens, phrase: phrase)
+    }.max()
+    // Allow mixed-language tokens to match different fields without promoting
+    // a muscle or equipment match over a direct hit on a name or alias.
+    if best == nil, let labels = exercise.labels,
+      tokens.allSatisfy({
+        $0.count >= minimumSubstringLength($0) && labels.searchFields.contains($0)
+      })
+    {
+      let canonical = ExerciseCatalog.key(exercise.name)
+      best = tokens.contains(where: { canonical.hasPrefix($0) }) ? 2 : 1
+    }
+    guard let best else { return nil }
     return RankedExercise(exercise: exercise, score: best, index: index)
   }
 
@@ -115,7 +130,12 @@ enum CatalogSearch {
     if part == token { return 100 }
     if ExerciseNameIndex.singular(part) == ExerciseNameIndex.singular(token) { return 90 }
     if token.count >= 2, part.hasPrefix(token) { return 60 }
-    if token.count >= 4, editDistance(token, part) <= 1 { return 25 }
+    // A single character can change the implement or movement in Chinese.
+    if token.count >= 4, token.allSatisfy(\.isASCII), part.allSatisfy(\.isASCII),
+      editDistance(token, part) <= 1
+    {
+      return 25
+    }
     return 0
   }
 

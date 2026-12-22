@@ -5,10 +5,14 @@ plugins {
 }
 
 def sharedAssets = layout.buildDirectory.dir('generated/sharedSyntaxAssets')
+def localeChecks = providers.gradleProperty('syntaxLocaleTest').orNull == 'true'
 def jnaVersion = '5.17.0'
 def syncSharedSyntaxAssets = tasks.register('syncSharedSyntaxAssets', Sync) {
     into(sharedAssets)
-    from('../../ios/Syntax/Catalog/exercise-catalog.json') { into 'catalog' }
+    from('../../ios/Syntax/Catalog') {
+        include 'exercise-catalog.json', 'exercise-l10n-*.json'
+        into 'catalog'
+    }
     from('../../ios/Syntax/Assets.xcassets') {
         include '**/*.imageset/*.svg'
         eachFile { file ->
@@ -27,13 +31,24 @@ android {
 
     defaultConfig {
         applicationId 'com.yuanjiasu.syntax'
+        if (localeChecks) testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         minSdk 29
         targetSdk 36
         versionCode((project.findProperty('versionCode') ?: '1').toInteger())
         versionName '2.0.3'
         ndk { abiFilters 'arm64-v8a', 'x86_64' }
     }
+    // Locale tests change app-language settings and write synthetic workouts.
+    // Use a separate package so connected tests never run against a user's vault.
+    if (localeChecks) testBuildType 'localization'
     buildTypes {
+        if (localeChecks) {
+            localization {
+                initWith debug
+                applicationIdSuffix '.localetest'
+                matchingFallbacks = ['debug']
+            }
+        }
         release {
             minifyEnabled true
             shrinkResources true
@@ -60,6 +75,10 @@ android {
     }
     testOptions {
         unitTests.all {
+            // CatalogFixture reads these files directly. Re-run tests after a pack-only update.
+            inputs.files(project.fileTree('../../ios/Syntax/Catalog') {
+                include 'exercise-catalog.json', 'exercise-l10n-*.json'
+            }).withPropertyName('catalogAssets').withPathSensitivity(PathSensitivity.RELATIVE)
             def sdkHost = providers.environmentVariable('SYNTAX_SDK_HOST_LIBS').orNull
             if (sdkHost != null) systemProperty 'jna.library.path', sdkHost
         }
@@ -81,5 +100,10 @@ dependencies {
     implementation "net.java.dev.jna:jna:${jnaVersion}@aar"
     testImplementation "net.java.dev.jna:jna:${jnaVersion}"
     testImplementation 'junit:junit:4.13.2'
+    if (localeChecks) {
+        androidTestImplementation 'androidx.test:core:1.6.1'
+        androidTestImplementation 'androidx.test:runner:1.6.2'
+        androidTestImplementation 'junit:junit:4.13.2'
+    }
     testImplementation 'org.json:json:20240303'
 }

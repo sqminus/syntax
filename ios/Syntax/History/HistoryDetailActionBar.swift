@@ -1,9 +1,9 @@
 import SwiftUI
 
 enum HistoryDetailActionCopy {
-  static let repeatTitle = "Repeat"
-  static let edit = "Edit"
-  static let saveRoutine = "Save routine"
+  static let repeatTitle = String(localized: "Repeat")
+  static let edit = String(localized: "Edit")
+  static let saveRoutine = String(localized: "Save routine")
 }
 
 /// Which visible actions a saved workout offers.

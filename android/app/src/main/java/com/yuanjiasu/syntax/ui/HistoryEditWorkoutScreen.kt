@@ -1,5 +1,7 @@
 package com.yuanjiasu.syntax.ui
 
+import com.yuanjiasu.syntax.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -87,7 +89,7 @@ internal fun HistoryEditWorkoutScreen(entry: WorkoutEntry, model: SyntaxViewMode
         if (exercises.size > 1) {
             TextButton(onClick = { open(SavedEditPrompt.Arrange) }, enabled = enabled) { Text("Arrange") }
         }
-        TextButton(onClick = done, enabled = enabled) { Text("Done") }
+        TextButton(onClick = done, enabled = enabled) { Text(stringResource(R.string.ui_done)) }
     }
     LazyColumn(contentPadding = PaddingValues(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.md)) {
         item { WorkoutDetailsCard(entry, enabled, ::open) }
@@ -97,7 +99,7 @@ internal fun HistoryEditWorkoutScreen(entry: WorkoutEntry, model: SyntaxViewMode
                 deleteSet = { set -> edit { SavedWorkoutEdit.DeleteSet(position, set.index) } })
         }
         item {
-            PrimaryButton("Add exercise", { open(SavedEditPrompt.AddExercise) }, Modifier.fillMaxWidth(), enabled) {
+            PrimaryButton(stringResource(R.string.ui_add_exercise), { open(SavedEditPrompt.AddExercise) }, Modifier.fillMaxWidth(), enabled) {
                 Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
             }
         }
@@ -110,7 +112,7 @@ internal fun HistoryEditWorkoutScreen(entry: WorkoutEntry, model: SyntaxViewMode
 @Composable
 private fun WorkoutDetailsCard(entry: WorkoutEntry, enabled: Boolean, open: (SavedEditPrompt) -> Unit) {
     SyntaxCard(padding = Space.md) {
-        DetailRow("Title", entry.title, enabled) { open(SavedEditPrompt.Title) }
+        DetailRow(stringResource(R.string.ui_title), entry.title, enabled) { open(SavedEditPrompt.Title) }
         Rule()
         DetailRow("Date", entry.date?.humanDate() ?: "Not set", enabled) { open(SavedEditPrompt.Date) }
         Rule()
@@ -151,7 +153,7 @@ private fun EditableExerciseCard(
                 annotate = { open(SavedEditPrompt.Annotate(position, set, ordinal + 1)) },
                 delete = { deleteSet(set) })
         }
-        SecondaryButton("+ Add set", { open(SavedEditPrompt.AddSet(position)) }, Modifier.fillMaxWidth(), enabled)
+        SecondaryButton("+ " + stringResource(R.string.ui_add_set), { open(SavedEditPrompt.AddSet(position)) }, Modifier.fillMaxWidth(), enabled)
     }
 }
 
@@ -161,8 +163,8 @@ private fun ExerciseEditMenu(name: String, enabled: Boolean, replace: () -> Unit
     Box {
         IconButton(onClick = { menu = true }, enabled = enabled) { Icon(Icons.Filled.MoreVert, "$name options") }
         DropdownMenu(menu, { menu = false }) {
-            DropdownMenuItem(text = { Text("Replace exercise") }, onClick = { menu = false; replace() })
-            DropdownMenuItem(text = { Text("Remove exercise", color = colors[Tone.Red]) },
+            DropdownMenuItem(text = { Text(stringResource(R.string.ui_replace_exercise)) }, onClick = { menu = false; replace() })
+            DropdownMenuItem(text = { Text(stringResource(R.string.ui_remove_exercise), color = colors[Tone.Red]) },
                 onClick = { menu = false; remove() })
         }
     }
@@ -186,7 +188,7 @@ private fun EditableSetRow(
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem(text = { Text("Edit set") }, enabled = editable, onClick = { menu = false; edit() })
                 DropdownMenuItem(text = { Text("RPE & note") }, enabled = editable, onClick = { menu = false; annotate() })
-                DropdownMenuItem(text = { Text("Delete set", color = colors[Tone.Red]) },
+                DropdownMenuItem(text = { Text(stringResource(R.string.ui_delete_set), color = colors[Tone.Red]) },
                     onClick = { menu = false; delete() })
             }
         }

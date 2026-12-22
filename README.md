@@ -2,31 +2,48 @@
 
 Syntax is a native workout log for iPhone, iPad and Android. Workouts live in a Markdown folder you control. Core logging works offline without an account. The community client includes workout entry, the exercise library, personal records and a 90-day workout list. The list filter never deletes files.
 
+## Languages
+
+English is the baseline. Simplified Chinese is a partial preview for the core workout flow. The current draft covers 350 of 1,125 exercise names, all 61 category, muscle and equipment terms, and 13 of 447 sets of instructions. These translations still need language and safety review. Missing translations fall back to English. Language changes preserve the original workout files, exercise identifiers and custom names.
+
+See [Contributing](CONTRIBUTING.md) to translate a label, review an exercise or test language switching.
+
 ## Build
 
 Use a fresh checkout and a test vault. Install Bash, curl, Python 3 and unzip. From the repository root run
 
 ```sh
+bash scripts/check-community.sh
+python3 scripts/localize.py --check
 bash scripts/fetch-sdk.sh
 ```
 
-The script downloads the pinned [workout SDK](https://github.com/sqminus/syntax-workout-sdk) release and verifies its checksums. No private token is required.
+The first script checks tracked iOS and Android files for purchase and premium access references. The Python check verifies translated resources and the catalog manifest. The last script downloads the pinned [workout SDK](https://github.com/sqminus/syntax-workout-sdk) release and verifies its checksums. No private token is required.
 
-For Android, install JDK 17, Android SDK 36 and build tools 36.0.0. Set ANDROID_HOME and run
+### Android
 
-```sh
-cd android
-./gradlew :app:testDebugUnitTest :app:assembleDebug
-```
-
-Integration tests requiring a native host library skip unless SYNTAX_SDK_HOST_LIBS points to the host SDK directory.
-
-For iOS use Xcode 26 on macOS. Open ios/Syntax.xcodeproj and select the Syntax scheme and an iPhone simulator. To build the app and test targets from Terminal run
+Install JDK 17, Android SDK 36 and build tools 36.0.0. Set `ANDROID_HOME`. To run the same native integration tests as CI on Linux, install rustup, then run these commands from a fresh client checkout. Cargo reads the toolchain file in the SDK directory.
 
 ```sh
-xcodebuild -project ios/Syntax.xcodeproj -scheme Syntax \
-  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build-for-testing
+git clone https://github.com/sqminus/syntax-workout-sdk.git syntax-workout-sdk
+git -C syntax-workout-sdk checkout --detach "$(cat sdk/syntax-workout-sdk.rev)"
+(cd syntax-workout-sdk && cargo build --locked --release -p syntax-workout-uniffi)
+export SYNTAX_SDK_HOST_LIBS="$PWD/syntax-workout-sdk/target/release"
+(cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug)
+python3 scripts/check-sdk-tests.py
 ```
+
+For an APK only, run `(cd android && ./gradlew :app:assembleDebug)`. The JVM test suite skips native vault tests when `SYNTAX_SDK_HOST_LIBS` is unset. CI checks the report and fails if those tests were skipped.
+
+### iOS
+
+Use Xcode 26 on macOS with an iPhone simulator running iOS 17 or later. Open `ios/Syntax.xcodeproj` and select the Syntax scheme. To run the simulator tests used by CI, run
+
+```sh
+python3 scripts/test-ios.py
+```
+
+This selects an available iPhone simulator and runs `SyntaxTests` and `LocalizedWorkoutUITests`. For unit tests only, run `python3 scripts/test-ios.py --unit-only`.
 
 Use separate identifiers for your own distributed builds. Community builds contain no store purchase flow or official signing credentials. Send changes through pull requests with signed-off commits under the [DCO](DCO.md). Use synthetic data for tests.
 

@@ -6,6 +6,7 @@ struct WorkoutStarter {
     await begin(title: plan.title, exercises: plan.exercises, model: model)
     let targets = plan.targetSetCounts(for: model.document?.exercises ?? [])
     model.setDefaults.targetSetCounts.merge(targets) { _, copied in copied }
+    if model.isStaged { model.saveSession() }
   }
 
   func begin(title: String, exerciseNames: [String], model: ActiveWorkoutModel) async {

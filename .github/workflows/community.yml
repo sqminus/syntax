@@ -12,13 +12,35 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: bash scripts/check-community.sh
+      - run: python3 scripts/localize.py --check
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
       - run: bash scripts/fetch-sdk.sh
+      - name: Read the verified SDK revision
+        id: sdk
+        run: |
+          pin=$(cat sdk/syntax-workout-sdk.rev)
+          [[ "$pin" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          echo "pin=$pin" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: sqminus/syntax-workout-sdk
+          ref: ${{ steps.sdk.outputs.pin }}
+          path: syntax-workout-sdk
+          persist-credentials: false
+      - name: Build the Linux library for JVM tests
+        working-directory: syntax-workout-sdk
+        run: |
+          cargo build --locked --release -p syntax-workout-uniffi
+          test -s target/release/libsyntax_workout_uniffi.so
       - run: ./gradlew :app:testDebugUnitTest :app:assembleDebug
         working-directory: android
+        env:
+          SYNTAX_SDK_HOST_LIBS: ${{ github.workspace }}/syntax-workout-sdk/target/release
+      - run: python3 scripts/check-sdk-tests.py
   ios:
     runs-on: macos-26
     steps:
@@ -26,7 +48,4 @@ jobs:
         with:
           persist-credentials: false
       - run: bash scripts/fetch-sdk.sh
-      - run: >-
-          xcodebuild -project ios/Syntax.xcodeproj -scheme Syntax
-          -destination 'generic/platform=iOS Simulator'
-          CODE_SIGNING_ALLOWED=NO build-for-testing
+      - run: python3 scripts/test-ios.py
