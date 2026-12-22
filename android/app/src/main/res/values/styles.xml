@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Syntax</string>
+    <string name="health_connect_privacy">Syntax and Health Connect\n\nWhen you turn on Health Connect in Syntax Settings, Syntax uses write-only access to save completed exercise sessions, including the workout title, start and end times, and exercise type. Your full workout log stays in your vault. You can turn off syncing in Syntax or revoke the exercise permission in Health Connect.</string>
+    <string name="health_connect_privacy_link">View full Privacy Policy</string>
+    <string name="browser_unavailable">No browser is available to open this link.</string>
+    <style name="Theme.Syntax" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#000000</item>
+    </style>
+</resources>

@@ -1,0 +1,28 @@
+Syntax App
+Copyright 2026 Syntax App contributors
+
+The Syntax name, logo, and other brand assets are not licensed under Apache License 2.0.
+See TRADEMARKS.md for permitted use of project marks.
+
+Exercise illustrations
+----------------------
+ios/Syntax/Assets.xcassets/Exercises/ contains SVG pose frames from Workout Guide
+(https://github.com/bryllim/workout-guide, commit aac5992) by Bryl Lim, adapted from
+Everkinetic (https://github.com/everkinetic/data). These files are licensed under
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/, not under Apache License 2.0.
+The SVG files are included unmodified; the app tints them at render time.
+Per-frame source URLs and recorded upstream changes are listed in that
+project's packages/workout-guide/manifest.json.
+
+<!-- BEGIN SYNTAX EXERCISE CATALOG -->
+Exercise catalog metadata includes Free Exercise DB (Unlicense).
+https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5
+
+ios/Syntax/Assets.xcassets/Exercises contains unmodified SVG frames from Workout Guide by Bryl Lim,
+adapted from Everkinetic (https://github.com/everkinetic/data).
+The SVG frames are licensed under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+The pinned manifest records the original source and changes for each frame.
+https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/manifest.json
+<!-- END SYNTAX EXERCISE CATALOG -->

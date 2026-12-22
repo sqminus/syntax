@@ -1,0 +1,4 @@
+ios-arm64=20235424
+ios-arm64-simulator=20202992
+xcframework=40497487
+sdk-commit=bdf9c0e997efbf2bdc93f58df29c337a521ed39c

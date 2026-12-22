@@ -1,0 +1,203 @@
+import Foundation
+
+struct StagedWorkout {
+  var markdown: String
+  let root: URL
+  var upNext: (link: UpNextLink, digest: String)?
+  var scheduled: (link: ScheduleLink, date: String, revision: String?)?
+}
+
+extension ActiveWorkoutModel {
+  func stage(title: String, date: Date = .now, note: String? = nil, root: URL) {
+    guard !hasWorkout, !isEditingSavedWorkout else { return }
+    let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    let command = WorkoutCommand.startWorkout(
+      title: title.isEmpty ? nil : title, date: ActiveWorkoutFiles.isoDate(date))
+    let source = "status: in-progress\n" + WorkoutNote.markdown(note)
+    guard let markdown = try? documents.candidate(markdown: source, mutation: command),
+      let view = try? documents.document(markdown: markdown)
+    else {
+      acknowledgement = failed(nil, EditCopy.notSaved)
+      return
+    }
+    adoptStagedDocument(view, staged: StagedWorkout(markdown: markdown, root: root))
+    resetOrganization()
+    session = WorkoutSession(workoutPath: ActiveWorkoutFiles.relativePath(on: date))
+    liveWorkout.requestRefresh()
+    acknowledgement = .idle
+  }
+
+  @discardableResult
+  func updateStagedMarkdown(_ markdown: String?) -> Bool {
+    guard var staged = stagedWorkout, let markdown,
+      let view = try? documents.document(markdown: markdown)
+    else {
+      acknowledgement = failed(nil, EditCopy.notSaved)
+      return false
+    }
+    staged.markdown = markdown
+    adoptStagedDocument(view, staged: staged)
+    return true
+  }
+
+  func logFirstSet(exerciseIndex: UInt32, spec: SetSpec) async {
+    guard !isSavingFirstSet else { return }
+    isSavingFirstSet = true
+    defer { isSavingFirstSet = false }
+    await queue.turn.acquire()
+    if !isClosing, let staged = stagedWorkout, let session, pendingSetLog == nil {
+      let mutation = WorkoutCommand.addSet(exerciseIndex: exerciseIndex, draft: spec)
+      let timestamp = Date()
+      for offset in 0..<30 {
+        let path = ActiveWorkoutFiles.relativePath(on: timestamp.addingTimeInterval(Double(offset)))
+        session.workoutPath = path
+        await writeFirstSet(path: path, staged: staged, mutation: mutation)
+        guard case .conflict = acknowledgement, pendingSetLog == nil else { break }
+      }
+    }
+    await queue.turn.release()
+  }
+
+  private func writeFirstSet(path: String, staged: StagedWorkout, mutation: WorkoutCommand) async {
+    let id = UUID()
+    acknowledgement = .pending(EditNotice(commandID: id, message: EditCopy.saving, digest: nil))
+    let result: EditAcknowledgement
+    do {
+      result = try await coordinator.commitNew(
+        relativePath: path, root: staged.root, sourceMarkdown: staged.markdown,
+        mutation: mutation, commandID: id
+      ) { [weak self] digest in
+        guard let self else { throw CocoaError(.fileWriteUnknown) }
+        try await self.prepareFirstSet(
+          id: id, mutation: mutation, digest: digest, root: staged.root)
+      }
+    } catch {
+      result =
+        pendingSetLog == nil
+        ? failed(id, EditCopy.notSaved)
+        : .pending(EditNotice(commandID: id, message: EditCopy.stillPending, digest: nil))
+    }
+    if result.isSaved, let path = session?.workoutPath {
+      let read = await coordinator.vault.read(relativePath: path, root: staged.root)
+      if !adoptWrittenFirstSet(path: path, read: read, alreadyOnDisk: false) {
+        acknowledgement = retryFirstSet(id: id, read: read)
+        return
+      }
+    }
+    acknowledgement = retryableFirstSetOutcome(result)
+  }
+
+  private func prepareFirstSet(id: UUID, mutation: WorkoutCommand, digest: String, root: URL)
+    async throws
+  {
+    guard await coordinator.vault.isOpen(root: root), stagedWorkout?.root == root, !isClosing,
+      case .addSet(let index, let spec) = mutation, let session,
+      var snapshot = sessionSnapshot()
+    else { throw CocoaError(.fileWriteUnknown) }
+    let attempt = PendingSetLog(
+      commandID: id, exercise: index, warmup: spec.warmup, recordedAt: .now, candidateDigest: digest
+    )
+    snapshot.pendingSetLog = attempt
+    snapshot.creationRoot = root
+    try restore.save(snapshot)
+    pendingSetLog = attempt
+    if let upNext = stagedWorkout?.upNext {
+      upNext.link.record(path: session.workoutPath, sha256: upNext.digest)
+    }
+    if let scheduled = stagedWorkout?.scheduled {
+      scheduled.link.record(
+        path: session.workoutPath, date: scheduled.date, revision: scheduled.revision,
+        vaultKey: await coordinator.vault.calendarVaultKey())
+    }
+  }
+
+  func recoverFirstSet() async {
+    guard let path = session?.workoutPath, let attempt = pendingSetLog,
+      let root = stagedWorkout?.root
+    else { return }
+    isSavingFirstSet = true
+    defer { isSavingFirstSet = false }
+    let before = await coordinator.vault.read(relativePath: path, root: root)
+    let result = await coordinator.recover(commandID: attempt.commandID)
+    guard result.isSaved || result == .idle else {
+      acknowledgement = retryableFirstSetOutcome(result)
+      return
+    }
+    let read = await coordinator.vault.read(relativePath: path, root: root)
+    if adoptWrittenFirstSet(path: path, read: read, alreadyOnDisk: matchesFirstSet(before)) {
+      acknowledgement = .saved(
+        EditNotice(commandID: attempt.commandID, message: EditCopy.saved, digest: readDigest))
+    } else if result == .idle, await firstSetIsAbsent(read, root: root) {
+      clearFirstSetAttempt()
+      acknowledgement = failed(nil, EditCopy.notSaved)
+    } else {
+      acknowledgement = retryFirstSet(id: attempt.commandID, read: read)
+    }
+  }
+
+  func discardPreparedFirstSet() async {
+    guard let path = session?.workoutPath, let attempt = pendingSetLog,
+      let root = stagedWorkout?.root
+    else {
+      acknowledgement = .idle
+      return
+    }
+    let notice = EditNotice(
+      commandID: attempt.commandID, message: EditCopy.stillPending, digest: nil)
+    acknowledgement = await coordinator.discard(.pending(notice))
+    guard acknowledgement == .idle else { return }
+    let read = await coordinator.vault.read(relativePath: path, root: root)
+    if await firstSetIsAbsent(read, root: root) {
+      clearFirstSetAttempt()
+    } else if !adoptWrittenFirstSet(path: path, read: read, alreadyOnDisk: true) {
+      acknowledgement = retryFirstSet(id: attempt.commandID, read: read)
+    }
+  }
+
+  private func retryableFirstSetOutcome(_ outcome: EditAcknowledgement) -> EditAcknowledgement {
+    guard pendingSetLog != nil, case .failed(var notice) = outcome else { return outcome }
+    notice.retryable = true
+    return .failed(notice)
+  }
+
+  private func retryFirstSet(id: UUID, read: VaultReadResult) -> EditAcknowledgement {
+    let message = SaveFailureReason(read)?.message ?? EditCopy.stillPending
+    return .pending(EditNotice(commandID: id, message: message, digest: nil))
+  }
+
+  private func firstSetIsAbsent(_ read: VaultReadResult, root: URL) async -> Bool {
+    switch read {
+    case .data: !matchesFirstSet(read)
+    case .missingFolder: await coordinator.vault.isOpen(root: root)
+    default: false
+    }
+  }
+
+  private func matchesFirstSet(_ read: VaultReadResult) -> Bool {
+    guard case .data(_, let digest) = read else { return false }
+    return digest == pendingSetLog?.candidateDigest
+  }
+
+  private func clearFirstSetAttempt() {
+    if let attempt = pendingSetLog, (try? restore.load())?.pendingSetLog == attempt {
+      try? restore.clear()
+    }
+    pendingSetLog = nil
+    stagedWorkout?.upNext?.link.clear()
+    stagedWorkout?.scheduled?.link.clear()
+  }
+
+  private func adoptWrittenFirstSet(path: String, read: VaultReadResult, alreadyOnDisk: Bool)
+    -> Bool
+  {
+    guard isStaged, let attempt = pendingSetLog,
+      case .data(let data, let digest) = read,
+      digest == attempt.candidateDigest, let text = String(data: data, encoding: .utf8),
+      adoptFirstSet(EditableRevision(relativePath: path, text: text, digest: digest))
+    else { return false }
+    cancelEdit()
+    observeRecoveredSetLog(alreadyOnDisk: alreadyOnDisk)
+    selectExercise(attempt.exercise)
+    return true
+  }
+}

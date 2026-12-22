@@ -1,0 +1,900 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		F70000000000000000000001 /* ConnectIQ in Frameworks */ = {isa = PBXBuildFile; productRef = F70000000000000000000002 /* ConnectIQ */; };
+		M50000000000000000000017 /* RestLiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = M50000000000000000000007 /* RestLiveActivityWidget.swift */; };
+		M50000000000000000000019 /* RestLiveActivityViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = M5000000000000000000001A /* RestLiveActivityViews.swift */; };
+		M50000000000000000000018 /* SyntaxLiveActivityExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = M50000000000000000000009 /* SyntaxLiveActivityExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		W60000000000000000000018 /* SyntaxWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = W60000000000000000000009 /* SyntaxWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B2000000000000000000000F /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000E /* XCTest.framework */; };
+		C30000000000000000000002 /* syntax_workout_uniffi.swift in Sources */ = {isa = PBXBuildFile; fileRef = C30000000000000000000001 /* syntax_workout_uniffi.swift */; };
+		C30000000000000000000004 /* SyntaxWorkoutFFI.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = C30000000000000000000003 /* SyntaxWorkoutFFI.xcframework */; };
+		C30000000000000000000006 /* workouts in Resources */ = {isa = PBXBuildFile; fileRef = C30000000000000000000005 /* workouts */; };
+		C30000000000000000000008 /* WorkoutSDKSize.txt in Resources */ = {isa = PBXBuildFile; fileRef = C30000000000000000000007 /* WorkoutSDKSize.txt */; };
+		D4000000000000000000000E /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000E /* XCTest.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B2000000000000000000000C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1000000000000000000000C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000008;
+			remoteInfo = Syntax;
+		};
+		D4000000000000000000000C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1000000000000000000000C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000008;
+			remoteInfo = Syntax;
+		};
+		M5000000000000000000003A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1000000000000000000000C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = M50000000000000000000031;
+			remoteInfo = SyntaxLiveActivityExtension;
+		};
+		W6000000000000000000003A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1000000000000000000000C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = W60000000000000000000031;
+			remoteInfo = SyntaxWatch;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		M50000000000000000000038 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				M50000000000000000000018 /* SyntaxLiveActivityExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		W60000000000000000000038 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				W60000000000000000000018 /* SyntaxWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		M50000000000000000000007 /* RestLiveActivityWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestLiveActivityWidget.swift; sourceTree = "<group>"; };
+		M5000000000000000000001A /* RestLiveActivityViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestLiveActivityViews.swift; sourceTree = "<group>"; };
+		M50000000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		M50000000000000000000009 /* SyntaxLiveActivityExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SyntaxLiveActivityExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		W60000000000000000000009 /* SyntaxWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SyntaxWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000003 /* Syntax.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Syntax.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000000000000000000003 /* SyntaxTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SyntaxTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D40000000000000000000003 /* SyntaxUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SyntaxUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B2000000000000000000000E /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = System/Library/Frameworks/XCTest.framework; sourceTree = SDKROOT; };
+		C30000000000000000000001 /* syntax_workout_uniffi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = syntax_workout_uniffi.swift; path = ../sdk/generated/syntax_workout_uniffi.swift; sourceTree = SOURCE_ROOT; };
+		C30000000000000000000003 /* SyntaxWorkoutFFI.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = SyntaxWorkoutFFI.xcframework; path = ../sdk/SyntaxWorkoutFFI.xcframework; sourceTree = SOURCE_ROOT; };
+		C30000000000000000000005 /* workouts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = workouts; path = ../fixtures/vault/workouts; sourceTree = SOURCE_ROOT; };
+		C30000000000000000000007 /* WorkoutSDKSize.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = WorkoutSDKSize.txt; path = ../sdk/WorkoutSDKSize.txt; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		F2500000000000000000A001 /* Exceptions for "Syntax" folder in "Syntax" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				Syntax.entitlements,
+			);
+			target = A10000000000000000000008 /* Syntax */;
+		};
+		F2500000000000000000A002 /* Exceptions for "Syntax" folder in "SyntaxLiveActivityExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Shared/RestActivityAttributes.swift,
+			);
+			target = M50000000000000000000031 /* SyntaxLiveActivityExtension */;
+		};
+		F2500000000000000000A003 /* Exceptions for "Syntax" folder in "SyntaxWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Watch/WatchCommandAck.swift,
+				Watch/WatchConnectivityPayload.swift,
+				Watch/WatchDashboard.swift,
+				Watch/WatchHealthLifecycle.swift,
+				Watch/WatchOfflineQueue.swift,
+				Watch/WatchProtocol.swift,
+				Watch/WatchSessionCommands.swift,
+				Watch/WatchSessionDraft.swift,
+				Watch/WatchSessionModel.swift,
+				Watch/WatchSessionPorts.swift,
+				Watch/WatchSessionRest.swift,
+				Watch/WatchWorkoutCommand.swift,
+				Watch/WatchWorkoutSnapshot.swift,
+			);
+			target = W60000000000000000000031 /* SyntaxWatch */;
+		};
+		W600000000000000000000A1 /* Exceptions for "SyntaxWatch" folder in "SyntaxWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				SyntaxWatch.entitlements,
+			);
+			target = W60000000000000000000031 /* SyntaxWatch */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A10000000000000000000006 /* Syntax */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				F2500000000000000000A001 /* Exceptions for "Syntax" folder in "Syntax" target */,
+				F2500000000000000000A002 /* Exceptions for "Syntax" folder in "SyntaxLiveActivityExtension" target */,
+				F2500000000000000000A003 /* Exceptions for "Syntax" folder in "SyntaxWatch" target */,
+			);
+			path = Syntax;
+			sourceTree = "<group>";
+		};
+		B20000000000000000000004 /* SyntaxTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SyntaxTests;
+			sourceTree = "<group>";
+		};
+		D40000000000000000000004 /* SyntaxUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SyntaxUITests;
+			sourceTree = "<group>";
+		};
+		W60000000000000000000023 /* SyntaxWatch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				W600000000000000000000A1 /* Exceptions for "SyntaxWatch" folder in "SyntaxWatch" target */,
+			);
+			path = SyntaxWatch;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A10000000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F70000000000000000000001 /* ConnectIQ in Frameworks */,
+				C30000000000000000000004 /* SyntaxWorkoutFFI.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B20000000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B2000000000000000000000F /* XCTest.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D40000000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D4000000000000000000000E /* XCTest.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		M50000000000000000000033 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		W60000000000000000000033 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A10000000000000000000005 = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000006 /* Syntax */,
+				B20000000000000000000004 /* SyntaxTests */,
+				C30000000000000000000021 /* sdk */,
+				C30000000000000000000005 /* workouts */,
+				D40000000000000000000004 /* SyntaxUITests */,
+				B20000000000000000000010 /* Frameworks */,
+				M50000000000000000000023 /* SyntaxLiveActivityExtension */,
+				W60000000000000000000023 /* SyntaxWatch */,
+				A10000000000000000000007 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A10000000000000000000007 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000003 /* Syntax.app */,
+				B20000000000000000000003 /* SyntaxTests.xctest */,
+				D40000000000000000000003 /* SyntaxUITests.xctest */,
+				M50000000000000000000009 /* SyntaxLiveActivityExtension.appex */,
+				W60000000000000000000009 /* SyntaxWatch.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C30000000000000000000021 /* sdk */ = {
+			isa = PBXGroup;
+			children = (
+				C30000000000000000000003 /* SyntaxWorkoutFFI.xcframework */,
+				C30000000000000000000001 /* syntax_workout_uniffi.swift */,
+				C30000000000000000000007 /* WorkoutSDKSize.txt */,
+			);
+			name = sdk;
+			sourceTree = "<group>";
+		};
+		B20000000000000000000010 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				B2000000000000000000000E /* XCTest.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		M50000000000000000000023 /* SyntaxLiveActivityExtension */ = {
+			isa = PBXGroup;
+			children = (
+				M50000000000000000000007 /* RestLiveActivityWidget.swift */,
+				M5000000000000000000001A /* RestLiveActivityViews.swift */,
+				M50000000000000000000008 /* Info.plist */,
+			);
+			path = SyntaxLiveActivityExtension;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10000000000000000000008 /* Syntax */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000009 /* Build configuration list for PBXNativeTarget "Syntax" */;
+			buildPhases = (
+				A1000000000000000000000A /* Sources */,
+				A10000000000000000000004 /* Frameworks */,
+				A1000000000000000000000B /* Resources */,
+				M50000000000000000000038 /* Embed Foundation Extensions */,
+				W60000000000000000000038 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				M50000000000000000000039 /* PBXTargetDependency */,
+				W60000000000000000000039 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000006 /* Syntax */,
+			);
+			name = Syntax;
+			packageProductDependencies = (
+				F70000000000000000000002 /* ConnectIQ */,
+			);
+			productName = Syntax;
+			productReference = A10000000000000000000003 /* Syntax.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B20000000000000000000008 /* SyntaxTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B20000000000000000000009 /* Build configuration list for PBXNativeTarget "SyntaxTests" */;
+			buildPhases = (
+				B20000000000000000000005 /* Sources */,
+				B20000000000000000000006 /* Frameworks */,
+				B20000000000000000000007 /* Resources */,
+				B20000000000000000000011 /* Copy vault fixtures */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B2000000000000000000000D /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B20000000000000000000004 /* SyntaxTests */,
+			);
+			name = SyntaxTests;
+			productName = SyntaxTests;
+			productReference = B20000000000000000000003 /* SyntaxTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		D40000000000000000000008 /* SyntaxUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D40000000000000000000009 /* Build configuration list for PBXNativeTarget "SyntaxUITests" */;
+			buildPhases = (
+				D40000000000000000000005 /* Sources */,
+				D40000000000000000000006 /* Frameworks */,
+				D40000000000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D4000000000000000000000D /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				D40000000000000000000004 /* SyntaxUITests */,
+			);
+			name = SyntaxUITests;
+			productName = SyntaxUITests;
+			productReference = D40000000000000000000003 /* SyntaxUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		M50000000000000000000031 /* SyntaxLiveActivityExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = M50000000000000000000035 /* Build configuration list for PBXNativeTarget "SyntaxLiveActivityExtension" */;
+			buildPhases = (
+				M50000000000000000000032 /* Sources */,
+				M50000000000000000000033 /* Frameworks */,
+				M50000000000000000000034 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SyntaxLiveActivityExtension;
+			productName = SyntaxLiveActivityExtension;
+			productReference = M50000000000000000000009 /* SyntaxLiveActivityExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		W60000000000000000000031 /* SyntaxWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = W60000000000000000000035 /* Build configuration list for PBXNativeTarget "SyntaxWatch" */;
+			buildPhases = (
+				W60000000000000000000032 /* Sources */,
+				W60000000000000000000033 /* Frameworks */,
+				W60000000000000000000034 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				W60000000000000000000023 /* SyntaxWatch */,
+			);
+			name = SyntaxWatch;
+			productName = SyntaxWatch;
+			productReference = W60000000000000000000009 /* SyntaxWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A1000000000000000000000C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2660;
+				TargetAttributes = {
+					A10000000000000000000008 = {
+						CreatedOnToolsVersion = 26.6;
+					};
+					B20000000000000000000008 = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = A10000000000000000000008;
+					};
+					D40000000000000000000008 = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = A10000000000000000000008;
+					};
+					M50000000000000000000031 = {
+						CreatedOnToolsVersion = 26.6;
+					};
+					W60000000000000000000031 = {
+						CreatedOnToolsVersion = 26.6;
+					};
+				};
+			};
+			buildConfigurationList = A1000000000000000000000D /* Build configuration list for PBXProject "Syntax" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A10000000000000000000005;
+			packageReferences = (
+				F70000000000000000000003 /* ConnectIQ package */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A10000000000000000000007 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A10000000000000000000008 /* Syntax */,
+				B20000000000000000000008 /* SyntaxTests */,
+				D40000000000000000000008 /* SyntaxUITests */,
+				M50000000000000000000031 /* SyntaxLiveActivityExtension */,
+				W60000000000000000000031 /* SyntaxWatch */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F70000000000000000000003 /* ConnectIQ package */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/garmin/connectiq-companion-app-sdk-ios.git";
+			requirement = {kind = exactVersion; version = 1.8.0; };
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F70000000000000000000002 /* ConnectIQ */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F70000000000000000000003 /* ConnectIQ package */;
+			productName = ConnectIQ;
+		};
+/* End XCSwiftPackageProductDependency section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A1000000000000000000000B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C30000000000000000000006 /* workouts in Resources */,
+				C30000000000000000000008 /* WorkoutSDKSize.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B20000000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D40000000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		M50000000000000000000034 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		W60000000000000000000034 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		B20000000000000000000011 /* Copy vault fixtures */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/../fixtures/vault",
+			);
+			name = "Copy vault fixtures";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(WRAPPER_NAME)/fixtures/vault",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -eu\necho \"Copying vault fixtures into ${TARGET_BUILD_DIR}/${WRAPPER_NAME}\"\ndest=\"${TARGET_BUILD_DIR}/${WRAPPER_NAME}/fixtures/vault\"\nrm -rf \"${dest}\"\nmkdir -p \"${dest}\"\ncp -R \"${SRCROOT}/../fixtures/vault/.\" \"${dest}/\"\ntest -f \"${dest}/.syntax/config.yaml\"\ntest -f \"${dest}/programs/sample-push.md\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A1000000000000000000000A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C30000000000000000000002 /* syntax_workout_uniffi.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B20000000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D40000000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		M50000000000000000000032 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				M50000000000000000000017 /* RestLiveActivityWidget.swift in Sources */,
+				M50000000000000000000019 /* RestLiveActivityViews.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		W60000000000000000000032 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B2000000000000000000000D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000008 /* Syntax */;
+			targetProxy = B2000000000000000000000C /* PBXContainerItemProxy */;
+		};
+		D4000000000000000000000D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000008 /* Syntax */;
+			targetProxy = D4000000000000000000000C /* PBXContainerItemProxy */;
+		};
+		M50000000000000000000039 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = M50000000000000000000031 /* SyntaxLiveActivityExtension */;
+			targetProxy = M5000000000000000000003A /* PBXContainerItemProxy */;
+		};
+		W60000000000000000000039 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = W60000000000000000000031 /* SyntaxWatch */;
+			targetProxy = W6000000000000000000003A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A1000000000000000000000E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
+				CODE_SIGN_ENTITLEMENTS = Syntax/Syntax.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_TESTABILITY = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Syntax/Info.plist;
+				OTHER_LDFLAGS = ("$(inherited)", "-ObjC");
+				SWIFT_OBJC_BRIDGING_HEADER = Syntax/Watch/SyntaxIQ.h;
+				INFOPLIST_KEY_CFBundleDisplayName = Syntax;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 2.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yuanjiasu.syntax;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A1000000000000000000000F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
+				CODE_SIGN_ENTITLEMENTS = Syntax/Syntax.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Syntax/Info.plist;
+				OTHER_LDFLAGS = ("$(inherited)", "-ObjC");
+				SWIFT_OBJC_BRIDGING_HEADER = Syntax/Watch/SyntaxIQ.h;
+				INFOPLIST_KEY_CFBundleDisplayName = Syntax;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 2.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yuanjiasu.syntax;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A10000000000000000000010 /* Project Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A10000000000000000000011 /* Project Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		B2000000000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yuanjiasu.syntax.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Syntax.app/Syntax";
+			};
+			name = Debug;
+		};
+		B2000000000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yuanjiasu.syntax.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Syntax.app/Syntax";
+			};
+			name = Release;
+		};
+		D4000000000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yuanjiasu.syntax.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Syntax;
+			};
+			name = Debug;
+		};
+		D4000000000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yuanjiasu.syntax.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Syntax;
+			};
+			name = Release;
+		};
+		M50000000000000000000036 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SyntaxLiveActivityExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Syntax;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yuanjiasu.syntax.SyntaxLiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		M50000000000000000000037 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SyntaxLiveActivityExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Syntax;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yuanjiasu.syntax.SyntaxLiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		W60000000000000000000036 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = SyntaxWatch/SyntaxWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SyntaxWatch/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Syntax;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.yuanjiasu.syntax;
+				MARKETING_VERSION = 2.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yuanjiasu.syntax.SyntaxWatch;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				INFOPLIST_KEY_WKApplication = YES;
+			};
+			name = Debug;
+		};
+		W60000000000000000000037 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = SyntaxWatch/SyntaxWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SyntaxWatch/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Syntax;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.yuanjiasu.syntax;
+				MARKETING_VERSION = 2.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yuanjiasu.syntax.SyntaxWatch;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				INFOPLIST_KEY_WKApplication = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10000000000000000000009 /* Build configuration list for PBXNativeTarget "Syntax" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1000000000000000000000E /* Debug */,
+				A1000000000000000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1000000000000000000000D /* Build configuration list for PBXProject "Syntax" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000010 /* Project Debug */,
+				A10000000000000000000011 /* Project Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B20000000000000000000009 /* Build configuration list for PBXNativeTarget "SyntaxTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B2000000000000000000000A /* Debug */,
+				B2000000000000000000000B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D40000000000000000000009 /* Build configuration list for PBXNativeTarget "SyntaxUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D4000000000000000000000A /* Debug */,
+				D4000000000000000000000B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		M50000000000000000000035 /* Build configuration list for PBXNativeTarget "SyntaxLiveActivityExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				M50000000000000000000036 /* Debug */,
+				M50000000000000000000037 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		W60000000000000000000035 /* Build configuration list for PBXNativeTarget "SyntaxWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				W60000000000000000000036 /* Debug */,
+				W60000000000000000000037 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A1000000000000000000000C /* Project object */;
+}

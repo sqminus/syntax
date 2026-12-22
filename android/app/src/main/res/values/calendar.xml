@@ -1,0 +1,12 @@
+<resources>
+    <string name="calendar_title">Workout calendar</string>
+    <string name="calendar_selected">Publishing to %1$s</string>
+    <string name="calendar_choose">Choose a calendar</string>
+    <string name="calendar_empty">No writable calendars found.</string>
+    <string name="calendar_off">Off</string>
+    <string name="calendar_permission">Allow full calendar access in Settings</string>
+    <string name="calendar_error">Calendar sync paused.</string>
+    <string name="calendar_retry">Retry sync</string>
+    <string name="calendar_count">Exercises: %1$d</string>
+    <string name="calendar_minutes">%1$d min</string>
+</resources>

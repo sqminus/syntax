@@ -1,0 +1,12 @@
+<resources>
+    <string name="calendar_title">训练日历</string>
+    <string name="calendar_selected">正在发布到 %1$s</string>
+    <string name="calendar_choose">选择日历</string>
+    <string name="calendar_empty">未找到可写日历。</string>
+    <string name="calendar_off">关闭</string>
+    <string name="calendar_permission">在设置中允许完全访问日历</string>
+    <string name="calendar_error">日历同步已暂停。</string>
+    <string name="calendar_retry">重试同步</string>
+    <string name="calendar_count">动作数：%1$d</string>
+    <string name="calendar_minutes">%1$d 分钟</string>
+</resources>

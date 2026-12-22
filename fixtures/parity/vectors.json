@@ -1,0 +1,155 @@
+{
+  "plates": [
+    {
+      "id": "kg-100-exact",
+      "target": 100,
+      "bar": 20,
+      "unit": "kg",
+      "per_side": [25, 15],
+      "fit": "exact",
+      "loaded": 100,
+      "note": "Exact: 100 kg"
+    },
+    {
+      "id": "kg-62-5-quarters",
+      "target": 62.5,
+      "bar": 20,
+      "unit": "kg",
+      "per_side": [20, 1.25],
+      "fit": "exact",
+      "loaded": 62.5,
+      "note": "Exact: 62.5 kg"
+    },
+    {
+      "id": "kg-womens-bar",
+      "target": 60,
+      "bar": 15,
+      "unit": "kg",
+      "per_side": [20, 2.5],
+      "fit": "exact",
+      "loaded": 60,
+      "note": "Exact: 60 kg"
+    },
+    {
+      "id": "lb-225-exact",
+      "target": 225,
+      "bar": 45,
+      "unit": "lb",
+      "per_side": [45, 45],
+      "fit": "exact",
+      "loaded": 225,
+      "note": "Exact: 225 lb"
+    },
+    {
+      "id": "kg-101-remainder",
+      "target": 101,
+      "bar": 20,
+      "unit": "kg",
+      "per_side": [25, 15],
+      "fit": "remainder",
+      "short": 1,
+      "loaded": 100,
+      "note": "Loads 100 kg · 1 kg short"
+    },
+    {
+      "id": "lb-136-remainder",
+      "target": 136,
+      "bar": 45,
+      "unit": "lb",
+      "per_side": [45],
+      "fit": "remainder",
+      "short": 1,
+      "loaded": 135,
+      "note": "Loads 135 lb · 1 lb short"
+    },
+    {
+      "id": "kg-bar-only",
+      "target": 20,
+      "bar": 20,
+      "unit": "kg",
+      "per_side": [],
+      "fit": "bar_only",
+      "loaded": 20,
+      "note": "Empty bar: 20 kg"
+    },
+    {
+      "id": "kg-under-bar",
+      "target": 22,
+      "bar": 20,
+      "unit": "kg",
+      "per_side": [],
+      "fit": "remainder",
+      "short": 2,
+      "loaded": 20,
+      "note": "Loads 20 kg · 2 kg short"
+    },
+    {
+      "id": "kg-custom-plates",
+      "target": 100,
+      "bar": 20,
+      "unit": "kg",
+      "available": [10, 5],
+      "per_side": [10, 10, 10, 10],
+      "fit": "exact",
+      "loaded": 100,
+      "note": "Exact: 100 kg"
+    },
+    {
+      "id": "kg-zero-bar",
+      "target": 50,
+      "bar": 0,
+      "unit": "kg",
+      "per_side": [25],
+      "fit": "exact",
+      "loaded": 50,
+      "note": "Exact: 50 kg"
+    }
+  ],
+  "plate_presets": {
+    "kg": {
+      "bars": [20, 15, 10, 0],
+      "plates": [25, 20, 15, 10, 5, 2.5, 1.25]
+    },
+    "lb": {
+      "bars": [45, 35, 25, 0],
+      "plates": [45, 35, 25, 10, 5, 2.5]
+    }
+  },
+  "plate_parse": [
+    {"text": "82,5", "value": 82.5},
+    {"text": " 100 ", "value": 100},
+    {"text": "abc", "value": null},
+    {"text": "-5", "value": null},
+    {"text": "20000", "value": null}
+  ],
+  "warmup_numbers": [
+    {
+      "id": "fresh-working-sets",
+      "logged": [],
+      "draft": [false, false, false, false],
+      "numbers": [1, 2, 3, 4]
+    },
+    {
+      "id": "leading-unlogged-warmup",
+      "logged": [],
+      "draft": [true, false, false],
+      "numbers": [1, 1, 2]
+    },
+    {
+      "id": "logged-and-draft-warmups",
+      "logged": [true, false],
+      "draft": [true, false, false],
+      "numbers": [1, 1, 2, 2, 3]
+    }
+  ],
+  "planning": [
+    {
+      "id": "planned-skipped-and-active-goal",
+      "schedule": "# Schedule\n\n## 2026-12-08 Easy run\nstatus: completed\n\n## 2026-12-10 Legs\nstatus: planned\n\n- Back Squat | 5x5 @ 100kg\n\n## 2026-12-14 Rest\nstatus: skipped\n",
+      "goals": "# Goals\n\n## Cut\nid: cut\nstatus: active\ntarget_date: 2026-12-20\n\n## Bench\nstatus: active\n\n## Old\nstatus: archived\ntarget_date: 2026-12-21\n",
+      "planned": {"2026-12-10": ["Legs"]},
+      "goals_due": {"2026-12-20": ["Cut"]},
+      "absent": ["2026-12-08", "2026-12-14", "2026-12-21"]
+    }
+  ]
+}

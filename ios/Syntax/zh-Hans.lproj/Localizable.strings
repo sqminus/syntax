@@ -1,0 +1,11 @@
+"Workout calendar" = "训练日历";
+"Choose a calendar" = "选择日历";
+"No writable calendars found." = "未找到可写日历。";
+"Allow full calendar access in Settings" = "在设置中允许完全访问日历";
+"Calendar sync paused." = "日历同步已暂停。";
+"Retry sync" = "重试同步";
+"Exercises: %lld" = "动作数：%lld";
+"%lld min" = "%lld 分钟";
+"Publish to" = "发布到";
+"Off" = "关闭";
+"Calendar unavailable" = "日历不可用";

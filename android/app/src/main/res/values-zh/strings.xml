@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Syntax</string>
+    <string name="health_connect_privacy">Syntax 与健康数据共享中心\n\n在 Syntax 设置中启用健康同步后，Syntax 仅使用写入权限保存已完成的训练，包括训练标题、开始和结束时间及运动类型。完整训练日志保留在你的训练库中。你可以在 Syntax 中关闭同步，或在健康数据共享中心撤销运动记录权限。</string>
+    <string name="health_connect_privacy_link">查看完整隐私政策</string>
+    <string name="browser_unavailable">没有可用于打开此链接的浏览器。</string>
+</resources>
