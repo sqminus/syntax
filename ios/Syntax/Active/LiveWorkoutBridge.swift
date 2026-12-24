@@ -73,9 +73,10 @@ import Foundation
       ?? RestSettingsStore().defaultDuration
     let interval = RestInterval(endsAt: deadline, totalSeconds: total)
     guard let change = RestActivityChange(action, interval: interval, now: now) else { return }
-    snapshot.restDeadline = change.interval?.endsAt
-    snapshot.restTotalSeconds = change.interval?.totalSeconds
-    if change.interval == nil { snapshot.restExerciseIndex = nil }
+    let restIndex = snapshot.restExerciseIndex
+    snapshot.rest = change.interval.map {
+      RestState(deadline: $0.endsAt, exerciseIndex: restIndex, totalSeconds: $0.totalSeconds)
+    }
     guard (try? restore.save(snapshot)) != nil else { return }
     change.rememberDuration(for: name, in: durations)
     await notifications.skip()

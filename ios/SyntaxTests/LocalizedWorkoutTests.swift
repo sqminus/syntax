@@ -17,9 +17,9 @@ final class LocalizedWorkoutTests: XCTestCase {
     let start = Date(timeIntervalSince1970: 1_760_000_000)
     let snapshot = SessionSnapshot(
       workoutPath: "周一卧推.md", currentExerciseIndex: 0,
-      overlays: [0: SetOverlay(draft)], loggedSets: [], startedAt: start,
-      restDeadline: start.addingTimeInterval(90), restExerciseIndex: 0,
-      exerciseHeadings: ["## " + selected.name], loggedSetCounts: [0])
+      loggedSets: [], startedAt: start,
+      rest: RestState(deadline: start.addingTimeInterval(90), exerciseIndex: 0),
+      exerciseOverlays: [0: [0: SetOverlay(draft)]], exerciseHeadings: ["## " + selected.name], loggedSetCounts: [0])
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
     let restore = SessionRestore(root: root)
@@ -27,7 +27,7 @@ final class LocalizedWorkoutTests: XCTestCase {
     let reopened = try XCTUnwrap(restore.load())
     XCTAssertEqual(reopened, snapshot)
     XCTAssertEqual(reopened.exerciseHeadings, ["## " + english.name])
-    let recovered = try XCTUnwrap(reopened.overlays[0]?.draft)
+    let recovered = try XCTUnwrap(reopened.exerciseOverlays?[0]?[0]?.draft)
     XCTAssertEqual(recovered, draft)
     let spec = try XCTUnwrap(recovered.spec())
     XCTAssertEqual(spec.weight, 62.5)

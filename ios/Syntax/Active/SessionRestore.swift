@@ -14,14 +14,26 @@ struct StagedSession: Codable, Equatable {
   let scheduledRevision: String?
 }
 
-struct SessionSnapshot: Codable, Equatable {
+/// A rest interval: the deadline anchors it, so no index or total exists without one.
+struct RestState: Codable, Equatable {
+  var deadline: Date
+  var exerciseIndex: UInt32?
+  var totalSeconds: Int?
+}
+
+struct ActivityState: Codable, Equatable {
+  var id: UUID
+  var startedAt: Date
+}
+
+struct SessionSnapshot: Equatable {
+  static let schemaVersion = 2
+
   var workoutPath: String
   var currentExerciseIndex: UInt32
-  var overlays: [Int: SetOverlay] = [:]
   var loggedSets: [SessionLoggedSet]
   var startedAt: Date?
-  var restDeadline: Date?
-  var restExerciseIndex: UInt32?
+  var rest: RestState?
   var exerciseTargets: [UInt32: String]?
   var exerciseOverlays: [UInt32: [Int: SetOverlay]]?
   var targetSetCounts: [UInt32: Int]?
@@ -31,13 +43,17 @@ struct SessionSnapshot: Codable, Equatable {
   var pendingSetLog: PendingSetLog?
   var documentDigest: String?
   var creationRoot: URL?
-  var activityID: UUID?
-  var activityStartedAt: Date?
-  var restTotalSeconds: Int?
+  var activity: ActivityState?
   var stage: StagedSession?
   var timedSet: SetTimerModel.Phase?
   var loggingModes: [UInt32: ExerciseLoggingMode]?
   var distanceUnits: [UInt32: DistanceUnit]?
+
+  var restDeadline: Date? { rest?.deadline }
+  var restExerciseIndex: UInt32? { rest?.exerciseIndex }
+  var restTotalSeconds: Int? { rest?.totalSeconds }
+  var activityID: UUID? { activity?.id }
+  var activityStartedAt: Date? { activity?.startedAt }
 
   mutating func reconcileExercises(
     _ exercises: [ExerciseRecord], trustDuplicatePositions: Bool = true
@@ -77,14 +93,16 @@ struct SessionSnapshot: Codable, Equatable {
       return SessionLoggedSet(exerciseIndex: index, text: $0.text)
     }
     currentExerciseIndex = mapping[currentExerciseIndex] ?? exercises.first?.index ?? 0
-    overlays = [:]
     organization?.reconcile(using: mapping)
     if let order = organization?.order, !order.isEmpty {
       let positioned = Set(order)
       organization?.order.append(
         contentsOf: exercises.map(\.index).filter { !positioned.contains($0) })
     }
-    restExerciseIndex = restExerciseIndex.flatMap { mapping[$0] }
+    if var currentRest = rest {
+      currentRest.exerciseIndex = currentRest.exerciseIndex.flatMap { mapping[$0] }
+      rest = currentRest
+    }
     if let attempt = pendingSetLog {
       pendingSetLog = mapping[attempt.exercise].map { index in
         PendingSetLog(
@@ -98,7 +116,7 @@ struct SessionSnapshot: Codable, Equatable {
   private func remapDrafts(using mapping: [UInt32: UInt32], slotOffsets: [UInt32: Int])
     -> [UInt32: [Int: SetOverlay]]
   {
-    let drafts = exerciseOverlays ?? [currentExerciseIndex: overlays]
+    let drafts = exerciseOverlays ?? [:]
     return drafts.reduce(into: [:]) { result, entry in
       guard let index = mapping[entry.key] else { return }
       let offset = slotOffsets[entry.key] ?? 0
@@ -118,6 +136,95 @@ struct SessionSnapshot: Codable, Equatable {
         if let index = mapping[entry.key] { result[index] = entry.value }
       }
     }
+  }
+}
+
+extension SessionSnapshot: Codable {
+  private enum CodingKeys: String, CodingKey {
+    case schemaVersion, workoutPath, currentExerciseIndex, loggedSets, startedAt, rest
+    case exerciseTargets, exerciseOverlays, targetSetCounts, exerciseHeadings, loggedSetCounts
+    case organization, pendingSetLog, documentDigest, creationRoot, activity, stage, timedSet
+    case loggingModes, distanceUnits
+    case overlays, restDeadline, restExerciseIndex, restTotalSeconds
+    case activityID, activityStartedAt
+  }
+
+  init(from decoder: Decoder) throws {
+    let c = try decoder.container(keyedBy: CodingKeys.self)
+    let version = try c.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 1
+    workoutPath = try c.decode(String.self, forKey: .workoutPath)
+    currentExerciseIndex = try c.decode(UInt32.self, forKey: .currentExerciseIndex)
+    loggedSets = try c.decodeIfPresent([SessionLoggedSet].self, forKey: .loggedSets) ?? []
+    startedAt = try c.decodeIfPresent(Date.self, forKey: .startedAt)
+    exerciseTargets = try c.decodeIfPresent([UInt32: String].self, forKey: .exerciseTargets)
+    exerciseOverlays = try c.decodeIfPresent(
+      [UInt32: [Int: SetOverlay]].self, forKey: .exerciseOverlays)
+    targetSetCounts = try c.decodeIfPresent([UInt32: Int].self, forKey: .targetSetCounts)
+    exerciseHeadings = try c.decodeIfPresent([String].self, forKey: .exerciseHeadings)
+    loggedSetCounts = try c.decodeIfPresent([Int].self, forKey: .loggedSetCounts)
+    organization = try c.decodeIfPresent(WorkoutOrganization.self, forKey: .organization)
+    pendingSetLog = try c.decodeIfPresent(PendingSetLog.self, forKey: .pendingSetLog)
+    documentDigest = try c.decodeIfPresent(String.self, forKey: .documentDigest)
+    creationRoot = try c.decodeIfPresent(URL.self, forKey: .creationRoot)
+    stage = try c.decodeIfPresent(StagedSession.self, forKey: .stage)
+    timedSet = try c.decodeIfPresent(SetTimerModel.Phase.self, forKey: .timedSet)
+    loggingModes = try c.decodeIfPresent(
+      [UInt32: ExerciseLoggingMode].self, forKey: .loggingModes)
+    distanceUnits = try c.decodeIfPresent([UInt32: DistanceUnit].self, forKey: .distanceUnits)
+    if version >= 2 {
+      rest = try c.decodeIfPresent(RestState.self, forKey: .rest)
+      activity = try c.decodeIfPresent(ActivityState.self, forKey: .activity)
+    } else {
+      try migrateV1(c)
+    }
+  }
+
+  private mutating func migrateV1(_ c: KeyedDecodingContainer<CodingKeys>) throws {
+    if exerciseOverlays == nil,
+      let overlays = try c.decodeIfPresent([Int: SetOverlay].self, forKey: .overlays),
+      !overlays.isEmpty
+    {
+      exerciseOverlays = overlays.reduce(into: [:]) { result, entry in
+        result[entry.value.exerciseIndex, default: [:]][entry.key] = entry.value
+      }
+    }
+    rest = try c.decodeIfPresent(Date.self, forKey: .restDeadline).map {
+      RestState(
+        deadline: $0,
+        exerciseIndex: try c.decodeIfPresent(UInt32.self, forKey: .restExerciseIndex),
+        totalSeconds: try c.decodeIfPresent(Int.self, forKey: .restTotalSeconds))
+    }
+    activity = try c.decodeIfPresent(UUID.self, forKey: .activityID).map {
+      // WHY: v1 restore fell back to the workout start, then to the restore time.
+      ActivityState(
+        id: $0,
+        startedAt: try c.decodeIfPresent(Date.self, forKey: .activityStartedAt)
+          ?? startedAt ?? Date())
+    }
+  }
+
+  func encode(to encoder: Encoder) throws {
+    var c = encoder.container(keyedBy: CodingKeys.self)
+    try c.encode(Self.schemaVersion, forKey: .schemaVersion)
+    try c.encode(workoutPath, forKey: .workoutPath)
+    try c.encode(currentExerciseIndex, forKey: .currentExerciseIndex)
+    try c.encode(loggedSets, forKey: .loggedSets)
+    try c.encodeIfPresent(startedAt, forKey: .startedAt)
+    try c.encodeIfPresent(rest, forKey: .rest)
+    try c.encodeIfPresent(exerciseTargets, forKey: .exerciseTargets)
+    try c.encodeIfPresent(exerciseOverlays, forKey: .exerciseOverlays)
+    try c.encodeIfPresent(targetSetCounts, forKey: .targetSetCounts)
+    try c.encodeIfPresent(exerciseHeadings, forKey: .exerciseHeadings)
+    try c.encodeIfPresent(loggedSetCounts, forKey: .loggedSetCounts)
+    try c.encodeIfPresent(organization, forKey: .organization)
+    try c.encodeIfPresent(pendingSetLog, forKey: .pendingSetLog)
+    try c.encodeIfPresent(documentDigest, forKey: .documentDigest)
+    try c.encodeIfPresent(creationRoot, forKey: .creationRoot)
+    try c.encodeIfPresent(activity, forKey: .activity)
+    try c.encodeIfPresent(stage, forKey: .stage)
+    try c.encodeIfPresent(timedSet, forKey: .timedSet)
+    try c.encodeIfPresent(loggingModes, forKey: .loggingModes)
+    try c.encodeIfPresent(distanceUnits, forKey: .distanceUnits)
   }
 }
 
@@ -165,6 +272,8 @@ struct SetOverlay: Codable, Equatable {
 }
 
 struct SessionRestore {
+  static let quarantineLimit = 5
+
   let root: URL
 
   static func defaultRoot(fileManager: FileManager = .default) -> URL {
@@ -201,9 +310,24 @@ struct SessionRestore {
     try FileManager.default.removeItem(at: file)
   }
 
+  /// Moves an unreadable snapshot aside instead of deleting it, keeping the newest few.
+  func quarantine(now: Date = Date()) throws {
+    guard FileManager.default.fileExists(atPath: file.path) else { return }
+    let folder = root.appending(path: "quarantine", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let stamp = String(format: "%015.0f", now.timeIntervalSince1970 * 1000)
+    let name = "active-session-\(stamp)-\(UUID().uuidString.prefix(8)).json"
+    try FileManager.default.moveItem(at: file, to: folder.appending(path: name))
+    let kept = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+      .filter { $0.hasPrefix("active-session-") }.sorted()
+    for old in kept.dropLast(Self.quarantineLimit) {
+      try? FileManager.default.removeItem(at: folder.appending(path: old))
+    }
+  }
+
   /// The saved path, only when the open vault can read, parse and write it.
   ///
-  /// A snapshot left by another vault or an older build is cleared instead, so
+  /// A snapshot left by another vault is cleared and an unreadable one quarantined, so
   /// relaunching never opens a workout that cannot save. A slow provider keeps
   /// the snapshot for the next launch.
   func resumablePath(
@@ -213,7 +337,7 @@ struct SessionRestore {
     do {
       snapshot = try load()
     } catch is DecodingError {
-      try? clear()
+      try? quarantine()
       await onStale()
       return nil
     } catch {

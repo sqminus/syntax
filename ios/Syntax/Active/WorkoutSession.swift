@@ -51,15 +51,14 @@ final class WorkoutSession {
     SessionSnapshot(
       workoutPath: workoutPath,
       currentExerciseIndex: currentExerciseIndex,
-      overlays: drafts(for: currentExerciseIndex).mapValues(SetOverlay.init),
       loggedSets: loggedSets,
       startedAt: startedAt,
-      restDeadline: restDeadline,
-      restExerciseIndex: restExerciseIndex,
+      rest: restDeadline.map {
+        RestState(deadline: $0, exerciseIndex: restExerciseIndex, totalSeconds: restTotalSeconds)
+      },
       exerciseOverlays: exerciseOverlays.isEmpty
         ? nil : exerciseOverlays.mapValues { $0.mapValues(SetOverlay.init) },
-      activityID: activityID, activityStartedAt: activityStartedAt,
-      restTotalSeconds: restTotalSeconds
+      activity: ActivityState(id: activityID, startedAt: activityStartedAt)
     )
   }
 
@@ -120,14 +119,7 @@ final class WorkoutSession {
 
   private static func restoredDrafts(_ snapshot: SessionSnapshot) -> [UInt32: [Int: SetEntryDraft]]
   {
-    if let stored = snapshot.exerciseOverlays {
-      return stored.mapValues { $0.mapValues(\.draft) }
-    }
-    var drafts: [UInt32: [Int: SetEntryDraft]] = [:]
-    for (slot, overlay) in snapshot.overlays {
-      drafts[overlay.exerciseIndex, default: [:]][slot] = overlay.draft
-    }
-    return drafts
+    (snapshot.exerciseOverlays ?? [:]).mapValues { $0.mapValues(\.draft) }
   }
 
   func startRest(at date: Date, duration: TimeInterval, exerciseIndex: UInt32? = nil) {
