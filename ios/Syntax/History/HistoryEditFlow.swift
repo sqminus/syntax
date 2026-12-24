@@ -90,7 +90,7 @@ extension View {
   }
 }
 
-/// Opens the editor on the newest editable workout for `scripts/ui-snapshot`.
+/// Opens the editor on the newest editable workout for the `history-edit` snapshot launch.
 struct SnapshotHistoryEditOpener: ViewModifier {
   let workouts: [HistoryWorkout]
   @Binding var request: HistoryEditRequest?

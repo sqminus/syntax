@@ -4,8 +4,8 @@ import UIKit
 
 /// Debug launch arguments that open a prepared vault on one screen. Release builds ignore them.
 enum SnapshotLaunch {
-  /// Each case is also listed in `scripts/snapshot_lib/scenarios.py`; add a case only with the
-  /// code that opens and marks the screen, or the shot silently repeats the tab root.
+  /// Add a case only with the code that opens and marks the screen, or the shot silently
+  /// repeats the tab root.
   enum Screen: String {
     case train
     case history

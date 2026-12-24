@@ -1,0 +1,8 @@
+// Copy to ios/Local.xcconfig (ignored by git) to build under your own identity.
+// Test, Live Activity and watch bundle IDs follow SYNTAX_BUNDLE_IDENTIFIER.
+
+SYNTAX_BUNDLE_IDENTIFIER = com.example.syntax
+DEVELOPMENT_TEAM = ABCDE12345
+
+// Associated domains need a team-owned domain. Simulator builds ignore it.
+SYNTAX_APPLINKS_DOMAIN = example.com

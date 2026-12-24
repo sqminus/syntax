@@ -2,6 +2,17 @@
 
 Syntax is a native workout log for iPhone, iPad and Android. Workouts live in a Markdown folder you control. Core logging works offline without an account. The community client includes workout entry, the exercise library, personal records and a 90-day workout list. The list filter never deletes files.
 
+## What the open-source build includes
+
+- iPhone and iPad app, Apple Watch app and the rest-timer Live Activity
+- Android app
+- Apple Health (HealthKit) and Health Connect integration
+- Calendar sync for planned workouts
+- AI coach access to the vault through an external `syntax mcp` CLI. The app only copies its config.
+- The phone-side Garmin Connect IQ bridge
+
+It does not include the Garmin Connect IQ watch app (source or binary) or proprietary Syntax Pro features. `scripts/check-community.sh` keeps purchase and premium-access code out of this repository.
+
 ## Languages
 
 English is the baseline. Simplified Chinese is a partial preview for the core workout flow. The current draft covers 350 of 1,125 exercise names, all 61 category, muscle and equipment terms, and 13 of 447 sets of instructions. These translations still need language and safety review. Missing translations fall back to English. Language changes preserve the original workout files, exercise identifiers and custom names.
@@ -45,7 +56,11 @@ python3 scripts/test-ios.py
 
 This selects an available iPhone simulator and runs `SyntaxTests` and `LocalizedWorkoutUITests`. For unit tests only, run `python3 scripts/test-ios.py --unit-only`.
 
-Use separate identifiers for your own distributed builds. Community builds contain no store purchase flow or official signing credentials. Send changes through pull requests with signed-off commits under the [DCO](DCO.md). Use synthetic data for tests.
+### One-command checks
+
+With [just](https://github.com/casey/just) installed, `just l0` runs the source and translation checks. `just verify-android` and `just verify-ios` run the platform suites above, and `just l1` runs everything CI runs.
+
+Use separate identifiers for your own distributed builds. See [Contributing](CONTRIBUTING.md#use-your-own-identifiers). Community builds contain no store purchase flow or official signing credentials. Send changes through pull requests with signed-off commits under the [DCO](DCO.md). Use synthetic data for tests.
 
 ## Licensing
 

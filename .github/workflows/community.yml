@@ -12,17 +12,34 @@ concurrency:
 permissions:
   contents: read
 
+# Trusted same-repo runs use self-hosted labels when the repository variables are set.
+# Fork PRs and unset variables fall back to GitHub-hosted runners.
+
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'pull_request_target' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) || vars.LINUX_RUNNER_LABELS == '') && 'ubuntu-24.04' || fromJSON(vars.LINUX_RUNNER_LABELS) }}
     outputs:
       android: ${{ steps.paths.outputs.android }}
       ios: ${{ steps.paths.outputs.ios }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 0
+      - name: Check DCO sign-off
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=0
+          for c in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            if ! grep -q '^Signed-off-by: ' <<< "$(git show -s --format=%B "$c")"; then
+              echo "::error::Commit $c has no Signed-off-by trailer. Use git commit -s (see DCO.md)."
+              status=1
+            fi
+          done
+          exit $status
       - run: bash scripts/check-community.sh
       - run: python3 scripts/localize.py --check
       - name: Select builds from the PR merge diff
@@ -53,15 +70,20 @@ jobs:
   android:
     needs: checks
     if: github.event_name != 'pull_request' || needs.checks.outputs.android == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'pull_request_target' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) || vars.LINUX_RUNNER_LABELS == '') && 'ubuntu-24.04' || fromJSON(vars.LINUX_RUNNER_LABELS) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: sdk/.release-cache
+          key: sdk-release-${{ hashFiles('sdk/SHA256SUMS') }}
       - run: bash scripts/fetch-sdk.sh
       - name: Read the verified SDK revision
         id: sdk
@@ -69,12 +91,20 @@ jobs:
           pin=$(cat sdk/syntax-workout-sdk.rev)
           [[ "$pin" =~ ^[0-9a-f]{40}$ ]] || exit 1
           echo "pin=$pin" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: sqminus/syntax-workout-sdk
           ref: ${{ steps.sdk.outputs.pin }}
           path: syntax-workout-sdk
           persist-credentials: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            syntax-workout-sdk/target
+          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ steps.sdk.outputs.pin }}
       - name: Build the Linux library for JVM tests
         working-directory: syntax-workout-sdk
         run: |
@@ -88,10 +118,14 @@ jobs:
   ios:
     needs: checks
     if: github.event_name != 'pull_request' || needs.checks.outputs.ios == 'true'
-    runs-on: macos-26
+    runs-on: ${{ (github.event_name == 'pull_request_target' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) || vars.MAC_RUNNER_LABELS == '') && 'macos-26' || fromJSON(vars.MAC_RUNNER_LABELS) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: sdk/.release-cache
+          key: sdk-release-${{ hashFiles('sdk/SHA256SUMS') }}
       - run: bash scripts/fetch-sdk.sh
       - run: python3 scripts/test-ios.py

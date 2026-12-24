@@ -1,8 +1,16 @@
 # Contributing to Syntax
 
-Start with the [build and test instructions](README.md#build). Use a disposable vault with synthetic data. Never attach personal workout files, credentials or screenshots showing private paths.
+`sqminus/syntax` is the upstream source of truth for the open-source community app. Downstream and private distributions consume it. Open external pull requests here directly.
+
+Start with the [build and test instructions](README.md#build). `just l0` runs the quick checks and `just l1` runs the full local gate (see [One-command checks](README.md#one-command-checks)). GitHub Actions runs the same checks on every pull request and rejects commits without a `Signed-off-by:` trailer. Use a disposable vault with synthetic data. Never attach personal workout files, credentials or screenshots showing private paths.
 
 Keep each pull request focused. Describe the behavior, how to reproduce it, the platforms tested and any skipped checks. Sign off your own commits with `git commit -s` under the [Developer Certificate of Origin](DCO.md).
+
+## Use your own identifiers
+
+On iOS, copy `ios/Local.xcconfig.example` to `ios/Local.xcconfig` (ignored by git) and set `SYNTAX_BUNDLE_IDENTIFIER`, `DEVELOPMENT_TEAM` and `SYNTAX_APPLINKS_DOMAIN`. Test, Live Activity and watch bundle IDs follow the app ID. Simulator builds need none of these.
+
+On Android, pass `-Psyntax.applicationId=com.example.syntax.dev` to Gradle or set `syntax.applicationId` in `~/.gradle/gradle.properties`. The Kotlin package and `namespace` stay `com.yuanjiasu.syntax`.
 
 ## Translate the interface
 

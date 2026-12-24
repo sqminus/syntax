@@ -1,0 +1,14 @@
+// Shared identity settings for every target. Override them in an untracked
+// Local.xcconfig next to this file (see Local.xcconfig.example).
+
+// App bundle ID. Test, extension and watch IDs are derived from it.
+SYNTAX_BUNDLE_IDENTIFIER = com.yuanjiasu.syntax
+PRODUCT_BUNDLE_IDENTIFIER = $(SYNTAX_BUNDLE_IDENTIFIER)
+
+// Empty by default so simulator builds need no Apple developer account.
+DEVELOPMENT_TEAM =
+
+// Universal-link domain in Syntax.entitlements.
+SYNTAX_APPLINKS_DOMAIN = syntax.fitness
+
+#include? "Local.xcconfig"

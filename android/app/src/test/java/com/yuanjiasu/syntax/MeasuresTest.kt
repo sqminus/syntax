@@ -131,4 +131,8 @@ class MeasuresTest {
 }
 
 internal fun resource(name: String): String =
-    checkNotNull(MeasuresTest::class.java.getResource("/compatibility/$name")).readText()
+    checkNotNull(
+        listOf("compatibility", "workouts", "programs").firstNotNullOfOrNull {
+            MeasuresTest::class.java.getResource("/$it/$name")
+        }
+    ) { "Missing test fixture $name" }.readText()

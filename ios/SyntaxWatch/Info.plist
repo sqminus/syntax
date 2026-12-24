@@ -5,7 +5,7 @@
 	<key>WKApplication</key>
 	<true/>
 	<key>WKCompanionAppBundleIdentifier</key>
-	<string>com.yuanjiasu.syntax</string>
+	<string>$(SYNTAX_BUNDLE_IDENTIFIER)</string>
 	<key>WKBackgroundModes</key>
 	<array>
 		<string>workout-processing</string>

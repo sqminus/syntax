@@ -30,7 +30,7 @@ android {
     buildToolsVersion '36.0.0'
 
     defaultConfig {
-        applicationId 'com.yuanjiasu.syntax'
+        applicationId providers.gradleProperty('syntax.applicationId').orElse('com.yuanjiasu.syntax').get()
         if (localeChecks) testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         minSdk 29
         targetSdk 36
@@ -61,6 +61,8 @@ android {
             jniLibs.srcDirs('../sdk/jniLibs')
             assets.srcDir(files(sharedAssets).builtBy(syncSharedSyntaxAssets))
         }
+        // Shared vault fixtures load as /workouts/<name> and /programs/<name>.
+        test.resources.srcDir('../../fixtures/vault')
     }
     buildFeatures {
         compose true
