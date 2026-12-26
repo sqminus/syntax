@@ -8,13 +8,15 @@ struct DiagnosticsScreen: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      ScrollView {
-        Text(bodyText)
-          .font(.system(.footnote, design: .monospaced))
-          .foregroundStyle(DesignTokens.color(report.isEmpty ? .ink2 : .ink1, scheme: colorScheme))
-          .textSelection(.enabled)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding()
+      if isRunning || !report.isEmpty {
+        ScrollView {
+          Text(bodyText)
+            .font(.system(.footnote, design: .monospaced))
+            .foregroundStyle(DesignTokens.color(report.isEmpty ? .ink2 : .ink1, scheme: colorScheme))
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+        }
       }
       HStack(spacing: 12) {
         Button("Run diagnostics", action: run)
@@ -43,9 +45,6 @@ struct DiagnosticsScreen: View {
   private var bodyText: String {
     if isRunning {
       return "Running diagnostics…"
-    }
-    if report.isEmpty {
-      return "Checks that the workout SDK can read a sample workout. The check does not access your vault."
     }
     return report
   }

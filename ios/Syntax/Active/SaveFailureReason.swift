@@ -16,25 +16,25 @@ enum SaveFailureReason: Equatable, Sendable {
   var message: String {
     switch self {
     case .readOnly:
-      "Not saved. This folder is read-only, so Syntax can't write to it."
+      "Folder is read-only."
     case .accessLost:
-      "Not saved. Syntax lost access to this folder. Choose it again in Settings."
+      "Folder access lost. Choose it again in Settings."
     case .changedElsewhere:
-      "Not saved. This file changed in another app. Try again to use the latest copy."
+      "File changed elsewhere."
     case .timedOut:
-      "Not saved. The folder took too long to respond. Check iCloud, then try again."
+      "Folder timed out."
     case .cancelled:
-      "Not saved. The save was interrupted. Try again."
+      "Save interrupted."
     case .diskError:
-      "Not saved. The file couldn't be written. Check free space, then try again."
+      "Couldn't write file."
     case .unreadable:
-      "Not saved. Syntax couldn't read this workout file."
+      "Couldn't read workout file."
     case .rejectedNames:
-      "Not saved. Those exercise names can't be written as headings."
+      "Invalid exercise names."
     case .invalidInput(let detail):
       Self.invalidInputMessage(detail)
     case .unsupportedSyntax:
-      "Not saved. This workout file has lines Syntax can't edit."
+      "Unsupported workout syntax."
     }
   }
 
@@ -50,15 +50,9 @@ enum SaveFailureReason: Equatable, Sendable {
   }
 
   private static func invalidInputMessage(_ detail: String?) -> String {
-    guard let detail else {
-      return "Not saved. Check the entered values and try again."
-    }
-    let trimmed = detail.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else {
-      return "Not saved. Check the entered values and try again."
-    }
-    let ended = trimmed.hasSuffix(".") ? trimmed : trimmed + "."
-    return "Not saved. \(ended)"
+    guard let trimmed = detail?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty
+    else { return "Invalid input." }
+    return trimmed.hasSuffix(".") ? trimmed : trimmed + "."
   }
 
   init?<Value>(_ result: Result<Value, VaultError>) {

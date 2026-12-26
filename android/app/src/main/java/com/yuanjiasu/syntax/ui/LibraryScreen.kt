@@ -69,7 +69,7 @@ internal fun LibraryScreen(model: SyntaxViewModel, open: (Exercise) -> Unit) {
         LibraryFilters(filter) { filter = it; listState.requestScrollToItem(0) }
         LazyColumn(state = listState,
             contentPadding = PaddingValues(start = Space.lg, end = Space.lg, bottom = Space.xl)) {
-            if (results.isEmpty()) item { EmptyContent(stringResource(R.string.ui_no_exercises), stringResource(R.string.ui_try_muscle)) }
+            if (results.isEmpty()) item { EmptyContent(stringResource(R.string.ui_no_exercises)) }
             else libraryResults(results, query, open)
         }
     }

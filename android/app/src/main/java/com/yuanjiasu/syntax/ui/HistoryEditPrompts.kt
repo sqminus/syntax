@@ -74,8 +74,7 @@ internal fun SavedEditPrompts(
             }
         }
         is SavedEditPrompt.Remove -> exercises.getOrNull(prompt.exercise)?.let { exercise ->
-            Confirm("Remove ${exercise.name}?", loggedSetsRemoved(exercise.sets.size).takeIf { exercise.sets.isNotEmpty() }
-                ?: "It will be removed from this workout.", "Remove", dismiss,
+            Confirm("Remove ${exercise.name}?", loggedSetsRemoved(exercise.sets.size).takeIf { exercise.sets.isNotEmpty() }, "Remove", dismiss,
                 { edit { SavedWorkoutEdit.RemoveExercise(prompt.exercise) } }, destructive = true, busy = saving)
         }
         is SavedEditPrompt.EditSet -> EditLoggedSet(prompt.set, unit, dismiss, saving, error) { input ->

@@ -160,7 +160,7 @@ struct CoachFileSheet: View {
     case nil:
       ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
     case .unavailable:
-      Text("coach.md can't be read from this vault right now.")
+      Text("Can't read coach.md.")
         .font(DesignTokens.font(.body))
         .foregroundStyle(DesignTokens.color(.ink2, scheme: colorScheme))
         .padding(DesignTokens.Spacing.lg)
@@ -222,7 +222,7 @@ struct CoachFileSheet: View {
     defer { saving = false }
     let result = await file.load()
     if result == .unavailable, loaded != nil {
-      problem = "Could not reload coach.md. Your edits are still here."
+      problem = "Could not reload coach.md."
       return
     }
     conflicted = false

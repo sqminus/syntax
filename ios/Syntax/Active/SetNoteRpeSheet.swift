@@ -94,7 +94,7 @@ struct SetNoteRpeSheet: View {
   }
 
   private var noteField: some View {
-    TextField("Note (e.g. paused, felt light)", text: $note)
+    TextField("Optional", text: $note)
       .textFieldStyle(.plain)
       .font(DesignTokens.font(.body))
       .foregroundStyle(DesignTokens.color(.ink1, scheme: colorScheme))

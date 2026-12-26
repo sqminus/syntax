@@ -252,7 +252,7 @@ enum HistoryDurationText {
     let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     guard !trimmed.isEmpty else { return "" }
     if let seconds = canonicalSeconds(trimmed), seconds < secondsPerMinute {
-      return "\(seconds) \(seconds == 1 ? "second" : "seconds")"
+      return "\(seconds)s"
     }
     let minutes = Self.minutes(in: trimmed)
     guard minutes > 0 else { return trimmed }
@@ -287,8 +287,7 @@ enum HistoryDurationText {
 
   private static func phrase(_ minutes: Int) -> String {
     if minutes < Self.minutesPerHour {
-      let word = minutes == 1 ? "minute" : "minutes"
-      return "\(minutes) \(word)"
+      return "\(minutes)m"
     }
     let hours = minutes / Self.minutesPerHour
     let remain = minutes % Self.minutesPerHour

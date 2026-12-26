@@ -115,7 +115,7 @@ struct WorkoutShareCardView: View {
 
   private var recordList: some View {
     VStack(alignment: .leading, spacing: 6) {
-      label("Personal records")
+      label(String(localized: "PRs"))
       ForEach(content.records, id: \.self) { record in
         HStack(alignment: .firstTextBaseline, spacing: 6) {
           Text("PR")

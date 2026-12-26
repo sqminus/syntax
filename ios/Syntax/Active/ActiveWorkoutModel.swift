@@ -11,7 +11,7 @@ enum ActiveCopy {
   static let cancelEdit = String(localized: "Cancel")
   static let finish = String(localized: "Finish workout")
   static let readOnly =
-    String(localized: "Syntax cannot edit some lines in this file, so it is read-only. Nothing was changed.")
+    String(localized: "Read-only file")
   static let distance = String(localized: "Distance")
   static let time = String(localized: "Time")
   static let load = String(localized: "Load")

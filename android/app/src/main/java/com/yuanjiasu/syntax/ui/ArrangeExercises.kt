@@ -311,7 +311,6 @@ internal fun SupersetDialog(
         title = { Text(if (existing) "Edit superset" else "Create superset") },
         text = {
             Column {
-                Muted("Select at least two exercises in training order. Rest starts after each round.")
                 LazyColumn(Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * .35f).dp)) {
                     itemsIndexed(exercises, key = { _, exercise -> exercise.id }) { _, exercise ->
                         val number = members.indexOf(exercise.id)

@@ -169,6 +169,7 @@ struct ExerciseCard<Editor: ExerciseEditing>: View {
   @ViewBuilder
   private var progress: some View {
     let text = Text(state.sets)
+      .accessibilityLabel("\(state.completed) of \(state.total) sets")
       .font(DesignTokens.font(.caption).monospacedDigit())
       .foregroundStyle(DesignTokens.color(progressTone, scheme: colorScheme))
       .lineLimit(1)

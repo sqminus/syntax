@@ -57,18 +57,11 @@ struct RoutinePreviewSheet: View {
   private var exercises: [NextWorkoutExercise] { preview.routine?.exercises ?? [] }
 
   private var header: some View {
-    VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
-      Text(title)
-        .font(DesignTokens.font(.cardTitle))
-        .foregroundStyle(ink1)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityIdentifier("routine-preview-title")
-      if preview.routine != nil {
-        Text(RoutinePreviewText.count(exercises.count))
-          .font(DesignTokens.font(.caption).monospacedDigit())
-          .foregroundStyle(DesignTokens.color(.ink3, scheme: colorScheme))
-      }
-    }
+    Text(title)
+      .font(DesignTokens.font(.cardTitle))
+      .foregroundStyle(ink1)
+      .accessibilityAddTraits(.isHeader)
+      .accessibilityIdentifier("routine-preview-title")
   }
 
   @ViewBuilder
@@ -127,12 +120,12 @@ struct RoutinePreviewSheet: View {
       Button {
         choose(.start)
       } label: {
-        Label("Start workout", systemImage: "play.fill")
+        Label("Start", systemImage: "play.fill")
       }
       .buttonStyle(.syntaxPrimary(fullWidth: true))
       .disabled(exercises.isEmpty)
       .accessibilityIdentifier("routine-preview-start")
-      Button("Delete routine", role: .destructive) { choose(.delete) }
+      Button("Delete", role: .destructive) { choose(.delete) }
         .buttonStyle(.plain)
         .font(DesignTokens.font(.label))
         .foregroundStyle(DesignTokens.color(.red, scheme: colorScheme))
@@ -144,10 +137,6 @@ struct RoutinePreviewSheet: View {
 }
 
 enum RoutinePreviewText {
-  static func count(_ count: Int) -> String {
-    HistoryListCopy.count(count, one: "exercise", many: "exercises")
-  }
-
   /// Muscle and equipment for catalog movements; custom names have none.
   static func subtitle(_ name: String) -> String? {
     guard let exercise = ExerciseIllustration.exercise(named: name) else { return nil }

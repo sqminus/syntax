@@ -102,8 +102,7 @@ internal fun HistoryScreen(
                     LazyColumn(contentPadding = PaddingValues(start = Space.lg, end = Space.lg, bottom = Space.xl),
                         verticalArrangement = Arrangement.spacedBy(Space.md)) {
                         if (workouts.isEmpty()) item {
-                            EmptyContent(if (query.isBlank()) stringResource(R.string.ui_no_workouts) else stringResource(R.string.ui_no_matches),
-                                if (query.isBlank()) stringResource(R.string.ui_history_hint) else stringResource(R.string.ui_search_hint))
+                            EmptyContent(if (query.isBlank()) stringResource(R.string.ui_no_workouts) else stringResource(R.string.ui_no_matches))
                         }
                         months.forEach { month ->
                             item(key = "month-${month.month}") { HistoryMonthHeader(month, model.settings.unit) }

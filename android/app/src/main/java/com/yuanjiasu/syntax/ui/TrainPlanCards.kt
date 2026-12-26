@@ -103,7 +103,7 @@ internal fun UpNextPlanCard(entry: PlanEntry, model: SyntaxViewModel, enabled: B
     }
     when (action) {
         PlanAction.Save -> SaveRoutineDialog(entry, model, { action = null })
-        PlanAction.Clear -> Confirm("Clear Up Next?", "This removes next.md from Up Next.",
+        PlanAction.Clear -> Confirm("Clear Up Next?", null,
             "Clear plan", { action = null }, { action = null; model.removePlan(entry) },
             destructive = true, busy = model.busy)
         else -> Unit

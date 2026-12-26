@@ -13,7 +13,6 @@ open_history	Open History	打开历史
 one_day	1 training day	训练 1 天
 training_days	{count} training days	训练 {count} 天
 routines	Routines	训练模板
-empty_routines	Save a finished workout as a routine to start it again here.	将完成的训练保存为模板，即可在这里再次开始。
 up_next	Up Next	下次训练
 today	Today	今天
 tomorrow	Tomorrow	明天
@@ -23,11 +22,10 @@ vault_settings	Vault settings	训练库设置
 choose_vault	Choose a vault	选择训练库
 change_vault	Change vault	切换训练库
 reading_vault	Reading vault contents	正在读取训练库
-new_vault	New vault on this device	在此设备新建训练库
+new_vault	New local vault	新建本地训练库
 search_exercises	Search exercises	搜索动作
 no_exercises	No exercises found	未找到动作
 no_exercise_match	No exercises match.	没有匹配的动作。
-try_muscle	Try another name or muscle group.	试试其他名称或肌群。
 new_exercise	New exercise	新建动作
 new_custom	New custom exercise	新建自定义动作
 add_exercise	Add exercise	添加动作
@@ -43,14 +41,12 @@ add_selected	Add {count} exercises	添加 {count} 个动作
 workout	Workout	训练
 active_workout	Active workout	训练中
 workout_options	Workout options	训练选项
-no_exercises_yet	No exercises yet	还没有动作
-begin_sets	Add exercises to begin logging sets.	添加动作后即可记录训练组。
 add_set	Add set	添加一组
 log_set	Log set	记录本组
 save_set	Save set	保存本组
 delete_set	Delete set	删除本组
 set_header	SET	组
-previous	PREVIOUS	上次
+previous	LAST	上次
 reps	Reps	次数
 reps_header	REPS	次数
 weight	Weight	重量
@@ -69,14 +65,10 @@ finish_workout	Finish workout	结束训练
 confirm_finish	Finish workout?	结束训练？
 pending_one	1 unlogged set will be discarded.	将舍弃 1 个未记录的组。
 pending_many	{count} unlogged sets will be discarded.	将舍弃 {count} 个未记录的组。
-save_logged	Logged sets will be saved to your vault.	已记录的组将保存到训练库。
-save_pending	Some planned sets aren’t logged. Logged sets will be saved to your vault.	部分计划组尚未记录。已记录的组将保存到训练库。
 discard_workout	Discard workout	放弃训练
 confirm_discard	Discard workout?	放弃训练？
-discard_message	This will discard the current session and its logged sets.	本次训练和已记录的组都将被舍弃。
 discard	Discard	放弃
 resume	Resume	继续
-save_finish	Save and finish	保存并结束
 saved	Workout saved	训练已保存
 save_routine	Save as routine	保存为模板
 routine_saved	Routine saved	模板已保存
@@ -91,11 +83,9 @@ retry	Try again	重试
 workouts	Workouts	训练记录
 records	PRs	个人纪录
 search_workouts	Search workouts	搜索训练
-no_workouts	No workouts yet	暂无训练记录
+no_workouts	No workouts	暂无训练
 empty_vault	No workouts in this vault.	此训练库中暂无训练。
-history_hint	Finished workouts will appear here.	完成的训练会显示在这里。
 no_matches	No matches	没有匹配结果
-search_hint	Try a different search.	试试其他关键词。
 training	Training	训练
 units	Units	单位
 rest	Default rest	默认休息时间
@@ -156,14 +146,12 @@ keep_plan	Keep plan	保留计划
 keep_up_next	Keep Up Next?	保留下次训练计划？
 workout_unavailable	Workout unavailable	训练不可用
 more_actions	More actions	更多操作
-discard_logged_sets	The sets logged in this workout will be removed.	本次训练中已记录的组将被移除。
 share	Share	分享
 shares_an_image_of_this_workout	Shares an image of this workout	分享本次训练的图片
 could_not_undo_order	Could not undo order	无法撤销排序
 ok	OK	好
 form_guide	Form guide	动作指南
-no_earlier_sessions_for_this_exercise_yet	No earlier sessions for this exercise yet.	此动作暂无历史训练记录。
-no_equipment	No equipment	无器械
+no_history	No history	暂无记录
 exercise_actions	Exercise actions	动作选项
 sessions	Sessions	训练次数
 best	Best	最佳表现
@@ -192,12 +180,12 @@ shows_recent_sets	Shows recent sets	显示最近记录的组
 detail_rest	REST	休息
 rest_remaining	Rest remaining	剩余休息时间
 enable_rest_alerts	Enable rest alerts	启用休息提醒
+rest_timer_alert	Alert when rest or hold timers finish?	休息或保持计时结束时提醒？
 decrease_rest_by_15_seconds	Decrease rest by 15 seconds	减少 15 秒休息时间
 increase_rest_by_15_seconds	Increase rest by 15 seconds	增加 15 秒休息时间
 skip	Skip	跳过
 skip_rest	Skip rest	跳过休息
 reload	Reload	重新加载
-remove_logged_set	This removes the logged set from the workout.	这会从训练中移除已记录的这一组。
 workout_in_progress	Workout in progress	训练进行中
 continue	Continue	继续
 discard_and_start_new	Discard and start new	放弃并开始新训练
@@ -224,7 +212,7 @@ load	Load	负重
 exercise	Exercise	动作
 weight_and_reps	Weight and reps	重量和次数
 saving_this_workout	Saving this workout.	正在保存本次训练。
-readonly_explanation	Syntax cannot edit some lines in this file, so it is read-only. Nothing was changed.	Syntax 无法编辑此文件中的部分行，已以只读方式打开。文件未被修改。
+readonly_explanation	Read-only file	只读文件
 could_not_access_that_folder	Could not access that folder.	无法访问该文件夹。
 retry_folder_access	Syntax could not access that folder. Choose it again to retry.	Syntax 无法访问该文件夹。请重新选择文件夹后再试。
 could_not_start_workout	Could not start workout	无法开始训练
@@ -241,7 +229,7 @@ shows_the_exercises	Shows the exercises	显示动作
 couldn_t_save_this_set	Couldn't save this set.	无法保存本组。
 none	None	无
 no_rpe	No RPE	未设置自觉用力程度
-note_e_g_paused_felt_light	Note (e.g. paused, felt light)	备注（如有停顿、感觉轻松）
+optional	Optional	选填
 similar	Similar	相似动作
 dissolve_superset	Dissolve superset	解散超级组
 detail_1_workout	1 workout	1 次训练
@@ -256,9 +244,9 @@ delete_set_count	Delete set {count}	删除第 {count} 组
 could_not_save	Could not save	无法保存
 replace_existing_routine	Replace existing routine?	替换现有模板？
 enter_a_name	Enter a name.	请输入名称。
-this_workout_has_no_exercises_to_save	This workout has no exercises to save.	本次训练中没有可保存的动作。
-a_routine_with_that_name_already_exists	A routine with that name already exists.	已有同名模板。
-routine_changed	The routine changed. Open Save as routine again to review the replacement.	模板已发生变化，请重新打开「保存为模板」确认替换。
-could_not_save_that_routine	Could not save that routine.	无法保存该模板。
+no_exercises_to_save	No exercises to save.	没有可保存的动作。
+routine_exists	Routine already exists.	模板已存在。
+routine_changed	Routine changed. Try again.	模板已更改，请重试。
+routine_save_failed	Could not save.	无法保存。
 one_rep	1 rep	1 次
 rep_count	{count} reps	{count} 次

@@ -66,7 +66,7 @@ internal fun SetNoteRpeSheet(
             }
             SectionLabel(stringResource(R.string.ui_note))
             OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), enabled = !saving, singleLine = true,
-                placeholder = { Text(stringResource(R.string.ui_note_e_g_paused_felt_light)) }, shape = controlShape,
+                placeholder = { Text(stringResource(R.string.ui_optional)) }, shape = controlShape,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done))
         }
     }

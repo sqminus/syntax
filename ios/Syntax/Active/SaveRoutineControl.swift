@@ -5,17 +5,18 @@ struct SaveRoutineControl: View {
   var defaultName: String = ""
   var onSaved: (String) -> Void
 
-  @PaletteScheme private var colorScheme
   @State private var asksForName = false
   @State private var savedSlug: String?
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      saveButton
-      if let savedSlug {
-        savedLine(savedSlug)
-      }
+    Button {
+      asksForName = true
+    } label: {
+      Label(savedSlug == nil ? "Save as routine" : "Routine saved", systemImage: saveIcon)
     }
+    .buttonStyle(.syntaxSecondary(fullWidth: true))
+    .disabled(savedSlug != nil || exercises.isEmpty)
+    .accessibilityIdentifier("save-routine")
     .modifier(
       RoutineSavePrompt(exercises: exercises, defaultName: defaultName, isPresented: $asksForName) {
         savedSlug = $0
@@ -24,28 +25,9 @@ struct SaveRoutineControl: View {
     )
   }
 
-  private var saveButton: some View {
-    Button {
-      asksForName = true
-    } label: {
-      Label(savedSlug == nil ? "Save as routine" : "Saved as routine", systemImage: saveIcon)
-    }
-    .buttonStyle(.syntaxSecondary(fullWidth: true))
-    .disabled(savedSlug != nil || exercises.isEmpty)
-    .accessibilityIdentifier("save-routine")
-  }
-
   private var saveIcon: String {
     savedSlug == nil ? "square.and.arrow.down" : "checkmark"
   }
-
-  private func savedLine(_ slug: String) -> some View {
-    Text(RoutineSaveCopy.saved(slug))
-      .font(DesignTokens.font(.body))
-      .foregroundStyle(DesignTokens.color(.ink2, scheme: colorScheme))
-      .accessibilityIdentifier("routine-saved")
-  }
-
 }
 
 struct RoutineSavePrompt: ViewModifier {

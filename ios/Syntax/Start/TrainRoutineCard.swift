@@ -61,17 +61,10 @@ struct TrainRoutineCard: View {
   private var title: String { RoutineCardText.title(slug: slug, routine: routine) }
 
   private var summary: some View {
-    VStack(alignment: .leading, spacing: 4) {
+    VStack(alignment: .leading, spacing: 8) {
       titleRow
-      if let preview = RoutineCardText.preview(routine) {
-        Text(preview)
-          .font(DesignTokens.font(.label).weight(.regular))
-          .foregroundStyle(DesignTokens.color(.ink2, scheme: colorScheme))
-          .lineLimit(1)
-      }
       if let names = routine?.exerciseNames, !names.isEmpty {
         ExerciseThumbnailStrip(names: names, maxCount: 4, size: 28)
-          .padding(.vertical, 2)
       }
     }
   }
@@ -130,11 +123,6 @@ enum RoutineCardText {
       return title
     }
     return humanized(slug)
-  }
-
-  static func preview(_ routine: RoutineFile?) -> String? {
-    guard let names = routine?.exerciseNames, !names.isEmpty else { return nil }
-    return names.joined(separator: " · ")
   }
 
   /// `sample-push` reads as "Sample Push" until the file's own title loads.

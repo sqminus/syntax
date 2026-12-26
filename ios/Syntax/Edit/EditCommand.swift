@@ -125,21 +125,19 @@ struct EditStatusContent: Equatable, Sendable {
 }
 
 enum EditCopy {
-  static let saving = "Saving this set."
+  static let saving = "Saving…"
   static let saved = "Saved."
   static let notSaved = "Not saved."
   static let dismiss = "Dismiss"
-  static let stillPending = "Not saved. This set is still pending."
-  static let conflict =
-    "This file changed. Reload it, or review the edit again. Nothing was overwritten."
-  static let needsReview =
-    "This file does not match the pending edit. Review it before changing anything."
+  static let stillPending = "Not saved"
+  static let conflict = "File changed elsewhere."
+  static let needsReview = "File out of sync."
   static let reload = "Reload"
   static let review = "Review again"
   static let tryAgain = "Try again"
-  static let doneReviewing = "Done reviewing"
+  static let doneReviewing = "Done"
   static let pendingEdit = "Pending edit"
-  static let editNotWritten = "The edit was not written."
+  static let editNotWritten = "Not written."
   static let currentFile = "File on disk"
   static let reviewTitle = "Review edit"
 }

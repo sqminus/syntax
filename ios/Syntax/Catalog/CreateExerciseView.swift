@@ -174,8 +174,7 @@ struct CreateExerciseView: View {
       if let updated = await CustomExerciseStore.save(draft, over: edit, to: vault) {
         onEdit?(updated)
       } else {
-        error =
-          "Could not save. Use a unique name, or reopen the exercise to load its latest version."
+        error = "Could not save. Name may already exist."
       }
     } else if await CustomExerciseStore.save(draft, to: vault) {
       onCreate(trimmed)

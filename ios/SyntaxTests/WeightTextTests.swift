@@ -29,4 +29,15 @@ final class WeightTextTests: XCTestCase {
     XCTAssertEqual(stats.line, "1 set · 10 reps · 187.5 kg")
     XCTAssertEqual(FocusSetText.line(for: set), "18.75 × 10")
   }
+
+  func testSummaryGroupsRepeatedSetsAndKeepsUnlabeledCounts() {
+    let timed = SetRecord(
+      index: 0, raw: "30s", warmup: false, note: nil, rpe: nil, body: .timed(duration: "30s"))
+    let empty = SetRecord(
+      index: 1, raw: "", warmup: false, note: nil, rpe: nil, body: .timed(duration: ""))
+    let plank = ExerciseRecord(
+      index: 0, level: 2, rawHeading: "Plank", name: "Plank", sets: [timed, timed, empty, empty])
+    let stats = SummaryStats.make(exercises: [plank], duration: "")
+    XCTAssertEqual(stats.exercises.map(\.sets), ["2× 30s\n2 sets"])
+  }
 }

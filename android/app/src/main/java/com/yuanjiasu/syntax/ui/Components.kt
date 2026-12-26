@@ -127,14 +127,14 @@ internal fun Rule() = HorizontalDivider(color = colors[Tone.Line])
 @Composable
 internal fun Confirm(
     title: String,
-    message: String,
+    message: String?,
     confirm: String,
     dismiss: () -> Unit,
     action: () -> Unit,
     destructive: Boolean = false,
     busy: Boolean = false,
 ) {
-    AlertDialog(onDismissRequest = { if (!busy) dismiss() }, title = { Text(title) }, text = { Text(message) },
+    AlertDialog(onDismissRequest = { if (!busy) dismiss() }, title = { Text(title) }, text = if (message == null) null else { { Text(message) } },
         confirmButton = { TextButton(onClick = action, enabled = !busy) {
             Text(confirm, color = if (busy) colors[Tone.Ink3] else if (destructive) colors[Tone.Red] else colors[Tone.Accent])
         } }, dismissButton = { TextButton(onClick = dismiss, enabled = !busy) { Text(stringResource(R.string.ui_cancel)) } })
@@ -155,11 +155,11 @@ internal fun StatStrip(stats: List<Pair<String, String>>, modifier: Modifier = M
 }
 
 @Composable
-internal fun EmptyContent(title: String, text: String, modifier: Modifier = Modifier) {
+internal fun EmptyContent(title: String, text: String? = null, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().padding(vertical = Space.xl), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            Muted(text)
+            if (text != null) Muted(text)
         }
     }
 }

@@ -212,7 +212,7 @@ struct RestNotificationAlerts: ViewModifier {
           }
         }
       } message: {
-        Text("Allow notifications when your rest ends or you reach a timed set target?")
+        Text("Alert when rest or hold timers finish?")
       }
       .onChange(of: notifications.showsRestEnded) { _, ended in
         guard ended else { return }

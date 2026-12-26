@@ -70,12 +70,6 @@ struct ExerciseGuideSheet: View {
     let entries = ExerciseGuideHistory.entries(named: name, in: history, exercise: exercise)
     if !entries.isEmpty {
       LibrarySessionHistoryCard(entries: entries)
-    } else if history.isLoaded {
-      Text("No earlier sessions for this exercise yet.")
-        .font(DesignTokens.font(.body))
-        .foregroundStyle(DesignTokens.color(.ink2, scheme: colorScheme))
-        .syntaxCard()
-        .accessibilityIdentifier("exercise-guide-no-history")
     }
   }
 }
@@ -107,15 +101,12 @@ private struct ExerciseGuideBadges: View {
         exercise.localizedGroup,
         systemImage: "figure.strengthtraining.traditional",
         tone: ExerciseCategory(exercise).color)
-      badge(equipment, systemImage: "dumbbell", tone: .ink2)
+      if !exercise.equipment.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        badge(exercise.localizedEquipment, systemImage: "dumbbell", tone: .ink2)
+      }
     }
     .accessibilityElement(children: .combine)
     .accessibilityIdentifier("exercise-guide-badges")
-  }
-
-  private var equipment: String {
-    let text = exercise.equipment.trimmingCharacters(in: .whitespacesAndNewlines)
-    return text.isEmpty ? String(localized: "No equipment") : exercise.localizedEquipment
   }
 
   private func badge(_ text: String, systemImage: String, tone: DesignTokens.ColorName)

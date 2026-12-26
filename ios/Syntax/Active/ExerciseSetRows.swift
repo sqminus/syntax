@@ -317,7 +317,7 @@ private struct StaticSetRow: View {
       SetNumberCell(number: number, warmup: warmup)
         .frame(width: metrics.stacksValues ? nil : metrics.set)
     }
-    SetValueColumn(title: "PREVIOUS", stacked: metrics.stacksValues) {
+    SetValueColumn(title: "LAST", stacked: metrics.stacksValues) {
       selectExercise {
         Text(previous ?? "—")
           .font(DesignTokens.font(.numeric))

@@ -33,8 +33,6 @@ struct TrainDiscardDialogs: ViewModifier {
         case .choices: choiceButtons
         case .confirmDiscard: discardButtons
         }
-      } message: { shown in
-        if shown == .confirmDiscard { Text(DiscardCopy.message) }
       }
   }
 
@@ -128,8 +126,7 @@ struct WorkoutDiscardErrorAlert: ViewModifier {
       }
       Button("Cancel", role: .cancel) {}
     } message: { failure in
-      Text(
-        failure.message + " Force clearing closes the session.")
+      Text(failure.message)
     }
   }
 }

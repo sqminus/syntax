@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Which value columns a set table shows between PREVIOUS and the check button.
+/// Which value columns a set table shows between LAST and the check button.
 enum SetTableKind: Equatable {
   case load(MassUnitSpec)
   case bodyweight
@@ -119,7 +119,7 @@ struct SetTableHeader: View {
   private var columns: some View {
     HStack(spacing: metrics.spacing) {
       label("SET").frame(width: metrics.set)
-      label("PREVIOUS").frame(maxWidth: .infinity)
+      label("LAST").frame(maxWidth: .infinity)
       ForEach(kind.valueHeaders, id: \.self) { header in
         headerCell(header).frame(width: metrics.value)
           .padding(.trailing, kind == .timed ? metrics.timerButtonSpace : 0)

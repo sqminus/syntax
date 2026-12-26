@@ -114,7 +114,10 @@ private func groupedSets(_ sets: [SetRecord]) -> String {
     }
   }
   return runs.map { run in
-    run.count == 1 ? run.label : "\(run.count) sets · \(run.label)"
+    if run.label.isEmpty {
+      return HistoryListCopy.count(run.count, one: "set", many: "sets")
+    }
+    return run.count == 1 ? run.label : "\(run.count)× \(run.label)"
   }.joined(separator: "\n")
 }
 

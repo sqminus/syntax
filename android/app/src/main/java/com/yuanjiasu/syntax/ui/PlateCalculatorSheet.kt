@@ -75,7 +75,7 @@ internal fun PlateCalculatorSheet(
             if (breakdown != null) {
                 PlateDiagram(breakdown) { loadout = loadout.removePlate(it) }
                 PlateResult(breakdown) { loadout = loadout.clearPlates() }
-            } else Muted("Enter a target weight or add plates.")
+            }
             PlatePicker(unit) { loadout = loadout.addPlate(it) }
             if (apply != null) PrimaryButton("Apply ${breakdown?.let { "${quantity(it.loaded)} ${unit.label}" }.orEmpty()}",
                 { breakdown?.let { apply(it.loaded, unit) } }, Modifier.fillMaxWidth(), breakdown != null)
@@ -156,7 +156,7 @@ private fun PlateDiagram(breakdown: PlateBreakdown, remove: (Int) -> Unit) {
     val style = MaterialTheme.typography.labelSmall.copy(color = label, fontWeight = FontWeight.Bold)
     val heaviest = PlateCalculator.plates(breakdown.unit).max()
     val summary = if (breakdown.perSide.isEmpty()) "Empty bar"
-        else "Each side: ${breakdown.perSide.joinToString(", ") { quantity(it) }} ${breakdown.unit.label}. Tap a plate to remove it."
+        else "Each side: ${breakdown.perSide.joinToString(", ") { quantity(it) }} ${breakdown.unit.label}"
     val density = LocalDensity.current
     val spans = with(density) { plateSpans(breakdown.perSide, heaviest) { it.dp.toPx() } }
     SyntaxCard(padding = Space.md) {

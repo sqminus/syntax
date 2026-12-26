@@ -92,7 +92,7 @@ private struct ExerciseRecordsContent: View {
       ],
       accessibilityIdentifier: "exercise-records-stats")
     if summary.recent.isEmpty {
-      Text("No earlier sessions for this exercise yet.")
+      Text("No history")
         .font(DesignTokens.font(.body))
         .foregroundStyle(DesignTokens.color(.ink2, scheme: colorScheme))
         .syntaxCard()

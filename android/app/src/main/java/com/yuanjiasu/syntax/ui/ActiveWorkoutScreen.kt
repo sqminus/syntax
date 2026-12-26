@@ -130,13 +130,13 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
         if (destination >= 0) list.animateScrollToItem(destination + exerciseOffset)
     }
     val resumedFinish = workout.finishAt != null
-    val hasPendingSets = workout.exercises.any { it.rows.isNotEmpty() }
+    val pendingSets = workout.exercises.sumOf { it.rows.size }
     fun ask(next: String) {
         selectKeypad(null)
         prompt = next
     }
     fun finish() {
-        if (resumedFinish || hasPendingSets) ask("finish") else model.finish()
+        if (resumedFinish || pendingSets > 0) ask("finish") else model.finish()
     }
 
     val canClose = !workout.canFinish && setTimer == null
@@ -198,9 +198,6 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
             contentPadding = PaddingValues(start = Space.lg, end = Space.lg, top = Space.md, bottom = Space.xl),
             verticalArrangement = Arrangement.spacedBy(Space.md)) {
             note?.let { item { SyntaxCard { Text(it) } } }
-            if (workout.exercises.isEmpty()) item {
-                EmptyContent(stringResource(R.string.ui_no_exercises_yet), stringResource(R.string.ui_begin_sets))
-            }
             items(ordered, key = { it }) { id ->
                 val index = indexOf.getValue(id)
                 val draft = workout.exercises[index]
@@ -227,12 +224,6 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
                     })
             }
             if (!resumedFinish) item {
-                if (workout.canFinish && !hasPendingSets) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Muted(stringResource(R.string.workout_all_logged), Modifier.weight(1f))
-                        TextButton(onClick = ::finish, enabled = !model.busy) { Text(stringResource(R.string.ui_save_finish)) }
-                    }
-                }
                 PrimaryButton(stringResource(R.string.ui_add_exercise), { selectKeypad(null); picker = ExercisePicker.Add }, Modifier.fillMaxWidth(), !model.busy) {
                     Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
                 }
@@ -304,7 +295,9 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
             }, destructive = true)
     }
     removalId?.let(indexOf::get)?.let { index ->
-        Confirm(stringResource(R.string.ui_confirm_remove_exercise), stringResource(R.string.workout_remove_help), stringResource(R.string.ui_remove),
+        val count = workout.document.exercises[index].sets.size
+        Confirm(stringResource(R.string.ui_confirm_remove_exercise), if (count > 0) loggedSetsRemoved(count) else null,
+            stringResource(R.string.ui_remove),
             { removalId = null }, {
                 if (!model.busy) {
                     removalId = null
@@ -325,10 +318,13 @@ internal fun ActiveWorkoutScreen(model: SyntaxViewModel, workout: ActiveWorkout,
             prompt = ""; model.rename(it)
         }
         "finish" -> Confirm(stringResource(R.string.ui_confirm_finish),
-            if (hasPendingSets && !resumedFinish) stringResource(R.string.ui_save_pending)
-            else stringResource(R.string.ui_save_logged),
+            when {
+                resumedFinish || pendingSets == 0 -> null
+                pendingSets == 1 -> stringResource(R.string.ui_pending_one)
+                else -> stringResource(R.string.ui_pending_many, pendingSets)
+            },
             stringResource(R.string.ui_finish), { prompt = "" }, { prompt = ""; model.finish() })
-        "discard" -> Confirm(stringResource(R.string.ui_confirm_discard), stringResource(R.string.ui_discard_message),
+        "discard" -> Confirm(stringResource(R.string.ui_confirm_discard), null,
             stringResource(R.string.ui_discard), { prompt = "" }, { prompt = ""; model.discard() }, destructive = true)
         "note" -> SessionNoteSheet(note, model.busy, { prompt = "" }) { model.sessionNote(it) { prompt = "" } }
         "keep" -> Confirm(stringResource(R.string.ui_keep_up_next), stringResource(R.string.workout_keep_help),

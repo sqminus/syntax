@@ -30,7 +30,7 @@ internal fun PersonalRecordsScreen(
     history: HistoryIndex, unit: WeightUnit, names: Map<String, String>, progression: (String) -> Unit, open: (String) -> Unit,
 ) {
     LazyColumn(contentPadding = PaddingValues(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.md)) {
-        if (history.records.isEmpty()) item { EmptyContent(stringResource(R.string.records_empty), stringResource(R.string.records_hint)) }
+        if (history.records.isEmpty()) item { EmptyContent(stringResource(R.string.records_empty)) }
         items(history.records, key = { "${it.exercise.exerciseKey()}/${it.performance.kind}" }) { record ->
             SyntaxCard {
                 Row(Modifier.fillMaxWidth().heightIn(min = 44.dp)

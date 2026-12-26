@@ -8,7 +8,6 @@
     <string name="exercise_best">最佳表现</string>
     <string name="exercise_history">动作历史</string>
     <string name="exercise_history_empty">暂无训练组记录</string>
-    <string name="exercise_history_hint">记录此动作后，可在这里查看历史。</string>
     <string name="exercise_pause">暂停</string>
     <string name="exercise_play">播放</string>
     <string name="exercise_next_frame">下一帧</string>
@@ -28,9 +27,7 @@
     <string name="workout_minimize">最小化训练</string>
     <string name="workout_close">关闭训练</string>
     <string name="workout_next">下一个动作：%1$s</string>
-    <string name="workout_all_logged">已记录全部计划组</string>
     <string name="records_empty">暂无个人纪录</string>
-    <string name="records_hint">记录训练组后，可在此查看最佳表现。</string>
     <string name="records_show">查看训练记录</string>
     <string name="keypad_previous">上一项</string>
     <string name="keypad_next">下一项</string>

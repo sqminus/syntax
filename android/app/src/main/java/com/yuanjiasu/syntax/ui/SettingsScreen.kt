@@ -187,7 +187,7 @@ internal fun SettingsScreen(model: SyntaxViewModel, close: () -> Unit) {
             model.settings { it.copy(theme = theme) }
             dismiss()
         }
-        "Reset vault" -> Confirm(stringResource(R.string.settings_internal), stringResource(R.string.settings_internal_hint),
+        "Reset vault" -> Confirm(stringResource(R.string.settings_internal), null,
             stringResource(R.string.ui_use_internal_vault), ::dismiss, { dismiss(); model.switchVault(null) })
     }
     diagnostic?.let { result ->
@@ -257,7 +257,6 @@ private fun VaultAIRows(model: SyntaxViewModel, editCoach: () -> Unit) {
             clipboard.setPrimaryClip(ClipData.newPlainText("Syntax MCP config", mcpConfigSnippet(folder)))
             model.onError(context.getString(R.string.settings_mcp_copied))
         }
-        Muted(stringResource(R.string.settings_mcp_hint))
     }
 }
 

@@ -34,7 +34,7 @@ struct FocusCardHeaderState: Equatable {
       position: "EXERCISE \(place(of: current, in: exercises)) OF \(count)",
       name: SegmentName.label(for: current, in: exercises),
       status: FocusExerciseStatus.resolve(loggedSets: completed, resting: resting),
-      sets: "\(completed)/\(total) sets",
+      sets: "\(completed)/\(total)",
       completed: completed,
       total: total
     )

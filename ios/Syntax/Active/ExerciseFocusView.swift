@@ -26,8 +26,6 @@ struct ExerciseFocusView: View {
       }
       .accessibilityIdentifier("focus-delete-set-confirm")
       Button("Cancel", role: .cancel) { model.pendingDeletion = nil }
-    } message: { _ in
-      Text("This removes the logged set from the workout.")
     }
     .sheet(item: $model.noteTarget) { slot in
       SetNoteRpeSheet(

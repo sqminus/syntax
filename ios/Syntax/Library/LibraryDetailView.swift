@@ -161,7 +161,7 @@ struct LibraryDetailView: View {
         name: exercise.name, points: points, session: workoutActions?.sessionID)
     } label: {
       HStack(spacing: DesignTokens.Spacing.sm) {
-        Text("Session dates")
+        Text("History")
           .font(DesignTokens.font(.body))
           .foregroundStyle(DesignTokens.color(.ink1, scheme: colorScheme))
         Spacer(minLength: 0)

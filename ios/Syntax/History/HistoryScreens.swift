@@ -171,13 +171,10 @@ struct HistoryListView: View {
   }
 
   private var loading: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      ProgressView()
-        .tint(DesignTokens.color(.ink2, scheme: colorScheme))
-      Text(TrainCopy.reading)
-        .font(DesignTokens.font(.body))
-        .foregroundStyle(DesignTokens.color(.ink2, scheme: colorScheme))
-    }
+    ProgressView()
+      .tint(DesignTokens.color(.ink2, scheme: colorScheme))
+      .accessibilityLabel(TrainCopy.reading)
+      .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   private func ready(_ rows: [HistoryRow]) -> some View {

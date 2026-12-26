@@ -54,7 +54,7 @@ struct FocusSetRowView: View {
           Spacer(minLength: 0)
           checkButton
         }
-        SetValueColumn(title: "PREVIOUS", stacked: true) { previousCell }
+        SetValueColumn(title: "LAST", stacked: true) { previousCell }
         values
       }
       .frame(maxWidth: .infinity, alignment: .leading)

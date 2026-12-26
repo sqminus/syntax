@@ -3,6 +3,14 @@ import XCTest
 @testable import Syntax
 
 final class HistoryDateTextTests: XCTestCase {
+  func testHistoryDurationUsesCompactUnits() {
+    XCTAssertEqual(HistoryDurationText.display("1s"), "1s")
+    XCTAssertEqual(HistoryDurationText.display("59s"), "59s")
+    XCTAssertEqual(HistoryDurationText.display("60s"), "1m")
+    XCTAssertEqual(HistoryDurationText.display("45m"), "45m")
+    XCTAssertEqual(HistoryDurationText.display("1h 5m"), "1h 5m")
+  }
+
   func testNewYearUsesLocalizedLabelsAndSameVaultDay() {
     let english = HistoryDateText.placement("2026-01-01", locale: Locale(identifier: "en_US"))
     let chinese = HistoryDateText.placement("2026-01-01", locale: Locale(identifier: "zh_Hans_CN"))

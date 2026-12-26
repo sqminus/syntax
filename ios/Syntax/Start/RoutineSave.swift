@@ -11,10 +11,10 @@ enum RoutineSaveCopy {
   static let replaceTitle = String(localized: "Replace existing routine?")
   static let replace = String(localized: "Replace")
   static let needsName = String(localized: "Enter a name.")
-  static let noExercises = String(localized: "This workout has no exercises to save.")
-  static let exists = String(localized: "A routine with that name already exists.")
-  static let changed = String(localized: "The routine changed. Open Save as routine again to review the replacement.")
-  static let failed = String(localized: "Could not save that routine.")
+  static let noExercises = String(localized: "No exercises to save.")
+  static let exists = String(localized: "Routine already exists.")
+  static let changed = String(localized: "Routine changed. Try again.")
+  static let failed = String(localized: "Could not save.")
 
   static func saved(_ slug: String) -> String { "Saved as \(slug)." }
 }

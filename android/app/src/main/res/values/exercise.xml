@@ -9,7 +9,6 @@
     <string name="exercise_best">Best</string>
     <string name="exercise_history">Exercise history</string>
     <string name="exercise_history_empty">No logged sets</string>
-    <string name="exercise_history_hint">Log this exercise to see its history here.</string>
     <string name="exercise_pause">Pause</string>
     <string name="exercise_play">Play</string>
     <string name="exercise_next_frame">Next frame</string>
@@ -30,9 +29,7 @@
     <string name="workout_minimize">Minimize workout</string>
     <string name="workout_close">Close workout</string>
     <string name="workout_next">Next: %1$s</string>
-    <string name="workout_all_logged">All planned sets logged</string>
-    <string name="records_empty">No personal records</string>
-    <string name="records_hint">Log sets to track your best performances.</string>
+    <string name="records_empty">No PRs</string>
     <string name="records_show">Show sessions</string>
     <string name="keypad_previous">Prev</string>
     <string name="keypad_next">Next</string>

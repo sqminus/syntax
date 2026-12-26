@@ -97,7 +97,7 @@ internal fun LazyListScope.exerciseHistoryItems(
     history: List<ExerciseVisit>, units: WeightUnit, onWorkout: ((String) -> Unit)? = null,
 ) {
     if (history.isEmpty()) item {
-        EmptyContent(stringResource(R.string.exercise_history_empty), stringResource(R.string.exercise_history_hint))
+        EmptyContent(stringResource(R.string.exercise_history_empty))
     }
     items(history, key = { it.workout.path }) { visit ->
         val modifier = if (onWorkout != null) Modifier.clickable { onWorkout(visit.workout.path) } else Modifier

@@ -339,8 +339,8 @@ enum SettingsHealthText {
   static func message(for problem: HealthAuthorizationOutcome?) -> String? {
     switch problem {
     case nil, .authorized: nil
-    case .denied: "Permission is off. Enable Syntax in Apple Health → Sharing → Apps."
-    case .unavailable: "Apple Health is not available on this device."
+    case .denied: "Enable in Apple Health → Sharing → Apps."
+    case .unavailable: "Apple Health unavailable."
     case .failed(let message): "Apple Health error: \(message)"
     }
   }

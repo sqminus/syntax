@@ -51,6 +51,8 @@ struct HistoryWorkoutCard: View {
       Text(HistoryCardText.metrics(card, unit: unit))
         .font(DesignTokens.font(.label).weight(.regular).monospacedDigit())
         .foregroundStyle(color(.ink2))
+        .lineLimit(1)
+        .minimumScaleFactor(0.9)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }

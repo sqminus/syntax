@@ -12,13 +12,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.yuanjiasu.syntax.R
 import com.yuanjiasu.syntax.SyntaxViewModel
 import com.yuanjiasu.syntax.domain.Exercise
 import com.yuanjiasu.syntax.domain.ExerciseRecords
 
 internal object ExerciseRecordsCopy {
     const val MENU = "Exercise & PRs"
-    const val NO_HISTORY = "No earlier sessions for this exercise yet."
 }
 
 /** Best set, progression and recent sessions for the exercise being logged. */
@@ -39,7 +40,7 @@ internal fun ExerciseRecordsSheet(model: SyntaxViewModel, exercise: Exercise, di
                     "Best" to (records.best?.display(unit) ?: "—")), valueLines = 3)
             }
             item { SectionLabel("Recent sessions") }
-            if (records.recent.isEmpty()) item { Muted(ExerciseRecordsCopy.NO_HISTORY) }
+            if (records.recent.isEmpty()) item { Muted(stringResource(R.string.ui_no_history)) }
             else exerciseHistoryItems(records.recent, unit)
         }
     }

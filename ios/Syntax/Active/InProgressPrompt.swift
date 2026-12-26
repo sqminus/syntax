@@ -67,8 +67,6 @@ struct WorkoutActions: ViewModifier {
           Task { @MainActor in await discard(.includingLoggedSets) }
         }
         Button("Cancel", role: .cancel) {}
-      } message: {
-        Text(DiscardCopy.message)
       }
   }
 
@@ -108,7 +106,6 @@ struct WorkoutActions: ViewModifier {
 /// iPhone shows these dialogs as popovers, which hide the title unless it is made visible.
 enum DiscardCopy {
   static let title = String(localized: "Discard workout?")
-  static let message = String(localized: "The sets logged in this workout will be removed.")
 }
 
 enum WorkoutDiscardScope {

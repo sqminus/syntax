@@ -82,10 +82,7 @@ internal fun TrainScreen(
                 val week = today.with(previousOrSame(DayOfWeek.MONDAY))
                 WeeklyRhythm(today, week, snapshot.history.workoutsByDay.keys, openDay, openStats)
             }
-            item { SectionLabel(stringResource(R.string.ui_routines)) }
-            if (snapshot.routines.isEmpty()) {
-                item { Muted(stringResource(R.string.ui_empty_routines)) }
-            }
+            if (snapshot.routines.isNotEmpty()) item { SectionLabel(stringResource(R.string.ui_routines)) }
             items(snapshot.routines, key = { it.path }) { plan ->
                 RoutineCard(plan, model, ready)
             }
