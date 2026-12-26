@@ -9,8 +9,9 @@
 </p>
 
 <p align="center">
+  <a href="https://apps.apple.com/app/syntax-fitness/id6759859329">App Store</a> ·
+  <a href="https://github.com/sqminus/syntax-site/releases/download/v2.0.1/syntax-2.0.1.apk">Android APK (beta)</a> ·
   <a href="https://syntax.fitness">syntax.fitness</a> ·
-  <a href="#vault-format">Vault format</a> ·
   <a href="ARCHITECTURE.md">Architecture</a> ·
   <a href="#build-and-contribute">Build</a>
 </p>
@@ -65,6 +66,11 @@ location: Iron Works
 iOS and Android share one Rust text engine, [syntax-workout-sdk](https://github.com/sqminus/syntax-workout-sdk), over UniFFI. The SDK parses and formats Markdown in memory without touching disk; each client owns file I/O, SHA-256 optimistic concurrency, and crash recovery. See [ARCHITECTURE.md](ARCHITECTURE.md).
 
 English is the baseline language, with a Simplified Chinese (`zh-Hans`) preview that falls back to English without altering workout files. See [localization/README.md](localization/README.md).
+
+## Install
+
+- **iOS, iPadOS, and watchOS:** Download from the [App Store](https://apps.apple.com/app/syntax-fitness/id6759859329).
+- **Android (beta):** Download the [direct APK (v2.0.1)](https://github.com/sqminus/syntax-site/releases/download/v2.0.1/syntax-2.0.1.apk), or build from source below.
 
 ## Build and contribute
 
