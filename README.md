@@ -1,27 +1,53 @@
-# Syntax
+<p align="center">
+  <img src="docs/screenshots/icon.png" width="56" alt="Syntax icon">
+</p>
 
-Syntax is a native workout log for iPhone, iPad, and Android that stores workouts as plain Markdown files in a folder you control. Core logging works offline without an account.
+<h1 align="center">Syntax</h1>
 
 <p align="center">
-  <img src="docs/screenshots/train.png" width="240" alt="Train screen">&nbsp;
-  <img src="docs/screenshots/active-workout.png" width="240" alt="Active workout logging">&nbsp;
-  <img src="docs/screenshots/history.png" width="240" alt="Workout history">
+  A native workout log for iPhone, iPad, and Android that writes plain Markdown files to a folder you control.
 </p>
+
+<p align="center">
+  <a href="https://syntax.fitness">syntax.fitness</a> ·
+  <a href="#vault-format">Vault format</a> ·
+  <a href="ARCHITECTURE.md">Architecture</a> ·
+  <a href="#build-and-contribute">Build</a>
+</p>
+
+<p align="center">
+  <sub>iOS · iPadOS · watchOS · Android · Offline-first · Apache-2.0</sub>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hero-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/hero-light.png">
+    <img src="docs/screenshots/hero-light.png" width="960" alt="Syntax workout Markdown file alongside the active iOS workout screen">
+  </picture>
+</p>
+
+- **Files you own.** Every session is a plain `.workout.md` file in your folder, readable in any text editor and synced with iCloud, Syncthing, or Git.
+- **Native on every device.** Built with SwiftUI for iPhone, iPad, Apple Watch, and Live Activities, and Jetpack Compose for Android. Core logging works offline without an account.
+- **Works with your tools.** Track full workout history, routines, schedules, goals, and personal records, or point external tools and the `syntax mcp` CLI in [syntax-workout-sdk](https://github.com/sqminus/syntax-workout-sdk) directly at your vault.
+- **System integration.** Writes completed sessions to Apple Health (HealthKit) and Health Connect, and publishes planned sessions to your calendar.
 
 ## Vault format
 
 ```markdown
-# 2026-06-01 Sample Strength Session
+# 2026-04-12 Upper Push
 
-bodyweight: 75kg
-duration: 45min
+bodyweight: 76kg
+location: Iron Works
 
 ## Bench Press
-- 40kg × 8 *warmup*
-- 60kg × 6 @RPE8 "steady reps"
+- 60kg × 8 *warmup*
+- 80kg × 8 @RPE7
+- 80kg × 8 @RPE8 "bar speed solid"
 
-### Plank
-- 45s
+## Incline Dumbbell Press
+
+## Overhead Cable Triceps Extension
 ```
 
 ```text
@@ -34,35 +60,21 @@ duration: 45min
   exercises.json
 ```
 
-## What is included
+## Architecture and localization
 
-- iPhone, iPad, Apple Watch, and Live Activity clients (`ios/`)
-- Android client (`android/`)
-- Workout logging, exercise library, full workout history, and personal records
-- Apple Health (HealthKit), Health Connect, and calendar sync for planned workouts
-- Config copy for the external `syntax mcp` CLI in [syntax-workout-sdk](https://github.com/sqminus/syntax-workout-sdk)
+iOS and Android share one Rust text engine, [syntax-workout-sdk](https://github.com/sqminus/syntax-workout-sdk), over UniFFI. The SDK parses and formats Markdown in memory without touching disk; each client owns file I/O, SHA-256 optimistic concurrency, and crash recovery. See [ARCHITECTURE.md](ARCHITECTURE.md).
 
-English is the baseline language, with a Simplified Chinese (`zh-Hans`) preview that falls back to English without changing workout files. See [localization/README.md](localization/README.md).
+English is the baseline language, with a Simplified Chinese (`zh-Hans`) preview that falls back to English without altering workout files. See [localization/README.md](localization/README.md).
 
-## Architecture
-
-iOS and Android share one Rust core, [syntax-workout-sdk](https://github.com/sqminus/syntax-workout-sdk), over UniFFI. The SDK parses and transforms Markdown text in memory and never touches disk. Each client owns file I/O, optimistic concurrency, crash recovery, and OS integrations. See [ARCHITECTURE.md](ARCHITECTURE.md).
-
-## Build and test
-
-Use a fresh checkout and a synthetic test vault. Prerequisites: Bash, curl, Python 3, and [just](https://github.com/casey/just).
+## Build and contribute
 
 ```sh
-just l0   # Community source check + localization check
+just l0   # Community source and localization checks
 just l1   # Full CI gate: l0 + Android unit/SDK tests + iOS simulator tests
 ```
 
-Platform-only targets: `just verify-android` (JDK 17, Android SDK 36, `ANDROID_HOME`, rustup) and `just verify-ios` (macOS, Xcode 26, iOS 17+ iPhone simulator).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for platform prerequisites, raw build commands, DCO sign-off, and bundle ID overrides.
 
-Without `just`, run `bash scripts/check-community.sh`, `python3 scripts/localize.py --check`, `bash scripts/fetch-sdk.sh`, then `python3 scripts/test-ios.py` (`--unit-only` for unit tests) or `(cd android && ./gradlew :app:assembleDebug)`.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for DCO sign-off, identifier overrides for your own builds, and PR rules.
-
-## Licensing
+## License
 
 Source code is licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for third-party data, illustrations, and SDKs, and [TRADEMARKS.md](TRADEMARKS.md) for the Syntax name, icon, and logo.

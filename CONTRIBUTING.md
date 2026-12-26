@@ -2,12 +2,25 @@
 
 `sqminus/syntax` is the upstream repository for the open-source community app. Open pull requests here directly.
 
+## Build prerequisites and commands
+
+Use a fresh checkout and a synthetic test vault (for example `fixtures/vault/`). Install Bash, curl, Python 3, and [just](https://github.com/casey/just).
+
+```sh
+just l0              # Community source check + localization check
+just verify-android  # JDK 17, Android SDK 36, ANDROID_HOME, rustup
+just verify-ios      # macOS, Xcode 26, iOS 17+ iPhone simulator
+just l1              # Full CI gate (all of the above)
+```
+
+Without `just`, run `bash scripts/check-community.sh`, `python3 scripts/localize.py --check`, `bash scripts/fetch-sdk.sh`, then `python3 scripts/test-ios.py` (`--unit-only` for unit tests) or `(cd android && ./gradlew :app:assembleDebug)`.
+
 ## Workflow
 
-1. Run `just l0` while editing (`scripts/check-community.sh` keeps purchase and proprietary Syntax Pro code out of `ios/` and `android/`) and `just l1` before opening a PR (see [README.md](README.md#build-and-test)).
+1. Run `just l0` while editing (`scripts/check-community.sh` keeps purchase and proprietary Syntax Pro code out of `ios/` and `android/`) and `just l1` before opening a PR.
 2. Keep pull requests focused. State the behavior change, reproduction steps, platforms tested, and any skipped check.
 3. Sign off every commit with `git commit -s` under the [Developer Certificate of Origin](DCO.md). CI rejects unsigned commits.
-4. Use a disposable synthetic vault (for example `fixtures/vault/`). Never commit or attach personal workout files, credentials, or screenshots with private paths.
+4. Never commit or attach personal workout files, credentials, or screenshots with private paths.
 
 ## Cross-platform parity
 
