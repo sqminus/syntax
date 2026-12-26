@@ -46,8 +46,6 @@ import com.yuanjiasu.syntax.domain.SetMode
 import com.yuanjiasu.syntax.domain.WeightUnit
 import com.yuanjiasu.syntax.domain.distanceUnit
 import com.yuanjiasu.syntax.domain.gymFields
-import com.yuanjiasu.syntax.domain.lastWorkingSet
-import com.yuanjiasu.syntax.domain.workingSets
 
 internal data class GymSelection(val exerciseId: String, val rowId: String, val keys: GymKeypadState) {
     fun resolve(workout: ActiveWorkout, model: SyntaxViewModel): GymRow? {
@@ -58,12 +56,10 @@ internal data class GymSelection(val exerciseId: String, val rowId: String, val 
         val row = draft.rows.getOrNull(rowIndex) ?: return null
         if (keys.field !in draft.mode.gymFields) return null
         val logged = workout.document.exercises[index].sets
-        val previous = draft.workingSets(model.vault.snapshot.history.previous(workout, index))
-        val previousIndex = draft.workingSets(logged).size + draft.rows.take(rowIndex).count { !it.warmup }
-        val input = draft.resolved(row, draft.lastWorkingSet(logged),
-            previous.getOrNull(previousIndex) ?: previous.lastOrNull(), model.settings.unit)
+        val previous = model.vault.snapshot.history.previous(workout, index)
+        val input = draft.resolveRow(rowIndex, logged, previous, model.settings.unit)
         val distance = input.distanceUnit(draft.mode, workout.distanceUnit(index))
-        return GymRow(index, rowIndex, draft.mode, input, row.massUnit ?: model.settings.unit, distance)
+        return GymRow(index, rowIndex, draft.mode, input, input.massUnit ?: model.settings.unit, distance)
     }
 }
 

@@ -42,14 +42,20 @@ extension ActiveWorkoutModel {
           $0.index == exercise.index && $0.name == exercise.name
         }) == true
       else { return }
-      let defaultsChanged = setDefaults != focus.defaults
-      setDefaults = focus.defaults
+      let defaultsChanged = !setDefaults.configEquals(focus.defaults)
+      if defaultsChanged {
+        setDefaults.applyConfig(from: focus.defaults)
+      }
       let pending = focus.overlays.filter { $0.key >= exercise.sets.count }
       if defaultsChanged { objectWillChange.send() }
       guard let session, defaultsChanged || session.drafts(for: exercise.index) != pending
       else { return }
       session.setDrafts(pending, for: exercise.index)
-      saveSession()
+      if defaultsChanged {
+        saveSession()
+      } else {
+        scheduleDraftSave()
+      }
     }
   }
 

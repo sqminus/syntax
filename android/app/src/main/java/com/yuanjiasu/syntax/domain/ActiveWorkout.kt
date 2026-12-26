@@ -16,6 +16,95 @@ data class ExerciseDraft(
     val target: String? = null,
     val distanceUnit: DistanceUnit? = null,
 ) {
+    fun resolveRow(
+        rowIndex: Int,
+        loggedSets: List<SetRecord>,
+        previousSets: List<SetRecord>,
+        defaultUnit: WeightUnit,
+    ): SetInput {
+        val row = rows[rowIndex]
+        if (row.warmup || (mode != SetMode.Strength && mode != SetMode.Bodyweight)) return row
+        val lastLogged = lastWorkingSet(loggedSets)
+        val matchingPrevious = workingSets(previousSets)
+        val loggedWorkingCount = workingSets(loggedSets).size
+        val prescription = target?.let(SetPrescription::parse)
+            ?.takeUnless { it.measure is SetPrescription.Measure.Reps && mode.hasTime }
+        val defaultPrescribed = prescription?.input(defaultUnit)
+
+        fun previousFor(idx: Int): SetRecord? {
+            val workingIdx = loggedWorkingCount + rows.take(idx).count { !it.warmup }
+            return matchingPrevious.getOrNull(workingIdx) ?: matchingPrevious.lastOrNull()
+        }
+
+        fun hasOwnFirst(input: SetInput, prescribed: SetInput?): Boolean =
+            input.firstEntered || (
+                input.first.isNotEmpty()
+                    && input.first != (prescribed?.first ?: "")
+                    && input.first != (defaultPrescribed?.first ?: "")
+                )
+
+        fun hasOwnSecond(input: SetInput, prescribed: SetInput?): Boolean =
+            input.secondEntered || (
+                input.second.isNotEmpty()
+                    && input.second != (prescribed?.second ?: "")
+                    && input.second != (defaultPrescribed?.second ?: "")
+                )
+
+        fun resolveBase(target: SetInput, idx: Int): SetInput {
+            val effectiveUnit = target.massUnit ?: defaultUnit
+            val prescribed = prescription?.input(effectiveUnit)
+            val loggedValues = lastLogged?.let { SetInput.from(it, effectiveUnit) }
+            val prevValues = previousFor(idx)?.takeIf { it.mode() == mode }?.let { SetInput.from(it, effectiveUnit) }
+            val first = when {
+                hasOwnFirst(target, prescribed) -> target.first
+                loggedValues != null && loggedValues.first.isNotEmpty() -> loggedValues.first
+                target.first.isNotEmpty() -> target.first
+                prevValues != null -> prevValues.first
+                else -> ""
+            }
+            val second = when {
+                hasOwnSecond(target, prescribed) -> target.second
+                loggedValues != null && loggedValues.second.isNotEmpty() -> loggedValues.second
+                target.second.isNotEmpty() -> target.second
+                prevValues != null -> prevValues.second
+                else -> ""
+            }
+            return target.copy(first = first, second = second)
+        }
+
+        val activeIndex = rows.indexOfFirst { !it.warmup }
+        if (activeIndex < 0 || rowIndex <= activeIndex) {
+            return resolveBase(row, rowIndex)
+        }
+
+        val activeResolved = resolveBase(rows[activeIndex], activeIndex)
+        val effectiveUnit = row.massUnit ?: activeResolved.massUnit ?: defaultUnit
+        val prescribed = prescription?.input(effectiveUnit)
+        val loggedValues = lastLogged?.let { SetInput.from(it, effectiveUnit) }
+        val prevValues = previousFor(rowIndex)?.takeIf { it.mode() == mode }?.let { SetInput.from(it, effectiveUnit) }
+        val first = when {
+            hasOwnFirst(row, prescribed) -> row.first
+            activeResolved.first.isNotEmpty() -> activeResolved.first
+            loggedValues != null && loggedValues.first.isNotEmpty() -> loggedValues.first
+            row.first.isNotEmpty() -> row.first
+            prevValues != null -> prevValues.first
+            else -> ""
+        }
+        val second = when {
+            hasOwnSecond(row, prescribed) -> row.second
+            activeResolved.second.isNotEmpty() -> activeResolved.second
+            loggedValues != null && loggedValues.second.isNotEmpty() -> loggedValues.second
+            row.second.isNotEmpty() -> row.second
+            prevValues != null -> prevValues.second
+            else -> ""
+        }
+        return row.copy(
+            first = first,
+            second = second,
+            massUnit = row.massUnit ?: activeResolved.massUnit,
+        )
+    }
+
     fun resolved(row: SetInput, current: SetRecord?, previous: SetRecord?, unit: WeightUnit): SetInput {
         if (row.warmup || (mode != SetMode.Strength && mode != SetMode.Bodyweight)) return row
         val source = current ?: previous?.takeIf { it.mode() == mode } ?: return row
@@ -117,10 +206,7 @@ class ActiveWorkoutEditor(private val sdk: WorkoutSdk) {
         val rowIndex = draft.rows.indexOfFirst { it.id == id }
         if (rowIndex < 0) return workout
         val sets = workout.document.exercises[index].sets
-        val workingIndex = draft.workingSets(sets).size + draft.rows.take(rowIndex).count { !it.warmup }
-        val matchingPrevious = draft.workingSets(previous)
-        val input = draft.resolved(draft.rows[rowIndex], draft.lastWorkingSet(sets),
-            matchingPrevious.getOrNull(workingIndex) ?: matchingPrevious.lastOrNull(), unit)
+        val input = draft.resolveRow(rowIndex, sets, previous, unit)
         val document = sdk.apply(workout.document.formatted,
             WorkoutCommand.AddSet(index.toUInt(), input.spec(draft.mode, unit, workout.distanceUnit(index))))
         return workout.update(index) { it.copy(rows = it.rows.filterNot { row -> row.id == id }) }.copy(

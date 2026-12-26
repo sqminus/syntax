@@ -63,8 +63,10 @@ internal fun ExerciseSetCard(
     onLogged: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val previous = if (collapsed) emptyList() else {
-        model.workout?.let { model.vault.snapshot.history.previous(it, index) }.orEmpty()
+    val history = model.vault.snapshot.history
+    val previous = remember(history, record.name, index, collapsed) {
+        if (collapsed) emptyList()
+        else model.workout?.let { history.previous(it, index) }.orEmpty()
     }
     val mutable = enabled && !model.busy
     var plates by remember { mutableStateOf(false) }

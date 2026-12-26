@@ -51,7 +51,6 @@ import com.yuanjiasu.syntax.domain.GymField
 import com.yuanjiasu.syntax.domain.GymKeypadState
 import com.yuanjiasu.syntax.domain.SetAnnotation
 import com.yuanjiasu.syntax.domain.SetInput
-import com.yuanjiasu.syntax.domain.lastWorkingSet
 import com.yuanjiasu.syntax.domain.SetMode
 import com.yuanjiasu.syntax.domain.WeightUnit
 import com.yuanjiasu.syntax.domain.label
@@ -122,15 +121,14 @@ private fun DraftRows(
     distance: DistanceUnit, enabled: Boolean, selected: GymSelection?, select: (GymSelection?) -> Unit, onLogged: () -> Unit,
     annotate: (Int, SetInput) -> Unit,
 ) {
-    val current = draft.lastWorkingSet(record.sets)
     val matching = draft.workingSets(previous)
     var matchingIndex = draft.workingSets(record.sets).size
     val editable = enabled && model.setTimer == null
     draft.rows.forEachIndexed { rowIndex, row ->
         key(row.id) {
             val last = if (row.warmup) null else matching.getOrNull(matchingIndex++) ?: matching.lastOrNull()
-            val unit = row.massUnit ?: model.settings.unit
-            val input = draft.resolved(row, current, last, unit)
+            val input = draft.resolveRow(rowIndex, record.sets, previous, model.settings.unit)
+            val unit = input.massUnit ?: model.settings.unit
             val focus = selected?.takeIf { it.rowId == row.id }?.keys?.field
             val rowDistance = input.distanceUnit(draft.mode, distance)
             val number = draft.workingSetNumber(record.sets, record.sets.size + rowIndex)

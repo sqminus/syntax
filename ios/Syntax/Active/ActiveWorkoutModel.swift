@@ -100,6 +100,10 @@ final class ActiveWorkoutModel: ObservableObject {
   let coordinator: SetCommitCoordinator
   let documents: any WorkoutTextEditing
   let restore: SessionRestore
+  let restoreWriter: SessionRestoreWriter
+  var draftSaveTask: Task<Void, Never>?
+  var hasPendingDraftSave = false
+  var draftSaveDebounce: Duration = .milliseconds(250)
   @Published var phase = WorkoutPhase.idle
   private(set) var stagedWorkout: StagedWorkout?
 
@@ -122,7 +126,9 @@ final class ActiveWorkoutModel: ObservableObject {
   ) {
     self.coordinator = coordinator
     self.documents = documents
-    self.restore = SessionRestore(root: sessionRoot ?? SessionRestore.defaultRoot())
+    let restore = SessionRestore(root: sessionRoot ?? SessionRestore.defaultRoot())
+    self.restore = restore
+    self.restoreWriter = SessionRestoreWriter(restore: restore)
   }
   func load(relativePath: String) async {
     self.relativePath = relativePath

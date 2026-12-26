@@ -48,7 +48,11 @@ struct SetEntryDraft: Equatable {
     }
     if changedFields.contains("unit") { result.unit = unit }
     if changedFields.contains("distanceUnit") { result.distanceUnit = distanceUnit }
-    if changedFields.contains("bodyweight") { result.bodyweight = bodyweight }
+    if changedFields.contains("bodyweight") {
+      result.bodyweight = bodyweight
+    } else if changedFields.contains("weight"), !weight.isEmpty {
+      result.bodyweight = false
+    }
     if changedFields.contains("kind") { result.kind = kind }
     if changedFields.contains("warmup") { result.warmup = warmup }
     return result

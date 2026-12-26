@@ -25,6 +25,24 @@ struct SetDefaults: Equatable {
   var indexedPrevious: PreviousExerciseSets?
   var rememberedStore = RememberedDefaultsStore()
 
+  func configEquals(_ other: SetDefaults) -> Bool {
+    globalTargetSetCount == other.globalTargetSetCount
+      && targetSetCounts == other.targetSetCounts
+      && exerciseTargets == other.exerciseTargets
+      && loggingModes == other.loggingModes
+      && distanceUnits == other.distanceUnits
+      && remembered == other.remembered
+  }
+
+  mutating func applyConfig(from other: SetDefaults) {
+    globalTargetSetCount = other.globalTargetSetCount
+    targetSetCounts = other.targetSetCounts
+    exerciseTargets = other.exerciseTargets
+    loggingModes = other.loggingModes
+    distanceUnits = other.distanceUnits
+    remembered = other.remembered
+  }
+
   mutating func read(history: ExerciseHistoryIndex, rememberedStore: RememberedDefaultsStore) {
     workoutsNewestFirst = history.workoutsNewestFirst
     indexedPrevious = history.previousSets
@@ -97,11 +115,13 @@ struct SetDefaults: Equatable {
   func values(
     for exercise: ExerciseRecord, occurrence: Int, setNumber: Int
   ) -> ExerciseDefaults {
+    if let logged = exercise.sets.reversed().lazy.compactMap(Self.values).first {
+      return logged
+    }
     let name = exercise.name.lowercased()
     let past = previousWorkingSets(for: exercise, occurrence: occurrence).compactMap(Self.values)
     let fallback =
-      exercise.sets.reversed().lazy.compactMap(Self.values).first
-      ?? Self.corresponding(past, setNumber: setNumber)
+      Self.corresponding(past, setNumber: setNumber)
       ?? remembered[name]
       ?? rememberedStore.value(for: name)
       ?? ExerciseDefaults(unit: WeightUnit.preferred().mass)
@@ -162,7 +182,9 @@ struct SetDefaults: Equatable {
         for: exercise, at: index, previousSessionSets: past, mode: mode) ?? draft
     draft = draft.preparedForEntry(
       cardio: mode == .distTime, timed: mode == .timed, loadedDistance: mode == .loadDist)
-    if let plan = prescription(for: exercise, setNumber: number), plan.loggingMode != nil {
+    if exercise.sets.allSatisfy(\.warmup),
+      let plan = prescription(for: exercise, setNumber: number), plan.loggingMode != nil
+    {
       plan.prefill(&draft, distanceUnit: unit)
     }
     return draft

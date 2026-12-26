@@ -53,6 +53,7 @@ final class StagedSessionTests: XCTestCase {
       $0.reps = "8"
       $0.note = "保留原文"
     }
+    original.flushPendingDraftSave()
     let saved = try XCTUnwrap(original.restore.load())
     XCTAssertNotNil(saved.stage)
     XCTAssertNil(try original.restore.workoutDraftMarker())

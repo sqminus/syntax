@@ -9,6 +9,9 @@ import UIKit
   private var endTask: Task<Void, Never>?
   private var ended: Bool { endTask != nil }
   private var holdWake: Task<Void, Never>?
+  private var refreshTask: Task<Void, Never>?
+  private var lastActivityState: WorkoutActivityState?
+  var refreshDebounce: Duration = .milliseconds(300)
   private(set) lazy var restTimer = RestTimerModel(
     notifications: workout?.setTimer.notifications ?? RestNotifications())
 
@@ -29,9 +32,23 @@ import UIKit
     requestRefresh()
   }
 
-  func requestRefresh() {
+  func requestRefresh(debounced: Bool = false) {
     guard bridge != nil, !ended else { return }
-    Task { [weak self] in await self?.refresh() }
+    refreshTask?.cancel()
+    if debounced {
+      let delay = refreshDebounce
+      refreshTask = Task { [weak self] in
+        try? await Task.sleep(for: delay)
+        guard !Task.isCancelled else { return }
+        self?.refreshTask = nil
+        await self?.refresh()
+      }
+    } else {
+      refreshTask = Task { [weak self] in
+        self?.refreshTask = nil
+        await self?.refresh()
+      }
+    }
   }
 
   func refresh() async {
@@ -47,6 +64,9 @@ import UIKit
     bridge?.unregister(workout)
     restWake?.cancel()
     holdWake?.cancel()
+    refreshTask?.cancel()
+    refreshTask = nil
+    lastActivityState = nil
     let turn = turn
     let activity = workout.restActivity
     let notifications = workout.restNotifications
@@ -108,13 +128,21 @@ import UIKit
     guard !ended, workout.session === session else { return }
     if workout.stagedWorkout != nil && workout.setTimer.timer.set == nil {
       scheduleRestEnd(at: nil)
+      let hadState = lastActivityState != nil
+      lastActivityState = nil
       await workout.restActivity.end(sessionID: session.activityID)
+      if hadState {
+        WatchConnectivityPhoneSession.shared.publishCurrentSnapshot()
+      }
     } else {
       scheduleRestEnd(at: workout.liveRestInterval?.endsAt)
-      await workout.restActivity.show(
-        sessionID: session.activityID, state: workout.liveActivityState)
+      let nextState = workout.liveActivityState
+      if nextState != lastActivityState {
+        lastActivityState = nextState
+        await workout.restActivity.show(sessionID: session.activityID, state: nextState)
+        WatchConnectivityPhoneSession.shared.publishCurrentSnapshot()
+      }
     }
-    WatchConnectivityPhoneSession.shared.publishCurrentSnapshot()
   }
 
   private func holdPhaseChanged() {

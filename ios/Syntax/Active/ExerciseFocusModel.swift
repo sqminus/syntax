@@ -97,15 +97,15 @@ final class ExerciseFocusModel {
   }
 
   func draft(at index: Int) -> SetEntryDraft {
-    let upcoming = state(at: index) == .notStarted
     let stored = storedDraft(at: index)
-    var active = typedActiveDraft()
-    let number = workingSetNumber(at: index)
-    if upcoming, let plan = defaults.prescription(for: exercise, setNumber: number) {
-      plan.prefill(&active, distanceUnit: defaults.distanceUnit(for: exercise))
-    }
+    let activeIndex = (exercise.sets.count..<rowCount).first { !isWarmupDraft(at: $0) }
+    let upcoming =
+      state(at: index) == .notStarted
+      && !isWarmupDraft(at: index)
+      && (activeIndex.map { index > $0 } ?? false)
+    let active = activeIndex.map { typedDraft(at: $0) } ?? typedActiveDraft()
     return UpcomingSetValues.draft(
-      upcoming: upcoming,
+      upcoming: upcoming && !active.warmup,
       ownEdit: overlays[index],
       active: active,
       stored: stored
@@ -118,7 +118,10 @@ final class ExerciseFocusModel {
   }
 
   private func typedActiveDraft() -> SetEntryDraft {
-    let index = exercise.sets.count
+    typedDraft(at: exercise.sets.count)
+  }
+
+  private func typedDraft(at index: Int) -> SetEntryDraft {
     let stored = storedDraft(at: index)
     return overlays[index]?.applied(to: stored) ?? stored
   }

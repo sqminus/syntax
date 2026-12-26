@@ -14,11 +14,12 @@ extension ActiveWorkoutModel {
   }
 
   func endLiveWorkoutAndClearRestore() -> Task<Void, Never>? {
+    let generation = cancelPendingDraftSave()
     let ending = liveWorkout.end()
     if let saved = try? restore.load(),
       saved.activityID == nil || saved.activityID == session?.activityID
     {
-      try? restore.clear()
+      try? restoreWriter.clearImmediate(generation: generation)
     }
     return ending
   }
@@ -85,9 +86,79 @@ extension ActiveWorkoutModel {
   }
 
   @discardableResult
+  func cancelPendingDraftSave() -> UInt64 {
+    draftSaveTask?.cancel()
+    draftSaveTask = nil
+    hasPendingDraftSave = false
+    return restoreWriter.nextGeneration()
+  }
+
+  func scheduleDraftSave() {
+    liveWorkout.requestRefresh(debounced: true)
+    guard hasWorkout else { return }
+    draftSaveTask?.cancel()
+    let generation = restoreWriter.nextGeneration()
+    hasPendingDraftSave = true
+    let debounce = draftSaveDebounce
+    draftSaveTask = Task { [weak self] in
+      try? await Task.sleep(for: debounce)
+      guard !Task.isCancelled, let self else { return }
+      guard let snapshot = prepareSnapshotForSave() else {
+        hasPendingDraftSave = false
+        return
+      }
+      let saved = await restoreWriter.writeAsync(snapshot, generation: generation)
+      if saved {
+        hasPendingDraftSave = false
+      }
+    }
+  }
+
+  @discardableResult
+  func flushPendingDraftSave() -> Bool {
+    guard hasPendingDraftSave else { return false }
+    return saveSession()
+  }
+
+  @discardableResult
+  func saveSnapshotImmediate(_ snapshot: SessionSnapshot) throws -> Bool {
+    let generation = cancelPendingDraftSave()
+    return try restoreWriter.saveImmediate(snapshot, generation: generation)
+  }
+
+  func clearRestoreImmediate() {
+    let generation = cancelPendingDraftSave()
+    try? restoreWriter.clearImmediate(generation: generation)
+  }
+
+  private func prepareSnapshotForSave(
+    changedSetCount: (exercise: UInt32, delta: Int)? = nil, documentDigest: String? = nil
+  ) -> SessionSnapshot? {
+    guard hasWorkout, var snapshot = sessionSnapshot(changedSetCount: changedSetCount)
+    else { return nil }
+    if let staged = stagedWorkout {
+      guard pendingSetLog == nil, phase != .closing else { return nil }
+      guard hasResumableWorkout else {
+        if let saved = try? restore.load(), saved.stage != nil,
+          saved.activityID == snapshot.activityID
+        {
+          clearRestoreImmediate()
+        }
+        return nil
+      }
+      snapshot.stage = StagedSession(
+        root: staged.root, markdown: staged.markdown, upNextDigest: staged.upNext?.digest,
+        scheduledDate: staged.scheduled?.date, scheduledRevision: staged.scheduled?.revision)
+    }
+    if let documentDigest { snapshot.documentDigest = documentDigest }
+    return snapshot
+  }
+
+  @discardableResult
   func saveSession(
     changedSetCount: (exercise: UInt32, delta: Int)? = nil, documentDigest: String? = nil
   ) -> Bool {
+    let generation = cancelPendingDraftSave()
     liveWorkout.requestRefresh()
     guard hasWorkout, var snapshot = sessionSnapshot(changedSetCount: changedSetCount)
     else { return false }
@@ -97,7 +168,7 @@ extension ActiveWorkoutModel {
         if let saved = try? restore.load(), saved.stage != nil,
           saved.activityID == snapshot.activityID
         {
-          try? restore.clear()
+          try? restoreWriter.clearImmediate(generation: generation)
         }
         return true
       }
@@ -107,8 +178,7 @@ extension ActiveWorkoutModel {
     }
     if let documentDigest { snapshot.documentDigest = documentDigest }
     do {
-      try restore.save(snapshot)
-      return true
+      return try restoreWriter.saveImmediate(snapshot, generation: generation)
     } catch {
       return false
     }

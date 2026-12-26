@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 struct SessionLoggedSet: Codable, Equatable {
   var exerciseIndex: UInt32
@@ -394,5 +395,65 @@ struct SessionRestore {
 
   private var file: URL {
     root.appending(path: "active-session.json")
+  }
+}
+
+/// Serializes debounced background draft saves against synchronous structural writes
+/// using a monotonic generation guard so a stale draft write can never overwrite newer state.
+final class SessionRestoreWriter: @unchecked Sendable {
+  private let restore: SessionRestore
+  private let latestGeneration = OSAllocatedUnfairLock(initialState: UInt64(0))
+  private let ioLock = NSLock()
+  private let queue = DispatchQueue(label: "com.yuanjiasu.syntax.session-restore-writer")
+  var onWrite: (@Sendable () -> Void)?
+
+  init(restore: SessionRestore) {
+    self.restore = restore
+  }
+
+  func nextGeneration() -> UInt64 {
+    latestGeneration.withLock { gen in
+      gen &+= 1
+      return gen
+    }
+  }
+
+  func writeAsync(_ snapshot: SessionSnapshot, generation: UInt64) async -> Bool {
+    await withCheckedContinuation { continuation in
+      queue.async { [self] in
+        let saved = performWriteIfCurrent(snapshot, generation: generation)
+        continuation.resume(returning: saved)
+      }
+    }
+  }
+
+  @discardableResult
+  func saveImmediate(_ snapshot: SessionSnapshot, generation: UInt64) throws -> Bool {
+    ioLock.lock()
+    defer { ioLock.unlock() }
+    guard latestGeneration.withLock({ $0 }) == generation else { return false }
+    try restore.save(snapshot)
+    onWrite?()
+    return true
+  }
+
+  func clearImmediate(generation: UInt64) throws {
+    ioLock.lock()
+    defer { ioLock.unlock() }
+    guard latestGeneration.withLock({ $0 }) == generation else { return }
+    try restore.clear()
+  }
+
+  private func performWriteIfCurrent(_ snapshot: SessionSnapshot, generation: UInt64) -> Bool {
+    ioLock.lock()
+    defer { ioLock.unlock() }
+    guard latestGeneration.withLock({ $0 }) == generation else { return false }
+    do {
+      try restore.save(snapshot)
+      onWrite?()
+      return true
+    } catch {
+      return false
+    }
   }
 }

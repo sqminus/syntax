@@ -139,7 +139,7 @@ extension ActiveWorkoutModel {
     )
     snapshot.pendingSetLog = attempt
     snapshot.creationRoot = root
-    try restore.save(snapshot)
+    try saveSnapshotImmediate(snapshot)
     pendingSetLog = attempt
     if let upNext = stagedWorkout?.upNext {
       upNext.link.record(path: session.workoutPath, sha256: upNext.digest)
@@ -221,7 +221,7 @@ extension ActiveWorkoutModel {
 
   private func clearFirstSetAttempt() {
     if let attempt = pendingSetLog, (try? restore.load())?.pendingSetLog == attempt {
-      try? restore.clear()
+      clearRestoreImmediate()
     }
     pendingSetLog = nil
     stagedWorkout?.upNext?.link.clear()

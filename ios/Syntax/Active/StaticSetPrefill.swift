@@ -11,6 +11,13 @@ enum StaticSetPrefill {
     guard index >= exercise.sets.count else { return nil }
     let kind = SetTableKind.resolve(exercise: exercise, modeOverride: mode)
     let current = exercise.sets.last { !$0.warmup && kind.accepts($0) }
+    if let current {
+      var draft = SetEntryDraft.from(set: current, exerciseIndex: exercise.index)
+      draft.warmup = false
+      draft.note = ""
+      draft.rpe = ""
+      return draft
+    }
     if let targetDraft,
       targetDraft.kind == .distance || (kind != .timed && kind.distanceUnit == nil)
     {
@@ -18,7 +25,7 @@ enum StaticSetPrefill {
     }
     let past = previousSessionSets.filter { !$0.warmup && kind.accepts($0) }
     let number = ExerciseHistoryLookup.workingSetNumber(at: index, in: exercise)
-    guard let source = current ?? corresponding(past, setNumber: number) else { return nil }
+    guard let source = corresponding(past, setNumber: number) else { return nil }
     var draft = SetEntryDraft.from(set: source, exerciseIndex: exercise.index)
     draft.warmup = false
     draft.note = ""

@@ -328,11 +328,20 @@ extension AppTabs {
       await CalendarPublisher.shared.refresh(services.vault)
     }
     .onChange(of: scenePhase) { _, phase in
+      if phase == .inactive || phase == .background {
+        active.flushPendingDraftSave()
+        presentation.replacement?.flushPendingDraftSave()
+      }
       if phase == .background { needsForegroundRefresh = true }
       if phase == .active, needsForegroundRefresh {
         needsForegroundRefresh = false
         Task { await services.workoutIndex.refresh() }
       }
+    }
+    .onReceive(NotificationCenter.default.publisher(for: UIApplication.willTerminateNotification)) {
+      _ in
+      active.flushPendingDraftSave()
+      presentation.replacement?.flushPendingDraftSave()
     }
     .task(id: vaultAccess.selectedVaultURL) {
       if vaultAccess.selectedVaultURL != nil {

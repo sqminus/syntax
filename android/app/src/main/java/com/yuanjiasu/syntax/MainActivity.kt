@@ -44,4 +44,9 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         model.refresh()
     }
+
+    override fun onStop() {
+        super.onStop()
+        model.flushDraft()
+    }
 }

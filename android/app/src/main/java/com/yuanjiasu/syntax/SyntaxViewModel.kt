@@ -55,8 +55,13 @@ import com.yuanjiasu.syntax.vault.VaultRepository
 import com.yuanjiasu.syntax.vault.VaultSnapshot
 import com.yuanjiasu.syntax.vault.VaultZipExporter
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -66,6 +71,75 @@ import java.time.Instant
 data class FinishedWorkout(val entry: WorkoutEntry, val records: List<PersonalRecord>)
 data class VaultUi(val snapshot: VaultSnapshot = VaultSnapshot(), val error: String? = null)
 
+/**
+ * Debounces keystroke draft writes onto [ioDispatcher] under [journalMutex], decoupled from
+ * the command-commit mutex (`queue`). A monotonic [draftGeneration] prevents any delayed
+ * draft write from overwriting a newer structural write or lifecycle flush.
+ */
+internal class DraftPersistenceCoordinator(
+    private val scope: CoroutineScope,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val debounceMs: Long = 300L,
+    private val persist: (ActiveWorkout) -> Unit,
+) {
+    val journalMutex = Mutex()
+    private var draftGeneration = 0L
+    private var draftSaveJob: Job? = null
+    private var dirtyDraft = false
+    private var pendingWorkout: ActiveWorkout? = null
+
+    fun schedule(snapshot: ActiveWorkout) {
+        draftSaveJob?.cancel()
+        val generation = ++draftGeneration
+        dirtyDraft = true
+        pendingWorkout = snapshot
+        draftSaveJob = scope.launch {
+            delay(debounceMs)
+            writeIfCurrent(snapshot, generation)
+        }
+    }
+
+    suspend fun <T> withStructuralWrite(block: suspend () -> T): T {
+        draftSaveJob?.cancel()
+        draftSaveJob = null
+        draftGeneration++
+        dirtyDraft = false
+        pendingWorkout = null
+        return journalMutex.withLock { block() }
+    }
+
+    fun flushSync() {
+        draftSaveJob?.cancel()
+        draftSaveJob = null
+        val pending = if (dirtyDraft) pendingWorkout else null
+        val generation = ++draftGeneration
+        dirtyDraft = false
+        pendingWorkout = null
+        if (pending != null) {
+            runBlocking(ioDispatcher) {
+                journalMutex.withLock {
+                    if (generation == draftGeneration) {
+                        persist(pending)
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun writeIfCurrent(snapshot: ActiveWorkout, generation: Long) {
+        withContext(ioDispatcher) {
+            journalMutex.withLock {
+                if (generation != draftGeneration) return@withLock
+                persist(snapshot)
+                if (generation == draftGeneration) {
+                    dirtyDraft = false
+                    pendingWorkout = null
+                }
+            }
+        }
+    }
+}
+
 class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
     private val preferences = AppPreferences(app)
     private val sdk = RustWorkoutSdk
@@ -73,6 +147,7 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
     private val journal = RecoveryJournal(File(app.filesDir, "recovery"), sdk,
         stagedDirectory = File(app.noBackupFilesDir, "staged-workouts"))
     private val queue = Mutex()
+    private val draftPersistence = DraftPersistenceCoordinator(viewModelScope, persist = journal::remember)
     private val calendars = CalendarSync(app)
     internal var calendarState by mutableStateOf(CalendarState())
         private set
@@ -248,9 +323,10 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun switchVault(uri: Uri?) = run {
         if (uri == settings.vault) return@run
+        flushDraft()
         val target = io { repository(uri) }
         val snapshot = io { target.snapshot() }
-        val restored = loadDraft(target.storage.id)
+        val restored = draftPersistence.withStructuralWrite { loadDraft(target.storage.id) }
         RestTimerService.cancel(app)
         timer = null
         repository = target
@@ -357,11 +433,18 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
     fun changeInput(index: Int, id: String, change: (SetInput) -> SetInput) {
         val current = workout ?: return
         if (busy || current.finishAt != null) return
-        workout = current.updateInput(index, id, change)
-        run(indicate = false) {
-            val latest = workout
-            if (latest != null && latest.id == current.id) io { journal.remember(latest) }
-        }
+        val updated = current.updateInput(index, id, change)
+        workout = updated
+        draftPersistence.schedule(updated)
+    }
+
+    fun flushDraft() {
+        draftPersistence.flushSync()
+    }
+
+    override fun onCleared() {
+        flushDraft()
+        super.onCleared()
     }
 
     fun addSet(index: Int) = mutate { it.update(index) { draft -> draft.copy(rows = draft.rows + SetInput()) } }
@@ -428,7 +511,7 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
     fun discard() = run {
         val current = workout ?: return@run
         if (current.finishAt != null) return@run
-        io { repository.active.discard(current) }
+        draftPersistence.withStructuralWrite { io { repository.active.discard(current) } }
         RestTimerService.cancel(app)
         timer = null
         workout = null
@@ -437,7 +520,9 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun finish(keepPlan: Boolean = false) = run {
         val current = workout ?: return@run
-        val prepared = io { repository.prepareFinish(current, Instant.now(), keepPlan) }
+        val prepared = draftPersistence.withStructuralWrite {
+            io { repository.prepareFinish(current, Instant.now(), keepPlan) }
+        }
         workout = prepared
         timer = null
         RestTimerService.cancel(app)
@@ -540,9 +625,11 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
             activeVisible = true
             return
         }
-        workout = io {
-            repository.start(title, planned, next, Instant.now(), settings.unit, note, scheduleDate, revision, source)
-                .also(journal::remember)
+        workout = draftPersistence.withStructuralWrite {
+            io {
+                repository.start(title, planned, next, Instant.now(), settings.unit, note, scheduleDate, revision, source)
+                    .also(journal::remember)
+            }
         }
         activeVisible = true
     }
@@ -554,7 +641,9 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private suspend fun save(current: ActiveWorkout) {
         val previous = workout ?: return
-        val pending = io { repository.active.checkpoint(previous, current) }
+        val pending = draftPersistence.withStructuralWrite {
+            io { repository.active.checkpoint(previous, current) }
+        }
         workout = pending
         timer = setTimer
         io { repository.active.flush(pending) }
@@ -592,7 +681,7 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
                 message = app.getString(R.string.error_sync)
             }
         }
-        io { journal.clear(prepared.vaultId) }
+        draftPersistence.withStructuralWrite { io { journal.clear(prepared.vaultId) } }
         workout = null
         activeVisible = false
         summary = FinishedWorkout(published.entry, records)
