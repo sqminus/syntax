@@ -1,11 +1,14 @@
 package com.yuanjiasu.syntax
 
+import com.yuanjiasu.syntax.vault.VaultZipEntry
 import com.yuanjiasu.syntax.vault.VaultZipExporter
+import java.io.IOException
 import java.io.File
 import java.nio.file.Files
 import java.time.LocalDate
 import java.util.zip.ZipFile
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -49,6 +52,24 @@ class VaultZipExporterTest {
             assertEquals(listOf("Syntax Vault 2026-01-02.zip"), left)
         } finally {
             root.deleteRecursively()
+            cache.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun exportFailsWhenAnEntryCannotBeOpened() {
+        val cache = Files.createTempDirectory("cache").toFile()
+        try {
+            val entries = sequenceOf(
+                VaultZipEntry("next.md") { "# Next\n".byteInputStream() },
+                VaultZipEntry("workouts/unreadable.workout.md") { null },
+            )
+            val failure = assertThrows(IOException::class.java) {
+                VaultZipExporter.export(entries, cache, LocalDate.of(2026, 12, 4))
+            }
+            assertTrue(failure.message.orEmpty().contains("workouts/unreadable.workout.md"))
+            assertEquals(emptyList<String>(), File(cache, VaultZipExporter.EXPORT_DIRECTORY).list()?.toList())
+        } finally {
             cache.deleteRecursively()
         }
     }

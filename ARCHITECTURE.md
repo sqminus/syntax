@@ -41,7 +41,7 @@ Every file is UTF-8 plain text inside a user-selected directory:
 2. **SDK-only Markdown bytes.** Clients never hand-assemble workout Markdown. Every edit runs through `syntax-workout-sdk` to produce candidate bytes before touching storage.
 3. **Recovery journal.** Both platforms persist a pending edit candidate to app-private storage (`RecoveryJournal`) before writing to the vault. On relaunch after a crash or killed process, recovery checks whether the vault already matches the candidate, retries once if the vault still matches the base digest, or holds the edit for user review on conflict.
 4. **iOS storage (`VaultStore`).** Accesses security-scoped bookmarks through `NSFileCoordinator` using a shared concurrent work queue and serial timer queue, serializes vault-wide operations through a cancellation-aware FIFO lock (with non-cancellable cleanup on `close()`), replaces files atomically (falling back to atomic `Data.write` when `replaceItemAt` fails), and returns unified `Result<T, VaultError>`.
-5. **Android storage (`SafVaultStorage`).** Works over Android Storage Access Framework (`DocumentFile`). Writes use staged rename plus `Os.fstat` inode/size verification and idempotent `writeRevision` checks to avoid corrupting or duplicating documents on SAF providers. Retired edits and deletions move to `.trash-*` files.
+5. **Android storage (`SafVaultStorage`).** Works over Android Storage Access Framework (`DocumentFile`), which has no atomic replace. Writes stage a new file, verify bytes and `Os.fstat` device/inode identity, and use idempotent `writeRevision` checks. If an edit is interrupted after backing up the original file, `recoverEdits` restores the original from backup on the next directory scan (pending edit candidates recover through `RecoveryJournal`). Retired edits and deletions move to `.trash-*` files.
 6. **Separated editing models (iOS).** Live workouts run in `ActiveWorkoutModel` with an explicit `WorkoutPhase` enum (`idle`, `staged`, `savingFirstSet`, `active`, `finishing`, `closing`). Editing a past workout uses `SavedWorkoutEditor`, which cannot hold live timers, HealthKit sessions, or Live Activities.
 
 ## Codemap
@@ -49,7 +49,7 @@ Every file is UTF-8 plain text inside a user-selected directory:
 - `ios/Syntax/`: iPhone and iPad app (`Active/`, `History/`, `Planning/`, `Start/`, `Library/`, `Catalog/`, `Edit/`, `Watch/`, `Diagnostics/`).
 - `ios/SyntaxWatch/`, `ios/SyntaxLiveActivity/`: Apple Watch companion and rest-timer Live Activity.
 - `ios/SyntaxTests/`, `ios/SyntaxUITests/`: XCTest unit suite (including vault, recovery, editor, parity, and diagnostics tests) and multilingual UI tests.
-- `android/app/`: Kotlin/Compose app (`vault/` for SAF + `RecoveryJournal`, `ui/` for screens and `HistoryWindow`, `domain/` for SDK adapters and catalog localization).
+- `android/app/`: Kotlin/Compose app (`vault/` for SAF + `RecoveryJournal`, `ui/` for screens, `domain/` for SDK adapters and catalog localization).
 - `sdk/`: pinned SDK commit (`syntax-workout-sdk.rev`), release checksums (`SHA256SUMS`), and generated UniFFI bindings (`generated/`).
 - `fixtures/`: synthetic test vault (`fixtures/vault/`) and cross-platform parsing/formatting parity vectors (`fixtures/parity/vectors.json`).
 - `localization/`: source string table (`ui.tsv`) and workflow notes (`README.md`).
@@ -58,5 +58,4 @@ Every file is UTF-8 plain text inside a user-selected directory:
 ## Community boundary
 
 - `scripts/check-community.sh` fails CI if purchase, billing, or proprietary Syntax Pro symbols enter `ios/` or `android/`.
-- `HistoryWindow` (iOS and Android) limits the community history list and progression views to 90 days without modifying or deleting older files in the vault.
 - `ios/Config.xcconfig` holds default bundle, Associated Domains, and Garmin Connect IQ identifiers (`SYNTAX_BUNDLE_IDENTIFIER`, `SYNTAX_APPLINKS_DOMAIN`, `SYNTAX_CIQ_APP_UUID`, `SYNTAX_CIQ_URL_SCHEME`). Forks override them in an untracked `ios/Local.xcconfig` (see `ios/Local.xcconfig.example`).

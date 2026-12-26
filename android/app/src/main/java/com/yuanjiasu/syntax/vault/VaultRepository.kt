@@ -26,6 +26,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.UUID
+import java.util.logging.Level
+import java.util.logging.Logger
+
+private val scheduleLogger = Logger.getLogger("VaultRepository")
 
 enum class ScheduleSource { Vault, Calendar }
 
@@ -51,7 +55,7 @@ data class VaultSnapshot(
     val upNext get() = next ?: scheduled
 }
 
-data class PublishedWorkout(val entry: WorkoutEntry, val nextArchive: ArchiveResult?)
+data class PublishedWorkout(val entry: WorkoutEntry, val nextArchive: ArchiveResult?, val scheduleUpdateFailure: Exception? = null)
 
 class VaultRepository(val storage: VaultStorage, private val sdk: WorkoutSdk, private val journal: RecoveryJournal) {
     private val editor = ActiveWorkoutEditor(sdk)
@@ -242,15 +246,18 @@ class VaultRepository(val storage: VaultStorage, private val sdk: WorkoutSdk, pr
         val archive = prepared.nextDigest?.let {
             storage.archive("next.md", ".syntax-next-${prepared.id}.md", it)
         }
+        var scheduleFailure: Exception? = null
         prepared.scheduleDate?.let { date ->
             try {
                 prepared.scheduleRevision?.let { markScheduled(date, it) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                scheduleFailure = error
+                scheduleLogger.log(Level.WARNING, "Could not mark schedule $date completed", error)
             }
         }
-        return PublishedWorkout(WorkoutEntry(prepared.path, prepared.document, bytes.digest()), archive)
+        return PublishedWorkout(WorkoutEntry(prepared.path, prepared.document, bytes.digest()), archive, scheduleFailure)
     }
 
     @Synchronized

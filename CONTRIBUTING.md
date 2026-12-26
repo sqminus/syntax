@@ -4,7 +4,7 @@
 
 ## Workflow
 
-1. Run `just l0` while editing and `just l1` before opening a PR (see [README.md](README.md#build-and-test)).
+1. Run `just l0` while editing (`scripts/check-community.sh` keeps purchase and proprietary Syntax Pro code out of `ios/` and `android/`) and `just l1` before opening a PR (see [README.md](README.md#build-and-test)).
 2. Keep pull requests focused. State the behavior change, reproduction steps, platforms tested, and any skipped check.
 3. Sign off every commit with `git commit -s` under the [Developer Certificate of Origin](DCO.md). CI rejects unsigned commits.
 4. Use a disposable synthetic vault (for example `fixtures/vault/`). Never commit or attach personal workout files, credentials, or screenshots with private paths.

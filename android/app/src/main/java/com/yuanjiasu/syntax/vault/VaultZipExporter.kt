@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.LocalDate
@@ -23,7 +24,7 @@ object VaultZipExporter {
         var count = 0
         ZipOutputStream(output).use { zip ->
             entries.forEach { entry ->
-                val input = entry.open() ?: return@forEach
+                val input = entry.open() ?: throw IOException("Could not open ${entry.path} for export")
                 input.use {
                     zip.putNextEntry(ZipEntry(entry.path))
                     it.copyTo(zip)
@@ -39,7 +40,12 @@ object VaultZipExporter {
         val directory = File(cacheDir, EXPORT_DIRECTORY).apply { mkdirs() }
         directory.listFiles()?.forEach { it.delete() }
         val target = File(directory, archiveName(day))
-        target.outputStream().use { write(entries, it) }
+        try {
+            target.outputStream().use { write(entries, it) }
+        } catch (error: Throwable) {
+            target.delete()
+            throw error
+        }
         return target
     }
 

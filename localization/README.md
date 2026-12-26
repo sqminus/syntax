@@ -1,6 +1,6 @@
 # Localization
 
-English is the baseline. Simplified Chinese (`zh-Hans`) is a partial preview for the core workout flow; missing entries fall back to English without changing saved workout files, exercise IDs, or custom names.
+English is the baseline. Simplified Chinese (`zh-Hans`) is a partial preview for the core workout flow (350 of 1,125 exercise names, all 61 category/muscle/equipment terms, 13 of 447 instruction sets); missing entries fall back to English without changing saved workout files, exercise IDs, or custom names.
 
 ## Translate UI strings
 

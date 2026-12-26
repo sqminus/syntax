@@ -596,7 +596,11 @@ class SyntaxViewModel(private val app: Application) : AndroidViewModel(app) {
         workout = null
         activeVisible = false
         summary = FinishedWorkout(published.entry, records)
-        if (published.nextArchive == ArchiveResult.CHANGED) message = app.getString(R.string.error_plan_changed)
+        if (published.nextArchive == ArchiveResult.CHANGED) {
+            message = app.getString(R.string.error_plan_changed)
+        } else if (published.scheduleUpdateFailure != null) {
+            message = errorMessage(published.scheduleUpdateFailure)
+        }
         reload()
     }
 

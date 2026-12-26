@@ -17,7 +17,6 @@ import com.yuanjiasu.syntax.domain.Exercise
 import com.yuanjiasu.syntax.domain.ExerciseVisit
 import com.yuanjiasu.syntax.domain.bestSet
 import com.yuanjiasu.syntax.domain.WeightUnit
-import java.time.LocalDate
 
 @Composable
 internal fun ExerciseDetailRoute(
@@ -27,8 +26,7 @@ internal fun ExerciseDetailRoute(
     val exercise = model.exercise(name)
     val history = model.vault.snapshot.history
     val visits = remember(history, exercise) {
-        history.exercise(exercise).filter { inHistoryWindow(it.workout.date, LocalDate.now()) }
-            .filter { it.sets.isNotEmpty() }
+        history.exercise(exercise).filter { it.sets.isNotEmpty() }
     }
     PageHeader(LocalCatalogLanguage.current.name(exercise), back = back) {
         if (exercise in model.vault.snapshot.custom) CustomExerciseActions(exercise, model, rename, back)

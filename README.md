@@ -2,6 +2,12 @@
 
 Syntax is a native workout log for iPhone, iPad, and Android that stores workouts as plain Markdown files in a folder you control. Core logging works offline without an account.
 
+<p align="center">
+  <img src="docs/screenshots/train.png" width="240" alt="Train screen">&nbsp;
+  <img src="docs/screenshots/active-workout.png" width="240" alt="Active workout logging">&nbsp;
+  <img src="docs/screenshots/history.png" width="240" alt="Workout history">
+</p>
+
 ## Vault format
 
 ```markdown
@@ -28,23 +34,15 @@ duration: 45min
   exercises.json
 ```
 
-## Scope
+## What is included
 
-Included:
-
-- iOS, iPadOS, Apple Watch, and Live Activity clients (`ios/`)
+- iPhone, iPad, Apple Watch, and Live Activity clients (`ios/`)
 - Android client (`android/`)
+- Workout logging, exercise library, full workout history, and personal records
 - Apple Health (HealthKit), Health Connect, and calendar sync for planned workouts
-- Phone-side Garmin Connect IQ bridge
-- AI coach config copy for the external `syntax mcp` CLI in [syntax-workout-sdk](https://github.com/sqminus/syntax-workout-sdk)
-- Workout logging, exercise library, personal records, and a 90-day workout list (the filter never deletes files)
+- Config copy for the external `syntax mcp` CLI in [syntax-workout-sdk](https://github.com/sqminus/syntax-workout-sdk)
 
-Not included:
-
-- Garmin Connect IQ watch app source or binary
-- Proprietary Syntax Pro or purchase code (blocked by `scripts/check-community.sh`)
-
-English is the baseline language. Simplified Chinese (`zh-Hans`) is a partial preview (350 of 1,125 exercise names, 61 category/muscle/equipment terms, 13 of 447 instruction sets) that falls back to English without altering workout files. See [localization/README.md](localization/README.md).
+English is the baseline language, with a Simplified Chinese (`zh-Hans`) preview that falls back to English without changing workout files. See [localization/README.md](localization/README.md).
 
 ## Architecture
 

@@ -9,6 +9,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
 
@@ -218,6 +219,26 @@ class VaultPlanningTest {
 
         assertEquals(edited, vault.read("schedule.md")!!.utf8())
         assertNotNull(vault.read(published.entry.path))
+    }
+
+    @Test fun publishSurfacesScheduleCompletionFailureWhileKeepingSavedWorkout() {
+        writePlanning()
+        val failingStorage = object : VaultStorage by vault {
+            override fun replace(path: String, bytes: ByteArray, expected: String) {
+                if (path == VaultPlanning.SCHEDULE) throw IOException("schedule provider unavailable")
+                vault.replace(path, bytes, expected)
+            }
+        }
+        val failingRepo = VaultRepository(failingStorage, sdk, journal)
+        val planned = requireNotNull(failingRepo.snapshot(today).upNext)
+        val workout = failingRepo.start(planned.title, listOf(PlannedExercise("Back Squat", SetMode.Strength)), null, start,
+            note = planned.plan.note, scheduleDate = planned.scheduleDate)
+
+        val published = failingRepo.publish(failingRepo.prepareFinish(lift(workout), start.plusSeconds(60)))
+
+        assertNotNull(vault.read(published.entry.path))
+        assertTrue(published.scheduleUpdateFailure is IOException)
+        assertEquals("schedule provider unavailable", published.scheduleUpdateFailure?.message)
     }
 
     @Test fun calendarStartCannotReplaceRestoredWorkout() {

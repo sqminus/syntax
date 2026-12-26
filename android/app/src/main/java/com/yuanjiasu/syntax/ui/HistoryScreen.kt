@@ -78,13 +78,12 @@ internal fun HistoryScreen(
     var archive by remember { mutableStateOf<WorkoutEntry?>(null) }
     var saveRoutinePath by rememberSaveable { mutableStateOf<String?>(null) }
     val history = model.vault.snapshot.history
-    val today = java.time.LocalDate.now()
     val language = LocalCatalogLanguage.current
     val exercises = model.exercises
     val names = remember(language, exercises) { exercises.associate { it.name to language.name(it) } }
-    val workouts = remember(history, query, today, names) {
+    val workouts = remember(history, query, names) {
         val term = query.trim()
-        history.workouts.filter { inHistoryWindow(it.date, today) }.filter { entry ->
+        history.workouts.filter { entry ->
             entry.title.contains(term, true) || entry.date?.humanDate()?.contains(term, true) == true ||
                 entry.document.exercises.any { it.name.contains(term, true) || names[it.name]?.contains(term, true) == true }
         }

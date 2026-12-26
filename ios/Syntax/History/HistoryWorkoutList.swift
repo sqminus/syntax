@@ -16,8 +16,7 @@ struct HistoryWorkoutList: View {
   @State private var editRequest: HistoryEditRequest?
 
   var body: some View {
-    let today = Date()
-    let sections = sections(today: today)
+    let sections = HistoryListGrouping.sections(cards: snapshot.cards, query: query)
     VStack(alignment: .leading, spacing: 16) {
       if sections.isEmpty {
         Text(HistoryListCopy.noMatches)
@@ -31,18 +30,6 @@ struct HistoryWorkoutList: View {
     .historyDeleteFlow(pending: $pendingDelete)
     .historyRoutineFlow(request: $routineRequest)
     .historyEditFlow(request: $editRequest)
-  }
-
-  private func sections(today: Date) -> [HistoryMonthSection] {
-    return HistoryListGrouping.sections(cards: visibleCards(today: today), query: query)
-  }
-
-  private func visibleCards(today: Date) -> [HistoryCardFacts] {
-    let calendar = HistoryStatsDates.calendar
-    return snapshot.cards.filter { card in
-      HistoryWindow.includes(
-        day: snapshot.workouts[card.fileName]?.headingDate, today: today, calendar: calendar)
-    }
   }
 
   private func months(_ sections: [HistoryMonthSection]) -> some View {
