@@ -9,7 +9,7 @@ extension VaultStore {
   /// The default folder is found again on the next launch, and any older
   /// bookmark is dropped so it cannot shadow that folder.
   func openContainerFolder(_ url: URL) async -> VaultOpenResult {
-    await exclusively {
+    await exclusively(cancelled: .failure(.cancelled)) {
       self.persistence.clear()
       return self.adoptContainer(url)
     }
@@ -20,12 +20,12 @@ extension VaultStore {
     guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory),
       isDirectory.boolValue
     else {
-      return .missingFolder
+      return .failure(.missingFolder)
     }
     let readOnly = Self.folderIsReadOnly(url)
     let session = VaultSession(kind: .internalContainer, root: url, writable: !readOnly)
     adopt(session)
-    return readOnly ? .readOnlyProvider(session) : .opened(session)
+    return .success(session)
   }
 }
 

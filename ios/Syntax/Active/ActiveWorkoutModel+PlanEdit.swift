@@ -134,7 +134,7 @@ extension ActiveWorkoutModel {
   }
 
   private func editPlan(vault: VaultStore?, edit: (String) -> String?) async -> Bool {
-    guard !isClosing, document != nil, readOnlyReasons == nil, pendingSetLog == nil else {
+    guard phase != .closing, document != nil, readOnlyReasons == nil, pendingSetLog == nil else {
       return false
     }
     switch acknowledgement {

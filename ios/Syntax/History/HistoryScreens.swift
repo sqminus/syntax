@@ -8,14 +8,14 @@ struct HistoryListView: View {
   var repeatWorkout: ((RepeatLastPlan) -> Void)?
   var startScheduled: ((ScheduledSession) -> Void)?
   var routineSaved: () -> Void = {}
-  var makeEditor: (@MainActor () -> ActiveWorkoutModel)?
+  var makeEditor: (@MainActor () -> SavedWorkoutEditor)?
   var openSettings: () -> Void = {}
   var requestedTab: Binding<HistorySectionTab?> = .constant(nil)
   let model: HistoryScreenModel
 
   @PaletteScheme private var colorScheme
   @Environment(\.workoutVault) private var vault
-  @State private var tab = SnapshotLaunch.historyTab
+  @State private var tab = HistorySectionTab.workouts
   @State private var query = ""
   @State private var prQuery = ""
   @State private var customExercises: [CatalogExercise] = []
@@ -57,21 +57,6 @@ struct HistoryListView: View {
           }
         }
       }
-      .modifier(
-        SnapshotHistoryOpener(screen: .exerciseProgression, item: mostLoggedExercise) { name in
-          withWorkoutActions {
-            ExerciseProgressionView(
-              name: name, points: progressionPoints(name), session: model.index.sessionID)
-          }
-        }
-      )
-      .modifier(
-        SnapshotHistoryOpener(screen: .historyDetail, item: snapshotWorkout) { fileName in
-          withWorkoutActions {
-            if let detail = model.detail(id: fileName) { HistoryDetailView(detail: detail) }
-          }
-        }
-      )
       .environment(\.historyDelete, deleteAction)
       .environment(\.historyWorkoutActions, workoutActions)
   }
@@ -103,9 +88,6 @@ struct HistoryListView: View {
         SettingsToolbarButton(id: "history-settings", action: openSettings)
       }
     )
-    .task {
-      if HistoryLaunch.opensFixtureHistory { await model.load(vaultURL: vaultURL) }
-    }
     .task(id: vaultURL?.path) {
       customExercises = await CustomExerciseStore.load(from: vault)
     }
@@ -114,17 +96,6 @@ struct HistoryListView: View {
       tab = next
       requestedTab.wrappedValue = nil
     }
-  }
-
-  private var snapshotWorkout: String? {
-    guard SnapshotLaunch.screen == .historyDetail else { return nil }
-    return model.snapshot?.ordered.first?.fileName
-  }
-
-  private var mostLoggedExercise: String? {
-    guard SnapshotLaunch.screen == .exerciseProgression else { return nil }
-    return model.snapshot?.records.map(\.name)
-      .max { progressionPoints($0).count < progressionPoints($1).count }
   }
 
   private func progressionPoints(_ name: String) -> [ExerciseProgressionPoint] {
@@ -176,7 +147,6 @@ struct HistoryListView: View {
       failure(message)
     case .ready(let rows):
       ready(rows)
-        .modifier(SnapshotAppearMarker(screen: .history))
     }
   }
 
@@ -234,7 +204,6 @@ struct HistoryListView: View {
         HistoryRecordsList(
           allRows: snapshot.records, session: model.index.sessionID, query: prQuery
         )
-        .modifier(SnapshotAppearMarker(screen: .historyPRs))
       }
     }
   }

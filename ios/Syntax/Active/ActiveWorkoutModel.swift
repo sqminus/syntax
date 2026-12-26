@@ -52,10 +52,15 @@ enum ActiveWorkoutFiles {
   }
 }
 
-/// `savedWorkout` edits a finished file from History; it never owns the live session.
-enum ActiveWorkoutMode: Equatable {
-  case live
-  case savedWorkout
+enum WorkoutPhase: Equatable {
+  case idle, staged, savingFirstSet, active, finishing, closing
+
+  var acceptsSets: Bool {
+    switch self {
+    case .active, .staged: true
+    case .idle, .savingFirstSet, .finishing, .closing: false
+    }
+  }
 }
 
 struct SetAddress: Equatable {
@@ -95,30 +100,34 @@ final class ActiveWorkoutModel: ObservableObject {
   let coordinator: SetCommitCoordinator
   let documents: any WorkoutTextEditing
   let restore: SessionRestore
-  let mode: ActiveWorkoutMode
-  var stagedWorkout: StagedWorkout?
-  var isStaged: Bool { stagedWorkout != nil }
-  @Published var isSavingFirstSet = false
-  var isClosing = false
-  @Published var isFinishing = false
-  var hasWorkout: Bool { relativePath != nil || isStaged }
+  @Published var phase = WorkoutPhase.idle
+  private(set) var stagedWorkout: StagedWorkout?
+
+  func updateStage(_ update: (inout StagedWorkout) -> Void) {
+    guard phase == .staged, var stage = stagedWorkout else { return }
+    update(&stage)
+    stagedWorkout = stage
+    saveSession()
+  }
+
+  func resumeAfterCloseFailure() {
+    guard phase == .closing else { return }
+    phase = stagedWorkout != nil ? .staged : (relativePath == nil ? .idle : .active)
+  }
+
+  var hasWorkout: Bool { relativePath != nil || stagedWorkout != nil }
   init(
     coordinator: SetCommitCoordinator, documents: any WorkoutTextEditing,
-    sessionRoot: URL? = nil, mode: ActiveWorkoutMode = .live
+    sessionRoot: URL? = nil
   ) {
     self.coordinator = coordinator
     self.documents = documents
-    self.restore = SessionRestore(root: Self.resolveSessionRoot(sessionRoot))
-    self.mode = mode
+    self.restore = SessionRestore(root: sessionRoot ?? SessionRestore.defaultRoot())
   }
-  var isEditingSavedWorkout: Bool { mode == .savedWorkout }
   func load(relativePath: String) async {
     self.relativePath = relativePath
     await refreshDocument()
-    guard !isEditingSavedWorkout else {
-      matchTargetsToLoggedSets()
-      return
-    }
+    phase = .active
     if let snapshot = try? restore.load(), snapshot.stage == nil, snapshot.workoutPath == relativePath {
       installSession(from: snapshot)
     } else if document != nil {
@@ -151,7 +160,7 @@ final class ActiveWorkoutModel: ObservableObject {
       acknowledgement = failed(nil, SaveFailureReason.invalidInput().message)
       return
     }
-    if isStaged {
+    if stagedWorkout != nil {
       await logFirstSet(exerciseIndex: draft.exerciseIndex, spec: spec)
       return
     }
@@ -182,7 +191,7 @@ final class ActiveWorkoutModel: ObservableObject {
     draft.exerciseIndex = exerciseIndex
   }
   func deleteSet(exerciseIndex: UInt32, setIndex: UInt32) async {
-    guard !isFinishing else { return }
+    guard phase != .finishing else { return }
     guard let path = relativePath, let digest = readDigest else {
       acknowledgement = failed(nil, EditCopy.notSaved)
       return
@@ -201,7 +210,7 @@ final class ActiveWorkoutModel: ObservableObject {
   }
 
   private func reconcileReload() async {
-    if isStaged {
+    if stagedWorkout != nil {
       await discardPreparedFirstSet()
       return
     }
@@ -227,9 +236,9 @@ final class ActiveWorkoutModel: ObservableObject {
     }
   }
   func retry() async {
-    if isStaged, pendingSetLog != nil {
+    if stagedWorkout != nil, pendingSetLog != nil {
       await queue.turn.acquire()
-      if !isClosing { await recoverFirstSet() }
+      if phase != .closing { await recoverFirstSet() }
       await queue.turn.release()
       return
     }
@@ -256,7 +265,7 @@ final class ActiveWorkoutModel: ObservableObject {
   }
   func finishReview() async {
     pendingHeadings = []
-    if isStaged {
+    if stagedWorkout != nil {
       await queue.turn.acquire()
       await discardPreparedFirstSet()
       await queue.turn.release()
@@ -280,7 +289,7 @@ final class ActiveWorkoutModel: ObservableObject {
   func commitInTurn(
     path: String, digest: String, mutation: WorkoutCommand, saving: String
   ) async {
-    guard !isClosing else { return }
+    guard phase != .closing else { return }
     guard readOnlyReasons == nil else {
       acknowledgement = failed(nil, ActiveCopy.readOnly)
       return
@@ -305,7 +314,7 @@ final class ActiveWorkoutModel: ObservableObject {
   private func applySavedMutation(_ mutation: WorkoutCommand, digest: String?) async {
     setDefaults.record(mutation, in: document?.exercises ?? [])
     switch mutation {
-    case .addSet(let index, let spec) where !isEditingSavedWorkout:
+    case .addSet(let index, let spec):
       let slot = document?.exercises.first { $0.index == index }?.sets.count ?? 0
       let now = Date()
       session?.didLogCurrentSet(
@@ -313,7 +322,7 @@ final class ActiveWorkoutModel: ObservableObject {
       pendingSetLog = nil
       registerRest(after: index, warmup: spec.warmup, at: now)
       saveSession(changedSetCount: (index, 1), documentDigest: digest)
-    case .deleteSet(let exerciseIndex, let index) where !isEditingSavedWorkout:
+    case .deleteSet(let exerciseIndex, let index):
       let startedAt = session?.startedAt
       session?.didDeleteSet(exerciseIndex: exerciseIndex, at: Int(index))
       if document?.exercises.reduce(0, { $0 + $1.sets.count }) == 1 {
@@ -322,7 +331,7 @@ final class ActiveWorkoutModel: ObservableObject {
         session?.startedAt = startedAt
       }
       saveSession(changedSetCount: (exerciseIndex, -1), documentDigest: digest)
-    case .finishWorkout where !isEditingSavedWorkout:
+    case .finishWorkout:
       await endLiveWorkoutAndClearRestore()?.value
       session = nil
     default:
@@ -367,6 +376,7 @@ final class ActiveWorkoutModel: ObservableObject {
 
   func adoptStagedDocument(_ view: DocumentView, staged: StagedWorkout) {
     stagedWorkout = staged
+    if phase == .idle { phase = .staged }
     document = view
   }
 
@@ -374,17 +384,11 @@ final class ActiveWorkoutModel: ObservableObject {
     guard adoptRevision(revision) else { return false }
     relativePath = revision.relativePath
     stagedWorkout = nil
+    if phase != .closing { phase = .active }
     return true
   }
 
   func failed(_ commandID: UUID?, _ message: String) -> EditAcknowledgement {
     .failed(EditNotice(commandID: commandID, message: message, digest: nil))
-  }
-
-  /// A finished file has no planned rows; the global target would add empty ones.
-  private func matchTargetsToLoggedSets() {
-    for exercise in document?.exercises ?? [] where !exercise.sets.isEmpty {
-      setDefaults.targetSetCounts[exercise.index] = exercise.sets.count
-    }
   }
 }

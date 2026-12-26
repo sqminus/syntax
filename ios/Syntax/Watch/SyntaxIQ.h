@@ -4,6 +4,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface SyntaxIQ : NSObject
 @property(nonatomic, copy, nullable) void (^onMessage)(id message);
 @property(nonatomic, copy, nullable) void (^onReady)(void);
+@property(class, nonatomic, readonly, nullable) NSString *urlScheme;
 @property(nonatomic, readonly, nullable) NSString *deviceName;
 - (void)chooseWatch;
 - (NSArray<NSString *> *)choices:(NSURL *)url NS_SWIFT_NAME(choices(_:));

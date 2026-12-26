@@ -65,7 +65,7 @@ final class StagedSessionTests: XCTestCase {
     XCTAssertFalse(reopened.resumeStage(saved, root: root.appendingPathComponent("other")))
     _ = await vault.openInternal()
     await presentation.resumeOpenWorkout(model: reopened, vault: vault)
-    XCTAssertTrue(reopened.isStaged)
+    XCTAssertEqual(reopened.phase, .staged)
     XCTAssertNil(reopened.relativePath)
     XCTAssertEqual(reopened.document?.heading?.title, "周一卧推")
     XCTAssertEqual(reopened.sessionNote, "保留备注")

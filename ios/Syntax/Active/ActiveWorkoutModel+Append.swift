@@ -32,7 +32,7 @@ extension ActiveWorkoutModel {
     switch outcome {
     case .appended(let index, let skipped):
       pendingHeadings = []
-      acknowledgement = skipped.isEmpty ? .idle : failed(nil, Self.skippedMessage(skipped))
+      acknowledgement = skipped.isEmpty ? .idle : failed(nil, ExerciseAppender.skippedMessage(skipped))
       return index
     case .failed(let reason):
       pendingHeadings = exercises
@@ -62,6 +62,9 @@ extension ActiveWorkoutModel {
     saveSession()
   }
 
+}
+
+extension ExerciseAppender {
   static func skippedMessage(_ names: [String]) -> String {
     "Some exercises weren't added because their names can't be headings: "
       + names.joined(separator: ", ") + "."

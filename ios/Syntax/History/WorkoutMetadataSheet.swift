@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct WorkoutMetadataSheet: View {
-  let model: ActiveWorkoutModel
+  let model: SavedWorkoutEditor
   let originalDay: String?
   let originalDuration: String?
   @State private var date: Date
@@ -12,7 +12,7 @@ struct WorkoutMetadataSheet: View {
   @Environment(\.dismiss) private var dismiss
   @PaletteScheme private var colorScheme
 
-  init(model: ActiveWorkoutModel, fileName: String) {
+  init(model: SavedWorkoutEditor, fileName: String) {
     self.model = model
     let day = HistoryDateText.resolve(
       heading: model.document?.heading?.date, metadata: model.document?.metadataValue("date"),

@@ -47,7 +47,7 @@ import Foundation
     let session = workoutIndex?.sessionID
     priorBests = workoutIndex?.exercises.bestsByName
     status = .pending(EditNotice(commandID: nil, message: "Saving", digest: nil))
-    guard case .data(let data, let digest) = await vault.read(relativePath: path, root: root),
+    guard case .success((let data, let digest)) = await vault.read(relativePath: path, root: root),
       let source = String(data: data, encoding: .utf8)
     else {
       fail()
@@ -88,7 +88,7 @@ import Foundation
     indexSession: Int?, root: URL
   ) async {
     switch result {
-    case .confirmed(let confirmation):
+    case .success(let confirmation):
       let name = (path as NSString).lastPathComponent
       let workout = VaultHistoryReader.workout(named: name, data: Data(candidate.utf8))
       if let indexSession {
@@ -103,7 +103,7 @@ import Foundation
       duration = savedDuration(in: document, elapsedSeconds: elapsedSeconds)
       summary = FinishCleanup.remaining(exercises)
       status = .saved(EditNotice(commandID: nil, message: "Saved", digest: nil))
-    case .conflict:
+    case .failure(.conflict):
       status = conflict(path: path, candidate: candidate, current: source, digest: digest)
     default:
       fail()
@@ -138,7 +138,7 @@ import Foundation
   func reloadSavedNote() async -> String? {
     guard let workout = savedWorkout, let root = savedRoot,
       savedIndexSession == workoutIndex?.sessionID,
-      case .data(let data, let digest) = await vault.read(
+      case .success((let data, let digest)) = await vault.read(
         relativePath: "workouts/\(workout.fileName)", root: root),
       savedWorkout?.fileName == workout.fileName, savedIndexSession == workoutIndex?.sessionID
     else { return nil }

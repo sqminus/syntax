@@ -45,7 +45,7 @@ struct DiagnosticsScreen: View {
       return "Running diagnostics…"
     }
     if report.isEmpty {
-      return "Runs the workout SDK on bundled fixture text. It does not read or write your vault."
+      return "Checks that the workout SDK can read a sample workout. The check does not access your vault."
     }
     return report
   }

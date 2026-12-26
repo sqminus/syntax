@@ -19,7 +19,7 @@ struct NextWorkoutVault: Sendable {
 
   /// Nil when the file is absent, unreadable or lists no exercises.
   func load() async -> Loaded? {
-    guard case .data(let data, let sha256) = await vault.read(relativePath: path) else {
+    guard case .success((let data, let sha256)) = await vault.read(relativePath: path) else {
       return nil
     }
     return Loaded(data: data, sha256: sha256)
@@ -30,14 +30,14 @@ struct NextWorkoutVault: Sendable {
     let contents = Data(NextWorkoutFile.format(file).utf8)
     let result: VaultCommitResult
     switch await vault.read(relativePath: path) {
-    case .data(_, let sha256):
+    case .success((_, let sha256)):
       result = await vault.commit(relativePath: path, contents: contents, expectedSHA256: sha256)
-    case .missingFolder:
+    case .failure(.missingFolder):
       result = await vault.create(relativePath: path, contents: contents)
     default:
       return false
     }
-    if case .confirmed = result { return true }
+    if case .success = result { return true }
     return false
   }
 

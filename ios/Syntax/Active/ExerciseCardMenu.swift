@@ -1,10 +1,11 @@
 import SwiftUI
 
 /// Card-level actions for logging, order, and exercise changes.
-struct ExerciseCardMenu: View {
-  @ObservedObject var model: ActiveWorkoutModel
+struct ExerciseCardMenu<Editor: ExerciseEditing>: View {
+  @ObservedObject var model: Editor
   let exercise: ExerciseRecord
   var doNext: (() -> Void)? = nil
+  var dissolveSuperset: (() -> Void)? = nil
   var createSuperset: (() -> Void)? = nil
   var arrange: (() -> Void)? = nil
   var catalogExercise: CatalogExercise? = nil
@@ -46,16 +47,14 @@ struct ExerciseCardMenu: View {
         .accessibilityIdentifier("exercise-plates-\(exercise.index)")
       }
       recordsButton
-      if !model.isEditingSavedWorkout {
-        sessionActions
-        if let arrange {
-          Button {
-            afterMenuCloses(arrange)
-          } label: {
-            Label("Arrange exercises…", systemImage: "arrow.up.arrow.down")
-          }
-          .accessibilityIdentifier("exercise-arrange-\(exercise.index)")
+      sessionActions
+      if let arrange {
+        Button {
+          afterMenuCloses(arrange)
+        } label: {
+          Label("Arrange exercises…", systemImage: "arrow.up.arrow.down")
         }
+        .accessibilityIdentifier("exercise-arrange-\(exercise.index)")
       }
       headingActions
     } label: {
@@ -137,10 +136,8 @@ struct ExerciseCardMenu: View {
       }
       .accessibilityIdentifier("exercise-do-next-\(exercise.index)")
     }
-    if model.organization.superset(containing: exercise.index) != nil {
-      Button {
-        model.removeSuperset(containing: exercise.index)
-      } label: {
+    if let dissolveSuperset {
+      Button(action: dissolveSuperset) {
         Label("Dissolve superset", systemImage: "link.badge.minus")
       }
     } else if let createSuperset {

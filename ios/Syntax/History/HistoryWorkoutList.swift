@@ -31,7 +31,6 @@ struct HistoryWorkoutList: View {
     .historyDeleteFlow(pending: $pendingDelete)
     .historyRoutineFlow(request: $routineRequest)
     .historyEditFlow(request: $editRequest)
-    .modifier(SnapshotHistoryEditOpener(workouts: snapshot.ordered, request: $editRequest))
   }
 
   private func sections(today: Date) -> [HistoryMonthSection] {

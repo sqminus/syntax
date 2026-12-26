@@ -1,67 +1,70 @@
 # Syntax
 
-Syntax is a native workout log for iPhone, iPad and Android. Workouts live in a Markdown folder you control. Core logging works offline without an account. The community client includes workout entry, the exercise library, personal records and a 90-day workout list. The list filter never deletes files.
+Syntax is a native workout log for iPhone, iPad, and Android that stores workouts as plain Markdown files in a folder you control. Core logging works offline without an account.
 
-## What the open-source build includes
+## Vault format
 
-- iPhone and iPad app, Apple Watch app and the rest-timer Live Activity
-- Android app
-- Apple Health (HealthKit) and Health Connect integration
-- Calendar sync for planned workouts
-- AI coach access to the vault through an external `syntax mcp` CLI. The app only copies its config.
-- The phone-side Garmin Connect IQ bridge
+```markdown
+# 2026-06-01 Sample Strength Session
 
-It does not include the Garmin Connect IQ watch app (source or binary) or proprietary Syntax Pro features. `scripts/check-community.sh` keeps purchase and premium-access code out of this repository.
+bodyweight: 75kg
+duration: 45min
 
-## Languages
+## Bench Press
+- 40kg × 8 *warmup*
+- 60kg × 6 @RPE8 "steady reps"
 
-English is the baseline. Simplified Chinese is a partial preview for the core workout flow. The current draft covers 350 of 1,125 exercise names, all 61 category, muscle and equipment terms, and 13 of 447 sets of instructions. These translations still need language and safety review. Missing translations fall back to English. Language changes preserve the original workout files, exercise identifiers and custom names.
-
-See [Contributing](CONTRIBUTING.md) to translate a label, review an exercise or test language switching.
-
-## Build
-
-Use a fresh checkout and a test vault. Install Bash, curl, Python 3 and unzip. From the repository root run
-
-```sh
-bash scripts/check-community.sh
-python3 scripts/localize.py --check
-bash scripts/fetch-sdk.sh
+### Plank
+- 45s
 ```
 
-The first script checks tracked iOS and Android files for purchase and premium access references. The Python check verifies translated resources and the catalog manifest. The last script downloads the pinned [workout SDK](https://github.com/sqminus/syntax-workout-sdk) release and verifies its checksums. No private token is required.
-
-### Android
-
-Install JDK 17, Android SDK 36 and build tools 36.0.0. Set `ANDROID_HOME`. To run the same native integration tests as CI on Linux, install rustup, then run these commands from a fresh client checkout. Cargo reads the toolchain file in the SDK directory.
-
-```sh
-git clone https://github.com/sqminus/syntax-workout-sdk.git syntax-workout-sdk
-git -C syntax-workout-sdk checkout --detach "$(cat sdk/syntax-workout-sdk.rev)"
-(cd syntax-workout-sdk && cargo build --locked --release -p syntax-workout-uniffi)
-export SYNTAX_SDK_HOST_LIBS="$PWD/syntax-workout-sdk/target/release"
-(cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug)
-python3 scripts/check-sdk-tests.py
+```text
+<vault>/
+  workouts/YYYY-MM-DD_HHMMSS.workout.md
+  programs/<slug>.md
+  next.md
+  schedule.md
+  goals.md
+  exercises.json
 ```
 
-For an APK only, run `(cd android && ./gradlew :app:assembleDebug)`. The JVM test suite skips native vault tests when `SYNTAX_SDK_HOST_LIBS` is unset. CI checks the report and fails if those tests were skipped.
+## Scope
 
-### iOS
+Included:
 
-Use Xcode 26 on macOS with an iPhone simulator running iOS 17 or later. Open `ios/Syntax.xcodeproj` and select the Syntax scheme. To run the simulator tests used by CI, run
+- iOS, iPadOS, Apple Watch, and Live Activity clients (`ios/`)
+- Android client (`android/`)
+- Apple Health (HealthKit), Health Connect, and calendar sync for planned workouts
+- Phone-side Garmin Connect IQ bridge
+- AI coach config copy for the external `syntax mcp` CLI in [syntax-workout-sdk](https://github.com/sqminus/syntax-workout-sdk)
+- Workout logging, exercise library, personal records, and a 90-day workout list (the filter never deletes files)
+
+Not included:
+
+- Garmin Connect IQ watch app source or binary
+- Proprietary Syntax Pro or purchase code (blocked by `scripts/check-community.sh`)
+
+English is the baseline language. Simplified Chinese (`zh-Hans`) is a partial preview (350 of 1,125 exercise names, 61 category/muscle/equipment terms, 13 of 447 instruction sets) that falls back to English without altering workout files. See [localization/README.md](localization/README.md).
+
+## Architecture
+
+iOS and Android share one Rust core, [syntax-workout-sdk](https://github.com/sqminus/syntax-workout-sdk), over UniFFI. The SDK parses and transforms Markdown text in memory and never touches disk. Each client owns file I/O, optimistic concurrency, crash recovery, and OS integrations. See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Build and test
+
+Use a fresh checkout and a synthetic test vault. Prerequisites: Bash, curl, Python 3, and [just](https://github.com/casey/just).
 
 ```sh
-python3 scripts/test-ios.py
+just l0   # Community source check + localization check
+just l1   # Full CI gate: l0 + Android unit/SDK tests + iOS simulator tests
 ```
 
-This selects an available iPhone simulator and runs `SyntaxTests` and `LocalizedWorkoutUITests`. For unit tests only, run `python3 scripts/test-ios.py --unit-only`.
+Platform-only targets: `just verify-android` (JDK 17, Android SDK 36, `ANDROID_HOME`, rustup) and `just verify-ios` (macOS, Xcode 26, iOS 17+ iPhone simulator).
 
-### One-command checks
+Without `just`, run `bash scripts/check-community.sh`, `python3 scripts/localize.py --check`, `bash scripts/fetch-sdk.sh`, then `python3 scripts/test-ios.py` (`--unit-only` for unit tests) or `(cd android && ./gradlew :app:assembleDebug)`.
 
-With [just](https://github.com/casey/just) installed, `just l0` runs the source and translation checks. `just verify-android` and `just verify-ios` run the platform suites above, and `just l1` runs everything CI runs.
-
-Use separate identifiers for your own distributed builds. See [Contributing](CONTRIBUTING.md#use-your-own-identifiers). Community builds contain no store purchase flow or official signing credentials. Send changes through pull requests with signed-off commits under the [DCO](DCO.md). Use synthetic data for tests.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for DCO sign-off, identifier overrides for your own builds, and PR rules.
 
 ## Licensing
 
-Source code is under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for third-party data and illustration licenses and [TRADEMARKS.md](TRADEMARKS.md) for the name, icon and logo.
+Source code is licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for third-party data, illustrations, and SDKs, and [TRADEMARKS.md](TRADEMARKS.md) for the Syntax name, icon, and logo.

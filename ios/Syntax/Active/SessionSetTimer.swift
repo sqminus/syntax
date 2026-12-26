@@ -43,7 +43,7 @@ extension EnvironmentValues {
     in focus: ExerciseFocusModel, at index: Int, workout: ActiveWorkoutModel,
     rest: RestTimerModel, keypad: GymKeypadState
   ) async {
-    guard !blocksEntry, workout.canLogSet, !workout.isEditingSavedWorkout,
+    guard !blocksEntry, workout.canLogSet,
       workout.session != nil, workout.readOnlyReasons == nil,
       workout.draft.exerciseIndex == focus.exercise.index,
       focus.state(at: index) == .current, focus.isTimed(index)

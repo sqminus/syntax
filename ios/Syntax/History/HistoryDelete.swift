@@ -10,17 +10,17 @@ enum HistoryDeleteCopy {
 
   static func message(for result: VaultDeleteResult) -> String? {
     switch result {
-    case .deleted, .missingFile:
+    case .success(.deleted), .success(.missingFile):
       nil
-    case .readOnlyProvider:
+    case .failure(.readOnlyProvider):
       "Not deleted. This folder is read-only, so Syntax can't change it."
-    case .missingFolder, .staleBookmark:
+    case .failure(.missingFolder), .failure(.staleBookmark):
       "Not deleted. Syntax lost access to this folder. Choose it again in Settings."
-    case .timedOut:
+    case .failure(.timedOut):
       "Not deleted. The folder took too long to respond. Check iCloud, then try again."
-    case .cancelled:
+    case .failure(.cancelled):
       "Not deleted. The delete was interrupted. Try again."
-    case .failed, .changed:
+    case .failure, .success(.changed):
       "Not deleted. The file couldn't be removed. Try again."
     }
   }

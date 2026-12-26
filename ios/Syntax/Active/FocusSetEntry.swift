@@ -15,7 +15,6 @@ struct FocusSetEntry: View {
   var body: some View {
     fields
       .task { await reloadExerciseKind() }
-      .modifier(SnapshotActiveEntry(model: model, index: index, kind: kind))
   }
 
   @ViewBuilder

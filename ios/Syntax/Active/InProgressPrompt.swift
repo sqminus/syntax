@@ -99,7 +99,7 @@ struct WorkoutActions: ViewModifier {
         .frame(minWidth: 44, minHeight: 44)
         .contentShape(Rectangle())
     }
-    .disabled(model.isSavingFirstSet)
+    .disabled(model.phase == .savingFirstSet)
     .tint(DesignTokens.color(.ink1, scheme: colorScheme))
     .accessibilityLabel("More actions")
   }

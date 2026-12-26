@@ -12,7 +12,6 @@ struct TrainView: View {
   var discardEdit: () -> Void = {}
   var active: ActiveWorkoutModel?
   @Bindable var presentation: ActiveWorkoutPresentation
-  var activePreviewPath: String?
   var finishModel: WorkoutFinishModel?
   var makeActive: (() -> ActiveWorkoutModel)?
   var refreshSummary: () async -> Bool = { false }
@@ -32,7 +31,6 @@ struct TrainView: View {
   @State private var historyRevision = 0
   @State private var routines = TrainRoutineStore()
   @State private var routineMessage: String?
-  @State private var loadedRoutines: Set<String> = []
   @State private var upNext = UpNextStore()
   @State private var selectedWeekDay: WeeklyActivity.Day?
   private var history: ExerciseHistoryIndex { workoutIndex.exercises }
@@ -88,7 +86,6 @@ struct TrainView: View {
       .fullScreenCover(isPresented: $presentation.isPresented) {
         TrainWorkoutCover(
           finishModel: finishModel, current: presentation.replacement ?? active,
-          existingPath: presentation.replacement == nil ? activePreviewPath : nil,
           history: history, done: { Task { await leaveWorkout(false) } },
           repeatWorkout: { requestStart(.repeatLast($0)) },
           routineSaved: { routines.remember($0) },
@@ -98,26 +95,9 @@ struct TrainView: View {
         .modifier(discardAlert(inCover: true))
         .modifier(WorkoutStartAlert(message: $routineMessage, isVisible: presentation.isPresented))
       }
-      .task(id: activePreviewPath) {
-        if activePreviewPath != nil {
-          presentation.isPresented = true
-        }
-      }
       .modifier(PendingRepeatStart(request: startRequest) { requestStart($0) })
-      .modifier(
-        SnapshotTrainLink(
-          inspection: inspectionState, vaultURL: vaultURL, active: active,
-          finishModel: finishModel, presentation: presentation)
-      )
-      .modifier(
-        SnapshotTrainReadyMarker(
-          readiness: SnapshotTrainReadiness(
-            inspection: inspectionState, historyLoaded: history.isLoaded,
-            loadedRoutines: loadedRoutines))
-      )
       .onChange(of: vaultURL) { _, _ in
         routines.reset()
-        loadedRoutines = []
       }
   }
 
@@ -225,7 +205,6 @@ struct TrainView: View {
     TrainRoutineSection(
       names: names, routines: routines, vaultURL: vaultURL,
       start: { requestStart(.routine($0, $1)) },
-      loaded: { loadedRoutines.insert($0) },
       deleted: { Task { _ = await refreshSummary() } }
     )
   }
@@ -234,7 +213,7 @@ struct TrainView: View {
 
 extension TrainView {
   private var repeatPlan: RepeatLastPlan? {
-    let open = (presentation.replacement ?? active)?.relativePath ?? activePreviewPath
+    let open = (presentation.replacement ?? active)?.relativePath
     return RepeatLastPlan.pick(workoutIndex.snapshot?.repeatCandidates ?? [], excludingPath: open)
   }
 
@@ -291,7 +270,7 @@ extension TrainView {
   }
 
   private func sessionForNewWorkout() -> ActiveWorkoutModel? {
-    if let current = presentation.replacement ?? active, current.isStaged,
+    if let current = presentation.replacement ?? active, current.stagedWorkout != nil,
       let replacement = makeActive?()
     {
       current.resetAfterWorkout()
@@ -332,11 +311,11 @@ extension TrainView {
     let current = presentation.replacement ?? active
     let root = vaultURL
     await current?.prepareToClose()
-    defer { current?.isClosing = false }
+    defer { current?.resumeAfterCloseFailure() }
     guard root == vaultURL, current === (presentation.replacement ?? active),
       force || scope == .includingLoggedSets || current?.hasLoggedSets != true
     else { return }
-    let path = current?.isStaged == true ? nil : (current?.relativePath ?? activePreviewPath)
+    let path = current?.relativePath
     let failure = force ? nil : await discardFailureMessage(current, path: path)
     guard root == vaultURL, current === (presentation.replacement ?? active) else { return }
     if let failure {
@@ -357,14 +336,14 @@ extension TrainView {
   }
 
   private func discardFailureMessage(_ model: ActiveWorkoutModel?, path: String?) async -> String? {
-    if model?.isStaged == true, model?.pendingSetLog != nil {
+    if model?.stagedWorkout != nil, model?.pendingSetLog != nil {
       return model?.acknowledgement.statusContent.message
     }
     guard let path else { return nil }
     guard let workoutVault, let vaultURL else { return HistoryDeleteCopy.noVault }
     let session = workoutIndex.sessionID
     let result = await workoutVault.deleteWorkout(relativePath: path, root: vaultURL)
-    if result == .deleted {
+    if result == .success(.deleted) {
       await workoutIndex.removeOptimistically(
         (path as NSString).lastPathComponent, session: session)
     }

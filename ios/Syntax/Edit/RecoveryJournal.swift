@@ -90,7 +90,7 @@ struct FileRecoveryJournal: RecoveryJournalStoring, Sendable {
 
   static func defaultRoot(fileManager: FileManager = .default) -> URL {
     #if DEBUG && targetEnvironment(simulator)
-      if let run = SnapshotLaunch.simulatorRunRoot {
+      if let run = SimulatorRun.simulatorRunRoot {
         return run.appending(path: "journal", directoryHint: .isDirectory)
       }
     #endif

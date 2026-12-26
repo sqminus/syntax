@@ -93,7 +93,7 @@ extension ActiveWorkoutModel {
     let previousOrder = queue.order
     queue.order = WorkoutOrganization.grouping(exercises, in: order)
     organization.supersets.append(WorkoutSuperset(exercises: exercises))
-    if !saveSession(), !isStaged {
+    if !saveSession(), stagedWorkout == nil {
       queue.order = previousOrder
       organization.supersets.removeLast()
     }
@@ -107,16 +107,6 @@ extension ActiveWorkoutModel {
     }
     organization.supersets.removeAll { $0.exercises.contains(exercise) }
     saveSession()
-  }
-
-  func supersetLabel(for exercise: UInt32) -> String? {
-    for (index, group) in organization.supersets.enumerated() {
-      if let member = group.exercises.firstIndex(of: exercise) {
-        let letter = index < 26 ? String(UnicodeScalar(65 + index) ?? "A") : "\(index + 1)-"
-        return "\(letter)\(member + 1)"
-      }
-    }
-    return nil
   }
 
   func registerRest(after index: UInt32, warmup: Bool, at date: Date, additionalSets: Int = 1) {

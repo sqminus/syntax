@@ -11,4 +11,7 @@ DEVELOPMENT_TEAM =
 // Universal-link domain in Syntax.entitlements.
 SYNTAX_APPLINKS_DOMAIN = syntax.fitness
 
+SYNTAX_CIQ_APP_UUID = 7c2f4a91-6e08-4b3d-9a17-5d8c0e2f1b64
+SYNTAX_CIQ_URL_SCHEME = syntax-fitness-ciq
+
 #include? "Local.xcconfig"

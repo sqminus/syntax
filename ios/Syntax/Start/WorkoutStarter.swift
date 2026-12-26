@@ -6,7 +6,7 @@ struct WorkoutStarter {
     await begin(title: plan.title, exercises: plan.exercises, model: model)
     let targets = plan.targetSetCounts(for: model.document?.exercises ?? [])
     model.setDefaults.targetSetCounts.merge(targets) { _, copied in copied }
-    if model.isStaged { model.saveSession() }
+    if model.stagedWorkout != nil { model.saveSession() }
   }
 
   func begin(title: String, exerciseNames: [String], model: ActiveWorkoutModel) async {
@@ -25,7 +25,7 @@ struct WorkoutStarter {
     }
     guard expectedRoot == nil || expectedRoot == root, !model.hasWorkout else { return }
     model.stage(title: title, note: note, root: root)
-    guard model.isStaged else { return }
+    guard model.stagedWorkout != nil else { return }
     await model.appendExercises(planned: exercises)
     if let first = model.document?.exercises.first { model.selectExercise(first.index) }
   }

@@ -10,7 +10,7 @@ struct PlanEditActions {
       return .failure(failed(.accessLost))
     }
     let read = await vault.read(relativePath: path, root: root)
-    guard case .data(let data, let current) = read,
+    guard case .success((let data, let current)) = read,
       let source = String(data: data, encoding: .utf8)
     else { return .failure(failed(SaveFailureReason(read))) }
     guard current == digest else {
@@ -23,12 +23,12 @@ struct PlanEditActions {
     let result = await vault.commit(
       relativePath: path, contents: Data(edited.utf8), expectedSHA256: digest, root: root)
     switch result {
-    case .confirmed(let confirmation):
+    case .success(let confirmation):
       return .success(
         EditableRevision(relativePath: path, text: edited, digest: confirmation.sha256))
-    case .conflict:
+    case .failure(.conflict):
       let latest = await vault.read(relativePath: path, root: root)
-      guard case .data(let bytes, let sha) = latest else { return .failure(failed(nil)) }
+      guard case .success((let bytes, let sha)) = latest else { return .failure(failed(nil)) }
       return .failure(
         conflict(path: path, text: String(decoding: bytes, as: UTF8.self), digest: sha))
     default:

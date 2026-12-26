@@ -27,7 +27,7 @@ struct HistoryWorkoutActions {
   var repeatWorkout: (@MainActor (RepeatLastPlan) -> Void)?
   var startScheduled: (@MainActor (ScheduledSession) -> Void)?
   let saveRoutine: @MainActor (RoutineSaveRequest) async -> RoutineSaveOutcome
-  var makeEditor: (@MainActor () -> ActiveWorkoutModel)?
+  var makeEditor: (@MainActor () -> SavedWorkoutEditor)?
   var reload: @MainActor (String?) async -> Void = { _ in }
   var exerciseHistory: (@MainActor (_ name: String, _ fileName: String) -> [LibrarySessionEntry])?
   var priorBests: (@MainActor (String) -> [String: ExerciseBests])?
@@ -146,7 +146,7 @@ extension HistoryScreenModel {
   func workoutActions(
     vault: VaultStore?, repeatWorkout: ((RepeatLastPlan) -> Void)?,
     startScheduled: ((ScheduledSession) -> Void)? = nil,
-    routineSaved: @escaping () -> Void, makeEditor: (@MainActor () -> ActiveWorkoutModel)?,
+    routineSaved: @escaping () -> Void, makeEditor: (@MainActor () -> SavedWorkoutEditor)?,
     customExercises: [CatalogExercise] = []
   ) -> HistoryWorkoutActions {
     let session = index.sessionID

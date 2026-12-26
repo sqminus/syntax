@@ -1,7 +1,27 @@
 #import "SyntaxIQ.h"
 #import <ConnectIQ/ConnectIQ.h>
+#import <os/log.h>
 
 static NSString *const savedDevice = @"garmin.selectedDevice";
+static NSString *const urlSchemeInfoKey = @"SyntaxCIQURLScheme";
+static NSString *const appUUIDInfoKey = @"SyntaxCIQAppUUID";
+
+static os_log_t syntaxIQLog(void) {
+    static os_log_t log;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        log = os_log_create("com.yuanjiasu.syntax", "SyntaxIQ");
+    });
+    return log;
+}
+
+static NSString *configuredInfoString(NSString *key) {
+    id raw = [NSBundle.mainBundle objectForInfoDictionaryKey:key];
+    if (![raw isKindOfClass:NSString.class]) return nil;
+    NSString *trimmed = [(NSString *)raw stringByTrimmingCharactersInSet:
+                         NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    return trimmed.length > 0 ? trimmed : nil;
+}
 
 @interface SyntaxIQ () <IQDeviceEventDelegate, IQAppMessageDelegate>
 @property(nonatomic, strong) ConnectIQ *sdk;
@@ -11,12 +31,33 @@ static NSString *const savedDevice = @"garmin.selectedDevice";
 @end
 
 @implementation SyntaxIQ
++ (NSString *)urlScheme {
+    return configuredInfoString(urlSchemeInfoKey);
+}
+
++ (NSUUID *)appUUID {
+    NSString *raw = configuredInfoString(appUUIDInfoKey);
+    if (!raw) {
+        os_log_error(syntaxIQLog(), "Missing %{public}@ in Info.plist", appUUIDInfoKey);
+        return nil;
+    }
+    NSUUID *uuid = [[NSUUID alloc] initWithUUIDString:raw];
+    if (!uuid) {
+        os_log_error(syntaxIQLog(), "Invalid %{public}@ in Info.plist: %{public}@", appUUIDInfoKey, raw);
+    }
+    return uuid;
+}
+
 - (instancetype)init {
     if ((self = [super init])) {
         NSData *data = [NSUserDefaults.standardUserDefaults dataForKey:savedDevice];
         if (data) {
+            NSError *error = nil;
             IQDevice *device = [NSKeyedUnarchiver unarchivedObjectOfClass:IQDevice.class
-                                                                 fromData:data error:nil];
+                                                                 fromData:data error:&error];
+            if (error) {
+                os_log_error(syntaxIQLog(), "Failed to unarchive saved Garmin device: %{public}@", error);
+            }
             if (device) [self attach:device];
         }
     }
@@ -25,18 +66,25 @@ static NSString *const savedDevice = @"garmin.selectedDevice";
 
 - (void)start {
     if (self.sdk) return;
+    NSString *scheme = SyntaxIQ.urlScheme;
+    if (!scheme) {
+        os_log_error(syntaxIQLog(), "Missing %{public}@ in Info.plist; skipping Connect IQ init", urlSchemeInfoKey);
+        return;
+    }
     self.sdk = [ConnectIQ sharedInstance];
-    [self.sdk initializeWithUrlScheme:@"syntax-fitness-ciq" uiOverrideDelegate:nil];
+    [self.sdk initializeWithUrlScheme:scheme uiOverrideDelegate:nil];
 }
 
 - (void)chooseWatch {
     [self start];
+    if (!self.sdk) return;
     self.awaitingSelection = YES;
     [self.sdk showConnectIQDeviceSelection];
 }
 
 - (NSArray<NSString *> *)choices:(NSURL *)url {
-    if (!self.awaitingSelection || ![url.scheme isEqual:@"syntax-fitness-ciq"]) return @[];
+    NSString *scheme = SyntaxIQ.urlScheme;
+    if (!self.awaitingSelection || !scheme || ![url.scheme isEqual:scheme]) return @[];
     self.awaitingSelection = NO;
     NSMutableArray *names = [NSMutableArray array];
     NSMutableArray *devices = [NSMutableArray array];
@@ -52,9 +100,13 @@ static NSString *const savedDevice = @"garmin.selectedDevice";
 - (void)selectIndex:(NSInteger)index {
     if (index < 0 || index >= self.candidates.count) return;
     IQDevice *device = self.candidates[index];
+    NSError *error = nil;
     NSData *data = [NSKeyedArchiver archivedDataWithRootObject:device
-                                        requiringSecureCoding:YES error:nil];
-    if (!data) return;
+                                        requiringSecureCoding:YES error:&error];
+    if (!data) {
+        os_log_error(syntaxIQLog(), "Failed to archive Garmin device: %{public}@", error);
+        return;
+    }
     [self disconnect];
     [NSUserDefaults.standardUserDefaults setObject:data forKey:savedDevice];
     [self attach:device];
@@ -62,7 +114,8 @@ static NSString *const savedDevice = @"garmin.selectedDevice";
 
 - (void)attach:(IQDevice *)device {
     [self start];
-    NSUUID *uuid = [[NSUUID alloc] initWithUUIDString:@"7c2f4a91-6e08-4b3d-9a17-5d8c0e2f1b64"];
+    NSUUID *uuid = SyntaxIQ.appUUID;
+    if (!self.sdk || !uuid) return;
     self.app = [IQApp appWithUUID:uuid storeUuid:uuid device:device];
     [self.sdk registerForDeviceEvents:device delegate:self];
     [self.sdk registerForAppMessages:self.app delegate:self];

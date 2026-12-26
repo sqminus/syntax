@@ -12,10 +12,14 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>syntax-workout</string>
-				<string>syntax-fitness-ciq</string>
+				<string>$(SYNTAX_CIQ_URL_SCHEME)</string>
 			</array>
 		</dict>
 	</array>
+	<key>SyntaxCIQAppUUID</key>
+	<string>$(SYNTAX_CIQ_APP_UUID)</string>
+	<key>SyntaxCIQURLScheme</key>
+	<string>$(SYNTAX_CIQ_URL_SCHEME)</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>gcm-ciq</string>

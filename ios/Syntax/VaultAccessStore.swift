@@ -22,7 +22,6 @@ final class VaultAccessStore: ObservableObject {
   }
   @Published private(set) var accessMessage: String?
   @Published private(set) var inspectionState: VaultInspectionState = .idle
-  @Published private(set) var activePreviewPath: String?
 
   let store: VaultStore
   var selectionGeneration = 0
@@ -45,7 +44,7 @@ final class VaultAccessStore: ObservableObject {
         clock: SystemVaultClock()
       )
     #if DEBUG && targetEnvironment(simulator)
-      if SnapshotLaunch.simulatorRunRoot != nil {
+      if SimulatorRun.simulatorRunRoot != nil {
         let generation = selectionGeneration
         pendingAccess = Task {
           let outcome = await self.store.openInternal()
@@ -54,17 +53,6 @@ final class VaultAccessStore: ObservableObject {
         return
       }
     #endif
-    #if DEBUG
-      if let fixture = SnapshotLaunch.fixtureVault {
-        pendingAccess = Task { await self.openContainer(fixture) }
-        return
-      }
-      if let preview = Self.screenshotPreview() {
-        applyPreview(preview)
-        return
-      }
-    #endif
-    LocalVaultFolder.discardSavedBookmarkIfRequested()
     pendingAccess = Task { await self.restoreSavedBookmark() }
   }
 
@@ -134,15 +122,15 @@ final class VaultAccessStore: ObservableObject {
   func applyOpen(_ outcome: VaultOpenResult, generation: Int) async {
     guard generation == selectionGeneration else { return }
     switch outcome {
-    case .opened(let session), .readOnlyProvider(let session):
+    case .success(let session):
       selectedVaultURL = session.root
       accessMessage = nil
       await inspectOpen(session.root, generation: generation)
-    case .cancelled:
+    case .failure(.cancelled):
       break
-    case .staleBookmark, .missingFolder:
+    case .failure(.staleBookmark), .failure(.missingFolder):
       await presentAccessFailure(generation: generation)
-    case .timedOut, .failed:
+    case .failure:
       accessMessage = TrainCopy.folderAccessFailure
       if selectedVaultURL == nil {
         inspectionState = .idle
@@ -168,7 +156,7 @@ final class VaultAccessStore: ObservableObject {
     guard let url = selectedVaultURL, case .ready = inspectionState else { return false }
     let generation = selectionGeneration
     let count = await workoutIndex?.workoutCount()
-    guard case .summary(let summary) = await store.inspectOpenVault(workoutCount: count),
+    guard case .success(let summary) = await store.inspectOpenVault(workoutCount: count),
       generation == selectionGeneration, selectedVaultURL == url, !Task.isCancelled
     else { return false }
     inspectionState = .ready(summary)
@@ -188,14 +176,14 @@ final class VaultAccessStore: ObservableObject {
     let result = await store.inspectOpenVault(workoutCount: provisional)
     guard generation == selectionGeneration, selectedVaultURL == url else { return }
     switch result {
-    case .summary(let summary):
+    case .success(let summary):
       inspectionState = .ready(summary)
       await settleWorkoutCount(summary, url: url, generation: generation)
-    case .missingFolder, .staleBookmark:
+    case .failure(.missingFolder), .failure(.staleBookmark):
       await presentAccessFailure(generation: generation)
-    case .cancelled:
+    case .failure(.cancelled):
       break
-    case .readOnlyProvider, .timedOut, .failed:
+    case .failure:
       inspectionState = .failed(TrainCopy.folderAccessFailure)
     }
   }
@@ -210,149 +198,4 @@ final class VaultAccessStore: ObservableObject {
         workoutCount: count, planCount: summary.planCount, hasSettings: summary.hasSettings,
         routineNames: summary.routineNames))
   }
-
-  #if DEBUG
-    private func inspectPreview(_ url: URL) {
-      inspectionState = .scanning
-      Task {
-        do {
-          let count = await workoutIndex?.workoutCount()
-          let summary = try await Task.detached(priority: .utility) {
-            try VaultScanner.inspect(url, workoutCount: count)
-          }.value
-          guard self.selectedVaultURL == url else { return }
-          self.inspectionState = .ready(summary)
-        } catch {
-          guard self.selectedVaultURL == url else { return }
-          self.inspectionState = .failed(TrainCopy.folderAccessFailure)
-        }
-      }
-    }
-  #endif
-
-  #if DEBUG
-    private static func screenshotPreview() -> String? {
-      let arguments = ProcessInfo.processInfo.arguments
-      let flag = "-SYNTAX_TRAIN_PREVIEW"
-      if let index = arguments.firstIndex(of: flag) {
-        let next = index + 1
-        if next < arguments.count {
-          let value = arguments[next]
-          if !value.isEmpty, !value.hasPrefix("-") {
-            return value
-          }
-        }
-      }
-      let environment = ProcessInfo.processInfo.environment["SYNTAX_TRAIN_PREVIEW"]
-      if let environment, !environment.isEmpty {
-        return environment
-      }
-      return nil
-    }
-
-    private func applyPreview(_ name: String) {
-      switch name {
-      case "selected":
-        loadPreviewVault(includeSettings: true)
-      case "selected-no-settings":
-        loadPreviewVault(includeSettings: false)
-      case "failure":
-        accessMessage = TrainCopy.folderAccessFailure
-      case "active":
-        Task { await openActivePreview() }
-      default:
-        break
-      }
-    }
-
-    private func openActivePreview() async {
-      do {
-        let url = try Self.makeActiveVault()
-        let outcome = await store.openContainerFolder(url)
-        guard case .opened = outcome else {
-          accessMessage = TrainCopy.folderAccessFailure
-          return
-        }
-        selectedVaultURL = url
-        accessMessage = nil
-        let count = await workoutIndex?.workoutCount()
-        inspectionState = .ready(try VaultScanner.inspect(url, workoutCount: count))
-        activePreviewPath = "workouts/active-session.workout.md"
-      } catch {
-        accessMessage = TrainCopy.folderAccessFailure
-      }
-    }
-
-    private static func makeActiveVault() throws -> URL {
-      let root = FileManager.default.temporaryDirectory.appending(
-        path: "Active Session Vault",
-        directoryHint: .isDirectory
-      )
-      if FileManager.default.fileExists(atPath: root.path) {
-        try FileManager.default.removeItem(at: root)
-      }
-      let workouts = root.appending(path: "workouts", directoryHint: .isDirectory)
-      let programs = root.appending(path: "programs", directoryHint: .isDirectory)
-      try FileManager.default.createDirectory(at: workouts, withIntermediateDirectories: true)
-      try FileManager.default.createDirectory(at: programs, withIntermediateDirectories: true)
-      try Data(activeSession.utf8).write(
-        to: workouts.appending(path: "active-session.workout.md")
-      )
-      try Data("name only\n".utf8).write(to: programs.appending(path: "sample-push.md"))
-      try Data("units: kg\n".utf8).write(to: root.appending(path: "preferences.md"))
-      return root
-    }
-
-    private static let activeSession = """
-      # 2026-11-20 Active Session
-
-      ## Bench Press
-      - 60kg × 5
-
-      ## Easy Run
-      - 5km × 25:00
-
-      ---
-      *syntax*
-
-      """
-
-    private func loadPreviewVault(includeSettings: Bool) {
-      do {
-        let url = try Self.makePreviewVault(includeSettings: includeSettings)
-        selectedVaultURL = url
-        accessMessage = nil
-        inspectPreview(url)
-      } catch {
-        accessMessage = TrainCopy.folderAccessFailure
-      }
-    }
-
-    private static func makePreviewVault(includeSettings: Bool) throws -> URL {
-      switch screenshotPreview() {
-      case "selected", "selected-no-settings":
-        break
-      default:
-        throw CocoaError(.fileWriteNoPermission)
-      }
-      let root = FileManager.default.temporaryDirectory.appending(
-        path: "Sample Vault",
-        directoryHint: .isDirectory
-      )
-      if FileManager.default.fileExists(atPath: root.path) {
-        try FileManager.default.removeItem(at: root)
-      }
-      let workouts = root.appending(path: "workouts", directoryHint: .isDirectory)
-      let programs = root.appending(path: "programs", directoryHint: .isDirectory)
-      try FileManager.default.createDirectory(at: workouts, withIntermediateDirectories: true)
-      try FileManager.default.createDirectory(at: programs, withIntermediateDirectories: true)
-      try Data().write(to: workouts.appending(path: "one.workout.md"))
-      try Data().write(to: workouts.appending(path: "two.workout.md"))
-      try Data("name only\n".utf8).write(to: programs.appending(path: "sample-push.md"))
-      if includeSettings {
-        try Data("units: kg\n".utf8).write(to: root.appending(path: "preferences.md"))
-      }
-      return root
-    }
-  #endif
 }

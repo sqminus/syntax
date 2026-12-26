@@ -1,6 +1,6 @@
 import SwiftUI
 
-extension ActiveWorkoutModel {
+extension ExerciseEditing {
   /// Nil when the file is editable. The SDK lists why a file is read-only as diagnostics.
   var readOnlyReasons: [String]? {
     guard let document, document.editability == .readOnly else { return nil }

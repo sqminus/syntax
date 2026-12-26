@@ -5,7 +5,7 @@ struct RememberedDefaultsStore: Equatable {
 
   static let live: RememberedDefaultsStore = {
     #if DEBUG && targetEnvironment(simulator)
-      if SnapshotLaunch.simulatorRunRoot != nil { return RememberedDefaultsStore(defaults: nil) }
+      if SimulatorRun.simulatorRunRoot != nil { return RememberedDefaultsStore(defaults: nil) }
     #endif
     return RememberedDefaultsStore(defaults: .standard)
   }()

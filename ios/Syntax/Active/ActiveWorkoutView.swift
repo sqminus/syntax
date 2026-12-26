@@ -2,7 +2,6 @@ import SwiftUI
 
 struct ActiveWorkoutView: View {
   @ObservedObject var model: ActiveWorkoutModel
-  var existingPath: String?
   let discard: @MainActor (WorkoutDiscardScope) async -> Void
 
   @PaletteScheme private var colorScheme
@@ -12,7 +11,7 @@ struct ActiveWorkoutView: View {
 
   var body: some View {
     Group {
-      if showsSession {
+      if model.hasWorkout {
         SessionLoggingView(
           model: model, heading: heading, showsSessionNote: $showsSessionNote, close: close)
       } else {
@@ -24,11 +23,7 @@ struct ActiveWorkoutView: View {
       guard !didPrepare else { return }
       didPrepare = true
       guard !model.hasWorkout else { return }
-      if let existingPath {
-        await model.load(relativePath: existingPath)
-      } else {
-        await startEmpty()
-      }
+      await startEmpty()
     }
   }
 
@@ -87,10 +82,6 @@ struct ActiveWorkoutView: View {
       return date
     }
     return ActiveCopy.screenTitle
-  }
-
-  private var showsSession: Bool {
-    model.hasWorkout || existingPath != nil
   }
 
   private func startEmpty() async {

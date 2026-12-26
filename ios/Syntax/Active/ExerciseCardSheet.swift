@@ -22,9 +22,9 @@ extension EnvironmentValues {
   @Entry var presentExerciseSheet: ((ExerciseCardSheet) -> Void)? = nil
 }
 
-struct ExerciseCardSheetView: View {
+struct ExerciseCardSheetView<Editor: ExerciseEditing>: View {
   let sheet: ExerciseCardSheet
-  @ObservedObject var model: ActiveWorkoutModel
+  @ObservedObject var model: Editor
   let close: () -> Void
 
   @Environment(\.workoutVault) private var vault

@@ -84,7 +84,7 @@ enum RoutineSave {
     }
     let write = replacement.write
     guard
-      case .data(let bytes, let digest) = await vault.read(
+      case .success((let bytes, let digest)) = await vault.read(
         relativePath: write.relativePath, root: replacement.root)
     else { return .failed(RoutineSaveCopy.failed) }
     guard digest == replacement.digest else { return .failed(RoutineSaveCopy.changed) }
@@ -96,8 +96,8 @@ enum RoutineSave {
       relativePath: write.relativePath, contents: Data(markdown.utf8),
       expectedSHA256: replacement.digest, root: replacement.root)
     switch result {
-    case .confirmed: return .saved(slug: write.slug)
-    case .conflict: return .failed(RoutineSaveCopy.changed)
+    case .success: return .saved(slug: write.slug)
+    case .failure(.conflict): return .failed(RoutineSaveCopy.changed)
     default: return .failed(RoutineSaveCopy.failed)
     }
   }
@@ -113,8 +113,8 @@ enum RoutineSave {
     let result = await vault.create(
       relativePath: write.relativePath, contents: Data(write.markdown.utf8), root: root)
     switch result {
-    case .confirmed: return .saved(slug: write.slug)
-    case .conflict(_, let digest):
+    case .success: return .saved(slug: write.slug)
+    case .failure(.conflict(_, let digest)):
       return .conflict(RoutineReplacement(write: write, digest: digest, root: root))
     default: return .failed(RoutineSaveCopy.failed)
     }

@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// Edits a saved workout in place. The model runs in saved-workout mode, so this
-/// screen has no clock, rest timer, Finish or Discard, and never touches the live session.
+/// Edits a finished workout in place.
 struct HistoryEditWorkoutView: View {
-  @StateObject private var model: ActiveWorkoutModel
+  @StateObject private var model: SavedWorkoutEditor
   let relativePath: String
   private let changed: () -> Void
   let done: () -> Void
@@ -36,7 +35,7 @@ struct HistoryEditWorkoutView: View {
   }
 
   init(
-    makeModel: @escaping @MainActor () -> ActiveWorkoutModel, relativePath: String,
+    makeModel: @escaping @MainActor () -> SavedWorkoutEditor, relativePath: String,
     changed: @escaping () -> Void = {}, done: @escaping () -> Void
   ) {
     _model = StateObject(wrappedValue: makeModel())
@@ -80,7 +79,6 @@ struct HistoryEditWorkoutView: View {
       }
       .environment(history)
       .environment(keypad)
-      .modifier(SnapshotAppearMarker(screen: .historyEdit))
       .task { await load() }
   }
 

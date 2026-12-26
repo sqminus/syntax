@@ -33,7 +33,7 @@ enum VaultSwitchCleanup {
   ) {
     presentation.isPresented = false
     presentation.replacement = makeActive?()
-    stale?.stagedWorkout = nil
+    stale?.phase = .closing
     UpNextLink().clear()
     ScheduleLink().clear()
     stale?.resetAfterWorkout()

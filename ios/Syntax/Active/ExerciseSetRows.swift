@@ -1,7 +1,7 @@
 import SwiftUI
 
-struct ExerciseSetRows: View {
-  @ObservedObject var workout: ActiveWorkoutModel
+struct ExerciseSetRows<Editor: ExerciseEditing>: View {
+  @ObservedObject var workout: Editor
   let exercise: ExerciseRecord
   @Environment(ExerciseHistoryIndex.self) private var history
   @Environment(GymKeypadState.self) private var keypad: GymKeypadState?
@@ -51,7 +51,7 @@ struct ExerciseSetRows: View {
 
   private func sync() {
     guard exercise.index == workout.draft.exerciseIndex else {
-      if !workout.isEditingSavedWorkout { focus = nil }
+      if !workout.retainsFocus { focus = nil }
       return
     }
     guard let current = workout.currentExercise, current.index == exercise.index else {
@@ -71,7 +71,6 @@ struct ExerciseSetRows: View {
     }
     let created = makeFocus(for: current)
     focus = created
-    if !workout.isEditingSavedWorkout { workout.setTimer.bind(created) }
     addRequestedSet()
   }
 
@@ -86,7 +85,7 @@ struct ExerciseSetRows: View {
       exercise: current,
       defaults: preparedDefaults(),
       occurrence: occurrence,
-      overlays: workout.session?.drafts(for: current.index) ?? [:]
+      overlays: workout.drafts(for: current.index)
     )
     workout.bindFocusDrafts(created)
     created.send = { [weak created, weak workout, history] command in
@@ -106,7 +105,7 @@ struct ExerciseSetRows: View {
   }
 
   private static func preparedDefaults(
-    _ workout: ActiveWorkoutModel, history: ExerciseHistoryIndex, name: String
+    _ workout: Editor, history: ExerciseHistoryIndex, name: String
   ) -> SetDefaults {
     var defaults = workout.setDefaults
     defaults.read(history: history, rememberedStore: .live)
@@ -118,8 +117,8 @@ struct ExerciseSetRows: View {
   }
 }
 
-struct ExerciseStaticTable: View {
-  @ObservedObject var model: ActiveWorkoutModel
+struct ExerciseStaticTable<Editor: ExerciseEditing>: View {
+  @ObservedObject var model: Editor
   let exercise: ExerciseRecord
   let occurrence: Int
   let focusField: (FocusField) -> Void
@@ -131,7 +130,7 @@ struct ExerciseStaticTable: View {
   var body: some View {
     let previous = history.previousSessionSets(for: exercise.name, occurrence: occurrence)
     let target = targetDraft
-    let pending = model.session?.drafts(for: exercise.index) ?? [:]
+    let pending = model.drafts(for: exercise.index)
     let openIndex = exercise.sets.count
     let suggested = StaticSetPrefill.draft(
       for: exercise, at: openIndex, previousSessionSets: previous, targetDraft: target,

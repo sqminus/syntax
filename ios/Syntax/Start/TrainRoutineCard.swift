@@ -4,7 +4,6 @@ struct TrainRoutineCard: View {
   let slug: String
   let revision: Int
   let start: (RoutineFile?) -> Void
-  var loaded: (String) -> Void = { _ in }
   var delete: () -> Void = {}
 
   @PaletteScheme private var colorScheme
@@ -47,7 +46,6 @@ struct TrainRoutineCard: View {
       let reloaded = await load()
       guard !Task.isCancelled else { return }
       preview = reloaded.map(RoutinePreviewLoad.loaded) ?? .loadFailed
-      loaded(slug)
     }
     .sheet(isPresented: $showsPreview, onDismiss: runAfterPreview) {
       RoutinePreviewSheet(
@@ -118,7 +116,7 @@ struct TrainRoutineCard: View {
 
   private func load() async -> RoutineFile? {
     guard let workoutVault,
-      case .data(let data, _) = await workoutVault.read(relativePath: "programs/\(slug).md"),
+      case .success((let data, _)) = await workoutVault.read(relativePath: "programs/\(slug).md"),
       let source = String(data: data, encoding: .utf8)
     else { return nil }
     let parsed = RoutineFile.parse(source)

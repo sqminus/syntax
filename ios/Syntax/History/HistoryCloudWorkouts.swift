@@ -53,7 +53,7 @@ struct HistoryCloudWorkoutView: View {
     let fileName = route.fileName
     guard index.sessionID == route.session else { return }
     guard
-      case .data(let data, _) = await vault.read(relativePath: "workouts/\(fileName)", root: root)
+      case .success((let data, _)) = await vault.read(relativePath: "workouts/\(fileName)", root: root)
     else {
       phase = .unavailable
       return

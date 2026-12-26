@@ -61,20 +61,9 @@ enum SaveFailureReason: Equatable, Sendable {
     return "Not saved. \(ended)"
   }
 
-  init?(_ result: VaultReadResult) {
-    switch result {
-    case .data: return nil
-    case .readOnlyProvider: self = .readOnly
-    case .staleBookmark, .missingFolder: self = .accessLost
-    case .timedOut: self = .timedOut
-    case .cancelled: self = .cancelled
-    case .failed: self = .diskError
-    }
-  }
-
-  init?(_ result: VaultCommitResult) {
-    switch result {
-    case .confirmed: return nil
+  init?<Value>(_ result: Result<Value, VaultError>) {
+    guard case .failure(let error) = result else { return nil }
+    switch error {
     case .conflict, .unconfirmed: self = .changedElsewhere
     case .readOnlyProvider: self = .readOnly
     case .staleBookmark, .missingFolder: self = .accessLost

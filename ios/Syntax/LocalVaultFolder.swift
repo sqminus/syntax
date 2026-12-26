@@ -45,17 +45,6 @@ enum LocalVaultFolder {
     return path.hasPrefix(prefix)
   }
 
-  /// An earlier test can leave a bookmark. The empty chooser has to stay empty.
-  static func discardSavedBookmarkIfRequested() {
-    #if DEBUG
-      let freshChooser = ProcessInfo.processInfo.environment["SYNTAX_FRESH_CHOOSER"] == "1"
-      let fixtureHistory = HistoryLaunch.opensFixtureHistory
-      if freshChooser || EmptyVaultLaunch.isEnabled || fixtureHistory {
-        UserDefaultsVaultBookmarkPersistence().clear()
-      }
-    #endif
-  }
-
   private static func availableURL(
     in documents: URL,
     fileManager: FileManager

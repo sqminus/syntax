@@ -39,20 +39,20 @@ struct PlanningVault: Sendable {
   /// Sets the planned entry on `date` to completed. Leaves a file with parse errors untouched.
   func markCompleted(date: String, revision: String? = nil) async -> Bool {
     guard let root = await vault.openRoot(),
-      case .data(let data, let sha256) = await vault.read(relativePath: path, root: root),
+      case .success((let data, let sha256)) = await vault.read(relativePath: path, root: root),
       let source = String(data: data, encoding: .utf8),
       let updated = ScheduleCompletion.markCompleted(source, date: date, revision: revision)
     else { return false }
     let result = await vault.commit(
       relativePath: path, contents: Data(updated.utf8), expectedSHA256: sha256, root: root)
-    if case .confirmed = result { return true }
+    if case .success = result { return true }
     return false
   }
 
   private var path: String { VaultPlanning.schedulePath }
 
   private func text(_ path: String) async -> String? {
-    guard case .data(let data, _) = await vault.read(relativePath: path) else { return nil }
+    guard case .success((let data, _)) = await vault.read(relativePath: path) else { return nil }
     return String(data: data, encoding: .utf8)
   }
 

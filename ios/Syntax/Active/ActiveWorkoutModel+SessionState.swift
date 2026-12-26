@@ -3,7 +3,7 @@ import Foundation
 extension ActiveWorkoutModel {
   var sessionNote: String? { document?.sessionNote }
   var canCloseEmptyWorkout: Bool {
-    isStaged && queuedExercises.isEmpty && setTimer.timer.set == nil
+    stagedWorkout != nil && queuedExercises.isEmpty && setTimer.timer.set == nil
   }
 
   @discardableResult
@@ -24,9 +24,9 @@ extension ActiveWorkoutModel {
   }
 
   func prepareToClose() async {
-    isClosing = true
+    phase = .closing
     await queue.turn.acquire()
-    if isStaged {
+    if stagedWorkout != nil {
       await discardPreparedFirstSet()
     } else if pendingSetLog != nil {
       await discardPendingEdit()
@@ -88,11 +88,11 @@ extension ActiveWorkoutModel {
   func saveSession(
     changedSetCount: (exercise: UInt32, delta: Int)? = nil, documentDigest: String? = nil
   ) -> Bool {
-    if !isEditingSavedWorkout { liveWorkout.requestRefresh() }
+    liveWorkout.requestRefresh()
     guard hasWorkout, var snapshot = sessionSnapshot(changedSetCount: changedSetCount)
     else { return false }
     if let staged = stagedWorkout {
-      guard pendingSetLog == nil, !isClosing else { return false }
+      guard pendingSetLog == nil, phase != .closing else { return false }
       guard hasResumableWorkout else {
         if let saved = try? restore.load(), saved.stage != nil,
           saved.activityID == snapshot.activityID
@@ -117,7 +117,7 @@ extension ActiveWorkoutModel {
   func sessionSnapshot(changedSetCount: (exercise: UInt32, delta: Int)? = nil)
     -> SessionSnapshot?
   {
-    guard !isEditingSavedWorkout, let session else { return nil }
+    guard let session else { return nil }
     var snapshot = session.snapshot
     var arrangement = organization
     arrangement.order = queue.order

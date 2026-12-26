@@ -56,7 +56,7 @@ struct TrainStart {
       exercises: routine.exercises,
       model: model
     )
-    guard model.isStaged else {
+    guard model.stagedWorkout != nil else {
       return .failed(String(localized: "Could not start that routine."))
     }
     return .started
@@ -66,7 +66,7 @@ struct TrainStart {
     guard let model = session() else { return .noSession }
     await WorkoutStarter().begin(
       title: RoutineGenerator.freestyleTitle, exerciseNames: [], model: model)
-    guard model.isStaged else {
+    guard model.stagedWorkout != nil else {
       return .failed(String(localized: "Could not start a workout."))
     }
     return .started
@@ -77,7 +77,7 @@ struct TrainStart {
   ) async -> TrainStartResult {
     guard let model = session() else { return .noSession }
     await WorkoutStarter().begin(repeating: plan, model: model)
-    guard model.isStaged else {
+    guard model.stagedWorkout != nil else {
       return .failed(String(localized: "Could not start that workout."))
     }
     return .started
@@ -93,11 +93,10 @@ struct TrainStart {
     await WorkoutStarter().begin(
       title: loaded.file.displayTitle, exercises: loaded.file.exercises, note: loaded.file.note,
       model: model)
-    guard model.isStaged else {
+    guard model.stagedWorkout != nil else {
       return .failed(String(localized: "Could not start Up Next."))
     }
-    model.stagedWorkout?.upNext = (upNextLink, loaded.sha256)
-    model.saveSession()
+    model.updateStage { $0.upNext = (upNextLink, loaded.sha256) }
     return .started
   }
 
@@ -111,16 +110,15 @@ struct TrainStart {
     await WorkoutStarter().begin(
       title: planned.title.isEmpty ? NextWorkoutFile.defaultTitle : planned.title,
       exercises: planned.exercises, note: planned.note, model: model, expectedRoot: root)
-    guard model.isStaged else {
+    guard model.stagedWorkout != nil else {
       return .failed(String(localized: "Could not start that scheduled workout."))
     }
-    model.stagedWorkout?.scheduled = (scheduleLink, planned.date, planned.revision)
-    model.saveSession()
+    model.updateStage { $0.scheduled = (scheduleLink, planned.date, planned.revision) }
     return .started
   }
 
   private func routineMarkdown(_ name: String) async -> String? {
-    guard case .data(let data, _) = await vault.read(relativePath: "programs/\(name).md"),
+    guard case .success((let data, _)) = await vault.read(relativePath: "programs/\(name).md"),
       let source = String(data: data, encoding: .utf8)
     else { return nil }
     return source

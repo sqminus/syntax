@@ -43,7 +43,7 @@ struct SessionLoggingView: View {
     exerciseScroll
       .syntaxScreenBackground(colorScheme)
       .environment(keypad)
-      .environment(\.startSetTimer, model.isEditingSavedWorkout ? nil : startSetTimer)
+      .environment(\.startSetTimer, startSetTimer)
       .toolbar { toolbar }
       .navigationBarTitleDisplayMode(.inline)
       .environment(\.presentExerciseSheet) { present(.card($0)) }
@@ -53,10 +53,6 @@ struct SessionLoggingView: View {
         keypad.plateRequest = nil
         sheet = .plates(request)
       }
-      .modifier(SnapshotAppearMarker(screen: .active))
-      .modifier(SnapshotAppearMarker(screen: .activeLogged))
-      .modifier(SnapshotSheetOpener(screen: .addExercise, isPresented: $sheet.showsAdder))
-      .modifier(SnapshotPlateCalculator())
       .modifier(
         RestNotificationAlerts(notifications: notifications, rest: timer, setTimer: setTimer.timer)
       )
@@ -84,7 +80,6 @@ struct SessionLoggingView: View {
         query = ""
         Task { await append(names) }
       }
-      .modifier(SnapshotAppearMarker(screen: .addExercise))
     case .plates(let request):
       PlateCalculatorSheet(initialWeight: request.weight, unit: request.unit, apply: request.apply)
     case .arrange:
@@ -192,7 +187,7 @@ struct SessionLoggingView: View {
 
   private var canRequestFinish: Bool {
     model.canFinishWorkout && model.readOnlyReasons == nil && !setTimer.isLogging
-      && !model.isFinishing
+      && model.phase != .finishing
   }
 
   private func requestFinish() {
@@ -214,8 +209,8 @@ struct SessionLoggingView: View {
   @ToolbarContentBuilder
   private var toolbar: some ToolbarContent {
     ToolbarItem(placement: .topBarLeading) {
-      WorkoutExitButton(close: model.canCloseEmptyWorkout ? close : nil) { !model.isClosing }
-        .disabled(model.isSavingFirstSet)
+      WorkoutExitButton(close: model.canCloseEmptyWorkout ? close : nil) { model.phase != .closing }
+        .disabled(model.phase == .savingFirstSet)
     }
     ToolbarItem(placement: .principal) {
       WorkoutHeaderView(
@@ -269,7 +264,7 @@ extension SessionLoggingView {
 
   private var showsEditStatus: Bool {
     switch model.acknowledgement {
-    case .pending(let notice): notice.commandID != nil && !model.isSavingFirstSet
+    case .pending(let notice): notice.commandID != nil && model.phase != .savingFirstSet
     case .idle, .saved: false
     case .conflict, .needsReview, .failed: true
     }
@@ -310,6 +305,8 @@ extension SessionLoggingView {
       model: model, exercise: exercise, resting: timer.deadline != nil,
       catalogExercise: ExerciseIllustration.exercise(named: exercise.name, custom: customNames),
       doNext: { showExercise(exercise.index) },
+      dissolveSuperset: model.organization.superset(containing: exercise.index) == nil
+        ? nil : { model.removeSuperset(containing: exercise.index) },
       createSuperset: canCreateSuperset(with: exercise.index)
         ? { present(.superset(anchor: exercise.index)) } : nil,
       arrange: model.queuedExercises.count > 1 ? { present(.arrange) } : nil)

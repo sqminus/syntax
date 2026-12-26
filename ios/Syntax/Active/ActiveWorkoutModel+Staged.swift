@@ -19,13 +19,13 @@ extension DocumentView {
 extension ActiveWorkoutModel {
   var hasResumableWorkout: Bool {
     relativePath != nil
-      || (isStaged && (document?.hasStagedContent == true || pendingSetLog != nil))
+      || (stagedWorkout != nil && (document?.hasStagedContent == true || pendingSetLog != nil))
   }
 
   /// A staged session belongs to exactly one writable vault. A temporary loss of
   /// access must not turn it into a missing workout or drop the local draft.
   func resumeStage(_ snapshot: SessionSnapshot, root: URL) -> Bool {
-    guard !hasWorkout, !isEditingSavedWorkout, !isClosing,
+    guard phase == .idle,
       let stage = snapshot.stage,
       stage.root.standardizedFileURL.path == root.standardizedFileURL.path,
       snapshot.creationRoot == nil, snapshot.pendingSetLog == nil, snapshot.loggedSets.isEmpty,
@@ -49,7 +49,7 @@ extension ActiveWorkoutModel {
   }
 
   func stage(title: String, date: Date = .now, note: String? = nil, root: URL) {
-    guard !hasWorkout, !isEditingSavedWorkout else { return }
+    guard phase == .idle else { return }
     let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
     let command = WorkoutCommand.startWorkout(
       title: title.isEmpty ? nil : title, date: ActiveWorkoutFiles.isoDate(date))
@@ -81,11 +81,11 @@ extension ActiveWorkoutModel {
   }
 
   func logFirstSet(exerciseIndex: UInt32, spec: SetSpec) async {
-    guard !isSavingFirstSet else { return }
-    isSavingFirstSet = true
-    defer { isSavingFirstSet = false }
+    guard phase == .staged else { return }
+    phase = .savingFirstSet
+    defer { if phase == .savingFirstSet { phase = .staged } }
     await queue.turn.acquire()
-    if !isClosing, let staged = stagedWorkout, let session, pendingSetLog == nil {
+    if phase != .closing, let staged = stagedWorkout, let session, pendingSetLog == nil {
       let mutation = WorkoutCommand.addSet(exerciseIndex: exerciseIndex, draft: spec)
       let timestamp = Date()
       for offset in 0..<30 {
@@ -130,7 +130,7 @@ extension ActiveWorkoutModel {
   private func prepareFirstSet(id: UUID, mutation: WorkoutCommand, digest: String, root: URL)
     async throws
   {
-    guard await coordinator.vault.isOpen(root: root), stagedWorkout?.root == root, !isClosing,
+    guard await coordinator.vault.isOpen(root: root), stagedWorkout?.root == root, phase != .closing,
       case .addSet(let index, let spec) = mutation, let session,
       var snapshot = sessionSnapshot()
     else { throw CocoaError(.fileWriteUnknown) }
@@ -155,8 +155,9 @@ extension ActiveWorkoutModel {
     guard let path = session?.workoutPath, let attempt = pendingSetLog,
       let root = stagedWorkout?.root
     else { return }
-    isSavingFirstSet = true
-    defer { isSavingFirstSet = false }
+    guard phase == .staged else { return }
+    phase = .savingFirstSet
+    defer { if phase == .savingFirstSet { phase = .staged } }
     let before = await coordinator.vault.read(relativePath: path, root: root)
     let result = await coordinator.recover(commandID: attempt.commandID)
     guard result.isSaved || result == .idle else {
@@ -207,14 +208,14 @@ extension ActiveWorkoutModel {
 
   private func firstSetIsAbsent(_ read: VaultReadResult, root: URL) async -> Bool {
     switch read {
-    case .data: !matchesFirstSet(read)
-    case .missingFolder: await coordinator.vault.isOpen(root: root)
+    case .success: !matchesFirstSet(read)
+    case .failure(.missingFolder): await coordinator.vault.isOpen(root: root)
     default: false
     }
   }
 
   private func matchesFirstSet(_ read: VaultReadResult) -> Bool {
-    guard case .data(_, let digest) = read else { return false }
+    guard case .success((_, let digest)) = read else { return false }
     return digest == pendingSetLog?.candidateDigest
   }
 
@@ -225,14 +226,14 @@ extension ActiveWorkoutModel {
     pendingSetLog = nil
     stagedWorkout?.upNext?.link.clear()
     stagedWorkout?.scheduled?.link.clear()
-    if !isClosing { saveSession() }
+    if phase != .closing { saveSession() }
   }
 
   private func adoptWrittenFirstSet(path: String, read: VaultReadResult, alreadyOnDisk: Bool)
     -> Bool
   {
-    guard isStaged, let attempt = pendingSetLog,
-      case .data(let data, let digest) = read,
+    guard stagedWorkout != nil, let attempt = pendingSetLog,
+      case .success((let data, let digest)) = read,
       digest == attempt.candidateDigest, let text = String(data: data, encoding: .utf8),
       adoptFirstSet(EditableRevision(relativePath: path, text: text, digest: digest))
     else { return false }

@@ -58,7 +58,6 @@ struct LibraryView: View {
       guard !Task.isCancelled else { return }
       sections = updated
     }
-    .modifier(SnapshotAppearMarker(screen: .exercises, ready: sections != nil && vaultURL != nil))
     .task(id: vaultURL?.path) { await reload() }
     .onChange(of: scenePhase) { _, phase in
       guard phase == .active else { return }

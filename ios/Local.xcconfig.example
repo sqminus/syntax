@@ -6,3 +6,7 @@ DEVELOPMENT_TEAM = ABCDE12345
 
 // Associated domains need a team-owned domain. Simulator builds ignore it.
 SYNTAX_APPLINKS_DOMAIN = example.com
+
+// Garmin Connect IQ overrides for forks shipping their own watch app.
+// SYNTAX_CIQ_APP_UUID = 00000000-0000-0000-0000-000000000000
+// SYNTAX_CIQ_URL_SCHEME = example-ciq

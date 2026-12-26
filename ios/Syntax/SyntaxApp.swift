@@ -8,7 +8,6 @@ struct SyntaxApp: App {
 
   init() {
     AppPalette.migrateStoredChoice()
-    SnapshotLaunch.prepare()
     WorkoutNotificationDelegate.shared.register()
     WatchConnectivityPhoneSession.shared.activate()
   }
@@ -16,8 +15,7 @@ struct SyntaxApp: App {
   var body: some Scene {
     WindowGroup {
       AppTabs()
-        .modifier(RootColorSchemeMarker())
-        .preferredColorScheme(ScreenshotScheme.preferred ?? theme.colorScheme)
+        .preferredColorScheme(theme.colorScheme)
     }
   }
 }
@@ -62,8 +60,8 @@ private final class AppServices {
     ActiveWorkoutModel(coordinator: coordinator, documents: editor)
   }
 
-  func makeSavedWorkoutEditor() -> ActiveWorkoutModel {
-    ActiveWorkoutModel(coordinator: coordinator, documents: editor, mode: .savedWorkout)
+  func makeSavedWorkoutEditor() -> SavedWorkoutEditor {
+    SavedWorkoutEditor(coordinator: coordinator, documents: editor)
   }
 }
 
@@ -78,7 +76,7 @@ private struct AppTabs: View {
   @State private var services: AppServices
   @State private var presentation = ActiveWorkoutPresentation()
   @State private var isChoosingVault = false
-  @State private var showsSettings = SnapshotLaunch.opensSettings
+  @State private var showsSettings = false
   @State private var choosesVaultOnDismiss = false
   @State private var startRequest: TrainStartChoice?
   @State private var requestedHistoryTab: HistorySectionTab?
@@ -94,29 +92,22 @@ private struct AppTabs: View {
       initialValue: WorkoutFinishModel(vault: services.vault, workoutIndex: services.workoutIndex))
     _vaultAccess = StateObject(
       wrappedValue: VaultAccessStore(
-        store: services.vault, opensDefaultVault: DefaultVaultFolder.opensOnFreshLaunch,
+        store: services.vault, opensDefaultVault: true,
         workoutIndex: services.workoutIndex))
     _edits = StateObject(wrappedValue: WorkoutEditStore(coordinator: services.coordinator))
     _active = StateObject(wrappedValue: services.makeActive())
   }
 
   private func chooseVault() {
-    if EmptyVaultLaunch.isEnabled {
-      Task { await vaultAccess.openPreparedInternalVault() }
-      return
-    }
     isChoosingVault = true
   }
 
   private static func initialTab() -> AppTab {
-    if HistoryLaunch.opensFixtureHistory {
-      return .history
-    }
-    #if DEBUG
+    #if DEBUG && targetEnvironment(simulator)
       let arguments = ProcessInfo.processInfo.arguments
       let index = arguments.firstIndex(of: "-SYNTAX_TAB").map { $0 + 1 }
       let requested =
-        SnapshotLaunch.tabName ?? index.flatMap { $0 < arguments.count ? arguments[$0] : nil }
+        index.flatMap { $0 < arguments.count ? arguments[$0] : nil }
       if let tab = AppTab.allCases.first(where: { $0.rawValue.lowercased() == requested }) {
         return tab
       }
@@ -148,7 +139,7 @@ private struct AppTabs: View {
     guard delegate.requestsResume else { return }
     let current = presentation.current(fallback: active)
     let canResume = current.relativePath != nil || current.setTimer.timer.set != nil
-    if canResume && !current.isClosing && finishModel.summary == nil {
+    if canResume && current.phase != .closing && finishModel.summary == nil {
       delegate.requestsResume = false
       resumeWorkout()
     } else if current.hasWorkout || (try? current.restore.load()) == nil {
@@ -245,7 +236,6 @@ private struct AppTabs: View {
       discardEdit: { Task { await edits.finishReview() } },
       active: active,
       presentation: presentation,
-      activePreviewPath: vaultAccess.activePreviewPath,
       finishModel: finishModel,
       makeActive: services.makeActive,
       refreshSummary: { await vaultAccess.refreshSummary() },
@@ -284,7 +274,7 @@ extension AppTabs {
       garminWatch.attach(workout: active, finishModel: finishModel)
     }
     .onOpenURL { url in
-      if url.scheme == "syntax-fitness-ciq" {
+      if let ciqScheme = SyntaxIQ.urlScheme, url.scheme == ciqScheme {
         ConnectIQGarminWatchTransport.shared.handle(url)
         return
       }
@@ -380,6 +370,5 @@ extension AppTabs {
       )
     }
     .environment(\.workoutVault, services.vault)
-    .modifier(SnapshotAppearMarker(screen: .settings))
   }
 }

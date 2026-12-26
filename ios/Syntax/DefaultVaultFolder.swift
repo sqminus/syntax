@@ -71,17 +71,6 @@ enum DefaultVaultFolder {
     fileManager.isUbiquitousItem(at: url)
   }
 
-  /// Launches that test the chooser or a fixture vault must not get a default.
-  static var opensOnFreshLaunch: Bool {
-    #if DEBUG
-      let environment = ProcessInfo.processInfo.environment
-      if environment["SYNTAX_FRESH_CHOOSER"] == "1" { return false }
-      if EmptyVaultLaunch.isEnabled || HistoryLaunch.opensFixtureHistory { return false }
-      if environment["SYNTAX_NO_DEFAULT_VAULT"] == "1" { return false }
-    #endif
-    return true
-  }
-
   private static func iCloudDocuments(_ fileManager: FileManager) -> URL? {
     guard fileManager.ubiquityIdentityToken != nil,
       let container = fileManager.url(forUbiquityContainerIdentifier: nil)

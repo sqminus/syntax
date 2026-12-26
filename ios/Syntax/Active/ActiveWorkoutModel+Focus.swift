@@ -33,6 +33,7 @@ extension ActiveWorkoutModel {
   }
 
   func bindFocusDrafts(_ focus: ExerciseFocusModel) {
+    setTimer.bind(focus)
     focus.onChange = { [weak self, weak focus] in
       guard let self, let focus else { return }
       let exercise = focus.exercise
@@ -56,11 +57,6 @@ extension ActiveWorkoutModel {
     setDefaults.loggingModes[exerciseIndex] = mode
     saveSession()
     objectWillChange.send()
-  }
-
-  func loggingMode(for exercise: ExerciseRecord) -> ExerciseLoggingMode {
-    setDefaults.loggingModeOverride(for: exercise)
-      ?? FocusExerciseKind.defaultLoggingMode(for: exercise)
   }
 
   private func focusSet(exerciseIndex: UInt32, setIndex: UInt32) -> (
@@ -227,7 +223,7 @@ enum FocusExerciseKind {
   }
 }
 
-extension ActiveWorkoutModel {
+extension ExerciseEditing {
   func logPrefilledSet(_ prefill: SetEntryDraft) async {
     guard let spec = prefill.spec() else { return }
     selectExercise(prefill.exerciseIndex)

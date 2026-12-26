@@ -158,7 +158,7 @@ struct CalendarLedger: Codable {
 extension PlanningVault {
   func checkedEntries(root: URL) async throws -> [ScheduleEntryRecord] {
     guard
-      case .data(let data, _) = await vault.read(
+      case .success((let data, _)) = await vault.read(
         relativePath: VaultPlanning.schedulePath, root: root),
       let text = String(data: data, encoding: .utf8)
     else { throw CalendarFailure.unavailable }

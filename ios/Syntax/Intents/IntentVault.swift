@@ -21,9 +21,9 @@ struct IntentVault: Sendable {
       outcome = await store.adoptContainer(url)
     }
     switch outcome {
-    case .opened(let session), .readOnlyProvider(let session):
+    case .success(let session):
       return Self(store: store, root: session.root)
-    case .cancelled, .staleBookmark, .missingFolder, .timedOut, .failed:
+    case .failure:
       throw IntentError.noVault
     }
   }

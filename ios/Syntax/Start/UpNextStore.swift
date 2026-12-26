@@ -115,10 +115,10 @@ final class UpNextStore {
     guard let vault, let root else { return false }
     let result = await NextWorkoutVault(vault: vault).clear(root: root)
     switch result {
-    case .deleted, .missingFile:
+    case .success(.deleted), .success(.missingFile):
       loaded = nil
       return true
-    case .cancelled:
+    case .failure(.cancelled):
       return false
     default:
       lastClearError = HistoryDeleteCopy.message(for: result)
@@ -132,16 +132,16 @@ final class UpNextStore {
   func workoutFinished(path: String, vault: VaultStore?, root: URL?) async -> Bool {
     guard let started = link.startedDigest(for: path), let vault, let root else { return false }
     let result = await vault.deleteNextWorkout(root: root, expectedSHA256: started)
-    guard link.startedDigest(for: path) == started else { return result == .deleted }
+    guard link.startedDigest(for: path) == started else { return result == .success(.deleted) }
     switch result {
-    case .deleted, .missingFile:
+    case .success(.deleted), .success(.missingFile):
       loaded = nil
-    case .changed(let data, let digest):
+    case .success(.changed(let data, let digest)):
       loaded = NextWorkoutVault.Loaded(data: data, sha256: digest)
-    case .cancelled, .staleBookmark, .missingFolder, .readOnlyProvider, .timedOut, .failed:
+    case .failure:
       return false
     }
     link.clear()
-    return result == .deleted
+    return result == .success(.deleted)
   }
 }

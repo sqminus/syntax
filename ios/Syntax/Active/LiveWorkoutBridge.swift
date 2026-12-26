@@ -12,7 +12,7 @@ import Foundation
 
   init(
     activities: RestLiveActivityManager = .shared,
-    restore: SessionRestore = SessionRestore(root: ActiveWorkoutModel.resolveSessionRoot(nil)),
+    restore: SessionRestore = SessionRestore(root: SessionRestore.defaultRoot()),
     notifications: RestNotifications? = nil,
     durations: any RestDurationStoring = RestSettingsStore()
   ) {
@@ -43,7 +43,7 @@ import Foundation
   }
 
   private func perform(_ action: LiveWorkoutAction, in workout: ActiveWorkoutModel) async {
-    guard !workout.isClosing else { return }
+    guard workout.phase != .closing else { return }
     switch action {
     case .adjustRest, .skipRest:
       await workout.liveWorkout.controlRest(action)

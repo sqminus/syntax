@@ -8,8 +8,8 @@ extension VaultStore {
     timeout: Duration = .seconds(30),
     bookmarks: any VaultBookmarkClient = SecurityScopedBookmarkClient()
   ) async -> VaultDeleteResult {
-    await exclusively {
-      guard self.isOpen(root: root) else { return .missingFolder }
+    await exclusively(cancelled: .failure(.cancelled)) {
+      guard self.isOpen(root: root) else { return .failure(.missingFolder) }
       let url = vaultFileURL(
         root: root, relativePath: relativePath, folder: "workouts", suffix: ".workout.md")
       return await self.deleteFile(url, root: root, timeout: timeout, bookmarks: bookmarks)
@@ -23,8 +23,8 @@ extension VaultStore {
     timeout: Duration = .seconds(30),
     bookmarks: any VaultBookmarkClient = SecurityScopedBookmarkClient()
   ) async -> VaultDeleteResult {
-    await exclusively {
-      guard self.isOpen(root: root) else { return .missingFolder }
+    await exclusively(cancelled: .failure(.cancelled)) {
+      guard self.isOpen(root: root) else { return .failure(.missingFolder) }
       let url = vaultFileURL(
         root: root, relativePath: relativePath, folder: "programs", suffix: ".md")
       return await self.deleteFile(url, root: root, timeout: timeout, bookmarks: bookmarks)
@@ -38,8 +38,8 @@ extension VaultStore {
     timeout: Duration = .seconds(30),
     bookmarks: any VaultBookmarkClient = SecurityScopedBookmarkClient()
   ) async -> VaultDeleteResult {
-    await exclusively {
-      guard expectedSHA256 == nil || self.isOpen(root: root) else { return .missingFolder }
+    await exclusively(cancelled: .failure(.cancelled)) {
+      guard expectedSHA256 == nil || self.isOpen(root: root) else { return .failure(.missingFolder) }
       let url = root.standardizedFileURL.appending(path: NextWorkoutFile.relativePath)
       return await self.deleteFile(
         url, root: root, timeout: timeout, bookmarks: bookmarks, expectedSHA256: expectedSHA256)
@@ -53,7 +53,7 @@ extension VaultStore {
     bookmarks: any VaultBookmarkClient,
     expectedSHA256: String? = nil
   ) async -> VaultDeleteResult {
-    guard let url else { return .missingFolder }
+    guard let url else { return .failure(.missingFolder) }
     // SAFETY: False means this URL is not a security-scoped bookmark. An external vault
     // returns true, and ending that nest leaves the open vault's access in place.
     let started = bookmarks.beginAccess(to: root)
@@ -64,9 +64,9 @@ extension VaultStore {
     }
     switch bookmarks.kind(of: root) {
     case .missing:
-      return .missingFolder
+      return .failure(.missingFolder)
     case .readOnlyDirectory:
-      return .readOnlyProvider
+      return .failure(.readOnlyProvider)
     case .writableDirectory:
       break
     }
@@ -74,26 +74,22 @@ extension VaultStore {
       return skipped
     }
     let result = await claimVaultDelete(url, timeout: timeout, expectedSHA256: expectedSHA256)
-    if result == .missingFile, bookmarks.kind(of: root) == .missing {
-      return .missingFolder
+    if result == .success(.missingFile), bookmarks.kind(of: root) == .missing {
+      return .failure(.missingFolder)
     }
-    if result == .deleted, FileManager.default.fileExists(atPath: url.path) {
-      return .failed
+    if result == .success(.deleted), FileManager.default.fileExists(atPath: url.path) {
+      return .failure(.failed)
     }
     return result
   }
 }
 
-enum VaultDeleteResult: Equatable, Sendable {
+typealias VaultDeleteResult = Result<VaultDeletion, VaultError>
+
+enum VaultDeletion: Equatable, Sendable {
   case deleted
   case missingFile
   case changed(Data, sha256: String)
-  case cancelled
-  case staleBookmark
-  case missingFolder
-  case readOnlyProvider
-  case timedOut
-  case failed
 }
 
 /// A direct child of `folder` named `<something><suffix>`, contained in `root`.
@@ -115,10 +111,10 @@ private func preflightVaultFile(_ url: URL) -> VaultDeleteResult? {
   var directory = ObjCBool(false)
   let exists = FileManager.default.fileExists(atPath: url.path, isDirectory: &directory)
   if !exists {
-    return .deleted
+    return .success(.deleted)
   }
   if directory.boolValue {
-    return .failed
+    return .failure(.failed)
   }
   return nil
 }
@@ -129,7 +125,7 @@ private func claimVaultDelete(
   let clock = SystemVaultClock()
   let gate = DeleteMutationGate(deadline: clock.now().advanced(by: timeout), clock: clock)
   if gate.hasExpired() {
-    return .timedOut
+    return .failure(.timedOut)
   }
   let box = VaultCaptureBox<VaultDeleteResult>()
   let holder = VaultCoordinatorBox()
@@ -153,21 +149,19 @@ private func scheduleVaultDelete(
   once: VaultResumeOnce<VaultDeleteResult>,
   expectedSHA256: String?
 ) {
-  let work = DispatchQueue(label: "com.yuanjiasu.syntax.vault-delete")
-  work.async {
+  SystemVaultFileCoordinator.work.async {
     performVaultDelete(
       url, gate: gate, box: box, holder: holder, once: once, expectedSHA256: expectedSHA256)
   }
   let delay = gate.remainingSeconds()
-  let timer = DispatchQueue(label: "com.yuanjiasu.syntax.vault-delete-timer")
   let expireClaim: @Sendable () -> Void = {
     gate.expire()
     holder.cancel()
   }
   if delay <= 0 {
-    timer.async(execute: expireClaim)
+    SystemVaultFileCoordinator.timer.async(execute: expireClaim)
   } else {
-    timer.asyncAfter(deadline: .now() + delay, execute: expireClaim)
+    SystemVaultFileCoordinator.timer.asyncAfter(deadline: .now() + delay, execute: expireClaim)
   }
 }
 
@@ -205,13 +199,13 @@ private func performVaultDelete(
   }
   if let coordinationError {
     if expectedSHA256 != nil, isMissingFile(coordinationError) {
-      once.resume(.missingFile)
+      once.resume(.success(.missingFile))
     } else {
-      once.resume(deleteResult(for: coordinationError))
+      once.resume(.failure(vaultFailureKind(coordinationError)))
     }
     return
   }
-  once.resume(.failed)
+  once.resume(.failure(.failed))
 }
 
 private func removeVaultFile(
@@ -221,33 +215,16 @@ private func removeVaultFile(
     if let expectedSHA256 {
       let data = try Data(contentsOf: url)
       let digest = FileDigest.sha256(data)
-      guard digest == expectedSHA256 else { return .changed(data, sha256: digest) }
+      guard digest == expectedSHA256 else { return .success(.changed(data, sha256: digest)) }
       guard gate.allowMutation() else { return gate.result }
     }
     try VaultTrash.retire(url)
-    return .deleted
+    return .success(.deleted)
   } catch let error as NSError {
     if isMissingFile(error) {
-      return expectedSHA256 == nil ? .deleted : .missingFile
+      return expectedSHA256 == nil ? .success(.deleted) : .success(.missingFile)
     }
-    return deleteResult(for: error)
-  }
-}
-
-private func deleteResult(for error: NSError) -> VaultDeleteResult {
-  switch vaultFailureKind(error) {
-  case .cancelled:
-    return .cancelled
-  case .staleBookmark:
-    return .staleBookmark
-  case .missingFolder:
-    return .missingFolder
-  case .readOnlyProvider:
-    return .readOnlyProvider
-  case .timedOut:
-    return .timedOut
-  case .failed:
-    return .failed
+    return .failure(vaultFailureKind(error))
   }
 }
 
@@ -309,12 +286,12 @@ private final class DeleteMutationGate: @unchecked Sendable {
     lock.lock()
     defer { lock.unlock() }
     if cancelled {
-      return .cancelled
+      return .failure(.cancelled)
     }
     if expired || clock.now() >= deadline {
-      return .timedOut
+      return .failure(.timedOut)
     }
-    return .failed
+    return .failure(.failed)
   }
 
   func remainingSeconds() -> Double {

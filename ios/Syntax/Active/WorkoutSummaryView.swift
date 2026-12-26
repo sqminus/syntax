@@ -61,7 +61,6 @@ struct WorkoutSummaryView: View {
       ActivityShareSheet(items: [item.image])
         .presentationDetents([.medium, .large])
     }
-    .modifier(SnapshotShareCardPreview(card: shareContent(stats)))
   }
 
   @ViewBuilder

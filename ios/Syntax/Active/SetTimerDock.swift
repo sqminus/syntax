@@ -64,7 +64,6 @@ struct SetTimerDock: View {
       }
       .accessibilityElement(children: .contain)
       .accessibilityIdentifier("set-timer-dock")
-      .modifier(SnapshotAppearMarker(screen: .activeSetTimer, ready: targetHit))
     }
   }
 

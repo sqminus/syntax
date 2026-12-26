@@ -1,11 +1,12 @@
 import SwiftUI
 
-struct ExerciseCard: View {
-  @ObservedObject var model: ActiveWorkoutModel
+struct ExerciseCard<Editor: ExerciseEditing>: View {
+  @ObservedObject var model: Editor
   let exercise: ExerciseRecord
   var resting: Bool
   var catalogExercise: CatalogExercise? = nil
   var doNext: (() -> Void)? = nil
+  var dissolveSuperset: (() -> Void)? = nil
   var createSuperset: (() -> Void)? = nil
   var arrange: (() -> Void)? = nil
 
@@ -16,7 +17,7 @@ struct ExerciseCard: View {
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.presentExerciseSheet) private var present
   @State private var recordPulse = 0
-  private var blocksEntry: Bool { !model.isEditingSavedWorkout && model.setTimer.blocksEntry }
+  private var blocksEntry: Bool { model.blocksEntry }
   var body: some View {
     VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
       header
@@ -132,7 +133,8 @@ struct ExerciseCard: View {
     LiveRecordBadge(exercise: exercise, pulse: recordPulse)
     Spacer(minLength: 0)
     ExerciseCardMenu(
-      model: model, exercise: exercise, doNext: doNext, createSuperset: createSuperset,
+      model: model, exercise: exercise, doNext: doNext, dissolveSuperset: dissolveSuperset,
+      createSuperset: createSuperset,
       arrange: arrange, catalogExercise: guideExercise
     )
     .disabled(blocksEntry)

@@ -278,7 +278,7 @@ struct SessionRestore {
 
   static func defaultRoot(fileManager: FileManager = .default) -> URL {
     #if DEBUG && targetEnvironment(simulator)
-      if let run = SnapshotLaunch.simulatorRunRoot {
+      if let run = SimulatorRun.simulatorRunRoot {
         return run.appending(path: "session", directoryHint: .isDirectory)
       }
     #endif
@@ -373,7 +373,7 @@ struct SessionRestore {
     guard await vault.isOpenWritable() else { return .stale }
     if let creationRoot, !(await vault.isOpen(root: creationRoot)) { return .stale }
     switch await vault.read(relativePath: path, root: creationRoot) {
-    case .data(let data, let digest):
+    case .success((let data, let digest)):
       guard creationRoot == nil || digest == candidateDigest,
         let text = String(data: data, encoding: .utf8),
         let view = try? parseDocument(markdown: text), view.editability == .editable,
@@ -383,11 +383,11 @@ struct SessionRestore {
         })
       else { return .stale }
       return .resumable
-    case .timedOut, .cancelled:
+    case .failure(.timedOut), .failure(.cancelled):
       return .transient
-    case .missingFolder where creationRoot != nil:
+    case .failure(.missingFolder) where creationRoot != nil:
       return .transient
-    case .staleBookmark, .missingFolder, .readOnlyProvider, .failed:
+    case .failure:
       return .stale
     }
   }

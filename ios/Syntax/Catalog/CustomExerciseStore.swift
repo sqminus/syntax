@@ -192,7 +192,7 @@ enum CustomExerciseStore {
 extension CustomExerciseStore {
   static func load(from vault: VaultStore?) async -> [CatalogExercise] {
     guard let vault else { return [] }
-    guard case .data(let data, _) = await vault.read(relativePath: path) else { return [] }
+    guard case .success((let data, _)) = await vault.read(relativePath: path) else { return [] }
     return catalogEntries(in: data)
   }
 
@@ -230,13 +230,13 @@ extension CustomExerciseStore {
     _ vault: VaultStore, createsMissingFile: Bool, transform: (Data?) throws -> Data
   ) async -> CustomExerciseWriteStep {
     switch await vault.read(relativePath: path) {
-    case .data(let data, let sha):
+    case .success((let data, let sha)):
       guard let updated = try? transform(data) else { return .failed }
       if updated == data { return .saved }
       let result = await vault.commit(
         relativePath: path, contents: updated, expectedSHA256: sha)
       return finish(result)
-    case .missingFolder:
+    case .failure(.missingFolder):
       guard createsMissingFile else { return .saved }
       guard let created = try? transform(nil) else { return .failed }
       return finish(await vault.create(relativePath: path, contents: created))
@@ -247,9 +247,9 @@ extension CustomExerciseStore {
 
   private static func finish(_ result: VaultCommitResult) -> CustomExerciseWriteStep {
     switch result {
-    case .confirmed:
+    case .success:
       return .saved
-    case .conflict:
+    case .failure(.conflict):
       return .retry
     default:
       return .failed
@@ -273,7 +273,7 @@ extension CustomExerciseStore {
     -> CustomExerciseEdit?
   {
     guard let root = await vault.openRoot(),
-      case .data(let data, let digest) = await vault.read(relativePath: path, root: root),
+      case .success((let data, let digest)) = await vault.read(relativePath: path, root: root),
       let row = try? rows(from: data).first(where: { matches($0, exercise: exercise) }),
       let current = catalogEntry(from: row)
     else { return nil }
@@ -289,12 +289,12 @@ extension CustomExerciseStore {
   static func save(
     _ draft: CustomExerciseDraft, over edit: CustomExerciseEdit, to vault: VaultStore
   ) async -> CatalogExercise? {
-    guard case .data(let data, let digest) = await vault.read(relativePath: path, root: edit.root),
+    guard case .success((let data, let digest)) = await vault.read(relativePath: path, root: edit.root),
       digest == edit.digest, let result = try? editing(draft, exercise: edit.exercise, in: data)
     else { return nil }
     let write = await vault.commit(
       relativePath: path, contents: result.data, expectedSHA256: digest, root: edit.root)
-    guard case .confirmed = write else { return nil }
+    guard case .success = write else { return nil }
     return result.exercise
   }
 

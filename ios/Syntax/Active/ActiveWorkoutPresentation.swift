@@ -29,7 +29,7 @@ import SwiftUI
   func reconcileLiveActivity(model: ActiveWorkoutModel) async {
     let current = current(fallback: model)
     let activeID =
-      current.isStaged && current.setTimer.timer.set == nil
+      current.stagedWorkout != nil && current.setTimer.timer.set == nil
       ? nil : current.session?.activityID ?? (try? current.restore.load())?.activityID
     await RestLiveActivityManager.shared.endAll(keeping: activeID)
   }

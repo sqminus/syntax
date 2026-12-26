@@ -59,7 +59,6 @@ struct RestTimerBar: View {
     .padding(.horizontal, DesignTokens.Spacing.sm)
     .frame(height: 44)
     .overlay(alignment: .top) { RestProgress(fraction: fraction, height: 2) }
-    .modifier(SnapshotAppearMarker(screen: .activeRestKeypad))
   }
 
   private var expandedBar: some View {

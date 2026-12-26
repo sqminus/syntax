@@ -3,7 +3,6 @@ import SwiftUI
 struct TrainWorkoutCover: View {
   let finishModel: WorkoutFinishModel?
   let current: ActiveWorkoutModel?
-  let existingPath: String?
   let history: ExerciseHistoryIndex
   let done: () -> Void
   let repeatWorkout: (RepeatLastPlan) -> Void
@@ -20,12 +19,8 @@ struct TrainWorkoutCover: View {
           repeatWorkout: finishModel.repeatPlan.map { plan in { repeatWorkout(plan) } }
         )
         .environment(\.workoutFinish, finishModel)
-        .modifier(SnapshotAppearMarker(screen: .summary))
-        .overlay(alignment: .topLeading) {
-          if EmptyVaultLaunch.isEnabled { SavedWorkoutProbe() }
-        }
       } else if let current {
-        ActiveWorkoutView(model: current, existingPath: existingPath, discard: discard)
+        ActiveWorkoutView(model: current, discard: discard)
           .environment(\.workoutFinish, finishModel)
           .environment(history)
       }

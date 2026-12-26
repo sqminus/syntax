@@ -21,7 +21,7 @@ extension ActiveWorkoutModel {
     }
     let previous = queue.order
     queue.order = order
-    let saved = saveSession() || isStaged
+    let saved = saveSession() || stagedWorkout != nil
     if saved {
       withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { objectWillChange.send() }
     } else {
@@ -36,19 +36,6 @@ extension ActiveWorkoutModel {
     await queue.turn.acquire()
     applyDrop(from: source, to: destination)
     await queue.turn.release()
-  }
-
-  /// UI tests give each launch its own directory. Release builds ignore the
-  /// variable so the process environment cannot redirect the session file.
-  nonisolated static func resolveSessionRoot(_ sessionRoot: URL?) -> URL {
-    if let sessionRoot { return sessionRoot }
-    #if DEBUG
-      if let value = ProcessInfo.processInfo.environment["SYNTAX_SESSION_ROOT"], !value.isEmpty {
-        if value.hasPrefix("/") { return URL(fileURLWithPath: value) }
-        return SessionRestore.defaultRoot().appending(path: value, directoryHint: .isDirectory)
-      }
-    #endif
-    return SessionRestore.defaultRoot()
   }
 
   private func applyDrop(from source: Int, to destination: Int) {

@@ -67,10 +67,10 @@ struct CoachFile: Sendable {
 
   func load() async -> Loaded {
     switch await vault.read(relativePath: Self.relativePath) {
-    case .data(let data, let sha256):
+    case .success((let data, let sha256)):
       guard let text = String(data: data, encoding: .utf8) else { return .unavailable }
       return .existing(text, sha256: sha256)
-    case .missingFolder:
+    case .failure(.missingFolder):
       return .missing
     default:
       return .unavailable
@@ -102,8 +102,8 @@ struct CoachFile: Sendable {
       return .failed
     }
     switch result {
-    case .confirmed(let confirmation): return .saved(.existing(text, sha256: confirmation.sha256))
-    case .conflict: return .conflict
+    case .success(let confirmation): return .saved(.existing(text, sha256: confirmation.sha256))
+    case .failure(.conflict): return .conflict
     default: return .failed
     }
   }

@@ -2,7 +2,7 @@ import Foundation
 
 extension ActiveWorkoutModel {
   var canLogSet: Bool {
-    !isClosing && !isFinishing && !isSavingFirstSet && !(isStaged && pendingSetLog != nil)
+    phase.acceptsSets && !(phase == .staged && pendingSetLog != nil)
   }
 
   var canFinishWorkout: Bool {
@@ -19,16 +19,16 @@ extension ActiveWorkoutModel {
   }
 
   func finish(using finisher: WorkoutFinishModel? = nil) async {
-    guard !isFinishing, !isClosing, !isEditingSavedWorkout, session != nil else { return }
-    isFinishing = true
-    defer { isFinishing = false }
+    guard phase == .active, session != nil else { return }
+    phase = .finishing
+    defer { if phase == .finishing { phase = .active } }
     await queue.turn.acquire()
     await finishWorkout(using: finisher)
     await queue.turn.release()
   }
 
   private func finishWorkout(using finisher: WorkoutFinishModel?) async {
-    guard !isClosing, let path = relativePath, readDigest != nil, canFinishWorkout else {
+    guard phase != .closing, let path = relativePath, readDigest != nil, canFinishWorkout else {
       acknowledgement = failed(nil, EditCopy.notSaved)
       return
     }
@@ -52,7 +52,7 @@ extension ActiveWorkoutModel {
     }
     computedDuration = WorkoutClock.duration(elapsedSeconds: elapsedSeconds)
     setTimer.cancel()
-    guard await applySuggestedTitleIfDefault(at: now), !isClosing else { return }
+    guard await applySuggestedTitleIfDefault(at: now), phase != .closing else { return }
     guard let finishDigest = readDigest else {
       acknowledgement = failed(nil, EditCopy.notSaved)
       return
@@ -74,7 +74,7 @@ extension ActiveWorkoutModel {
         path: path, digest: finishDigest, mutation: .finishWorkout, saving: ActiveCopy.savingWorkout
       )
     }
-    if acknowledgement.isSaved { isClosing = true }
+    if acknowledgement.isSaved { phase = .closing }
   }
 
   private func applySuggestedTitleIfDefault(at date: Date) async -> Bool {

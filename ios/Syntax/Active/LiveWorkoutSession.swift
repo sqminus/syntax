@@ -17,7 +17,7 @@ import UIKit
   }
 
   func activate(bridge: LiveWorkoutBridge = .shared) {
-    guard let workout, !workout.isEditingSavedWorkout, !ended else { return }
+    guard let workout, !ended else { return }
     self.bridge = bridge
     bridge.register(workout)
     workout.setTimer.timer.onPhaseChange = { [weak self] in
@@ -79,7 +79,7 @@ import UIKit
   }
 
   private func controlRestInTurn(_ action: LiveWorkoutAction) async {
-    guard !ended, let bridge, let workout, !workout.isClosing, let session = workout.session,
+    guard !ended, let bridge, let workout, workout.phase != .closing, let session = workout.session,
       workout.setTimer.timer.set == nil, let interval = workout.liveRestInterval,
       let change = RestActivityChange(action, interval: interval, now: .now)
     else { return }
@@ -106,7 +106,7 @@ import UIKit
       model: workout, timer: restTimer, for: .appeared,
       inForeground: UIApplication.shared.applicationState == .active)
     guard !ended, workout.session === session else { return }
-    if workout.isStaged && workout.setTimer.timer.set == nil {
+    if workout.stagedWorkout != nil && workout.setTimer.timer.set == nil {
       scheduleRestEnd(at: nil)
       await workout.restActivity.end(sessionID: session.activityID)
     } else {

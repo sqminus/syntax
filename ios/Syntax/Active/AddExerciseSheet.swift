@@ -64,7 +64,7 @@ struct AddExerciseSheet: View {
         }
       }
       .task {
-        if SnapshotLaunch.screen == nil { searching = true }
+        searching = true
         custom = await CustomExerciseStore.load(from: vault)
       }
     }

@@ -11,8 +11,8 @@ enum VaultDirectory {
     _ url: URL,
     coordinator: any VaultFileCoordinating,
     gate: any VaultMutationGate
-  ) async -> (kind: VaultFailureKind?, outcome: VaultCoordinationOutcome) {
-    let box = VaultCaptureBox<VaultFailureKind>()
+  ) async -> (kind: VaultError?, outcome: VaultCoordinationOutcome) {
+    let box = VaultCaptureBox<VaultError>()
     let outcome = await coordinator.coordinate(.replace(url), gate: gate) { coordinated in
       do {
         try FileManager.default.createDirectory(

@@ -50,7 +50,6 @@ struct HistoryDetailView: View {
     .toolbar(.visible, for: .navigationBar)
     .navigationTitle(current.title)
     .navigationBarTitleDisplayMode(.large)
-    .modifier(SnapshotAppearMarker(screen: .historyDetail))
     .toolbar {
       if deleteAction != nil || workoutActions != nil || current.shareExercises != nil {
         ToolbarItem(placement: .topBarTrailing) { actionsMenu }

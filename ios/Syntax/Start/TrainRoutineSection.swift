@@ -5,7 +5,6 @@ struct TrainRoutineSection: View {
   let routines: TrainRoutineStore
   let vaultURL: URL?
   let start: (String, RoutineFile?) -> Void
-  let loaded: (String) -> Void
   var deleted: () -> Void = {}
 
   @Environment(\.workoutVault) private var workoutVault
@@ -16,7 +15,7 @@ struct TrainRoutineSection: View {
     VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
       ForEach(names, id: \.self) { name in
         TrainRoutineCard(
-          slug: name, revision: revision, start: { start(name, $0) }, loaded: loaded,
+          slug: name, revision: revision, start: { start(name, $0) },
           delete: { pendingDelete = name }
         )
       }

@@ -43,13 +43,13 @@ actor SetCommitCoordinator {
     }
     let readResult = await vault.read(relativePath: relativePath, root: root)
     switch readResult {
-    case .data(let data, let digest):
+    case .success((let data, let digest)):
       guard let text = String(data: data, encoding: .utf8) else {
         return .failure(failed(nil, SaveFailureReason.unreadable.message))
       }
       let revision = EditableRevision(relativePath: relativePath, text: text, digest: digest)
       return .success(revision)
-    case .cancelled, .staleBookmark, .missingFolder, .readOnlyProvider, .timedOut, .failed:
+    case .failure:
       return .failure(failed(nil, Self.readMessage(readResult)))
     }
   }
@@ -76,10 +76,10 @@ actor SetCommitCoordinator {
     let digest: String
     let readResult = await vault.read(relativePath: command.relativePath)
     switch readResult {
-    case .data(let readData, let readDigest):
+    case .success((let readData, let readDigest)):
       data = readData
       digest = readDigest
-    case .cancelled, .staleBookmark, .missingFolder, .readOnlyProvider, .timedOut, .failed:
+    case .failure:
       return failed(command.id, Self.readMessage(readResult))
     }
     if digest != command.readDigest {
@@ -192,14 +192,14 @@ actor SetCommitCoordinator {
     }
     let readResult = await vault.read(relativePath: path, root: root)
     switch readResult {
-    case .data(let data, let digest):
+    case .success((let data, let digest)):
       return refused(
         commandID: commandID, relativePath: path, candidateText: "",
         currentText: String(data: data, encoding: .utf8) ?? "", currentDigest: digest,
         kind: .conflict)
-    case .missingFolder:
+    case .failure(.missingFolder):
       return nil
-    case .cancelled, .staleBookmark, .readOnlyProvider, .timedOut, .failed:
+    case .failure:
       return failed(commandID, Self.readMessage(readResult))
     }
   }
@@ -269,9 +269,9 @@ actor SetCommitCoordinator {
     }
     let readResult = await vault.read(relativePath: entry.relativePath)
     switch readResult {
-    case .data(_, let digest) where digest == entry.afterDigest:
+    case .success((_, let digest)) where digest == entry.afterDigest:
       return await confirmOnce(entry, vaultKey: vaultKey)
-    case .data(_, let digest) where digest == entry.beforeDigest:
+    case .success((_, let digest)) where digest == entry.beforeDigest:
       let result = await vault.commit(
         relativePath: entry.relativePath,
         contents: Data(entry.candidateText.utf8),
@@ -290,7 +290,7 @@ actor SetCommitCoordinator {
       } catch {
         return failed(entry.commandID, EditCopy.notSaved)
       }
-    case .data(let data, let digest):
+    case .success((let data, let digest)):
       let text = String(data: data, encoding: .utf8) ?? ""
       return refused(
         commandID: entry.commandID,
@@ -300,7 +300,7 @@ actor SetCommitCoordinator {
         currentDigest: digest,
         kind: .needsReview
       )
-    case .cancelled, .staleBookmark, .missingFolder, .readOnlyProvider, .timedOut, .failed:
+    case .failure:
       return pending(entry.commandID, Self.readPendingMessage(readResult))
     }
   }
@@ -312,9 +312,9 @@ actor SetCommitCoordinator {
     if let root = entry.creationRoot, !(await vault.isOpen(root: root)) { return .idle }
     let readResult = await vault.read(relativePath: entry.relativePath, root: entry.creationRoot)
     switch readResult {
-    case .data(_, let digest) where digest == entry.afterDigest:
+    case .success((_, let digest)) where digest == entry.afterDigest:
       return await confirmOnce(entry, vaultKey: vaultKey)
-    case .data(let data, let digest):
+    case .success((let data, let digest)):
       let text = String(data: data, encoding: .utf8) ?? ""
       return refused(
         commandID: entry.commandID,
@@ -324,7 +324,7 @@ actor SetCommitCoordinator {
         currentDigest: digest,
         kind: .needsReview
       )
-    case .missingFolder:
+    case .failure(.missingFolder):
       let result = await vault.create(
         relativePath: entry.relativePath,
         contents: Data(entry.candidateText.utf8), root: entry.creationRoot
@@ -342,7 +342,7 @@ actor SetCommitCoordinator {
       } catch {
         return failed(entry.commandID, EditCopy.notSaved)
       }
-    case .cancelled, .staleBookmark, .readOnlyProvider, .timedOut, .failed:
+    case .failure:
       return pending(entry.commandID, Self.readPendingMessage(readResult))
     }
   }
@@ -352,9 +352,9 @@ actor SetCommitCoordinator {
     vaultKey: String
   ) async -> EditAcknowledgement {
     switch await vault.read(relativePath: entry.relativePath, root: entry.creationRoot) {
-    case .data(_, let digest) where digest == entry.afterDigest:
+    case .success((_, let digest)) where digest == entry.afterDigest:
       return remove(entry.commandID, vaultKey: vaultKey, resolved: saved(entry))
-    case .data(let data, let digest):
+    case .success((let data, let digest)):
       let text = String(data: data, encoding: .utf8) ?? ""
       return refused(
         commandID: entry.commandID,
@@ -364,7 +364,7 @@ actor SetCommitCoordinator {
         currentDigest: digest,
         kind: .needsReview
       )
-    case .cancelled, .staleBookmark, .missingFolder, .readOnlyProvider, .timedOut, .failed:
+    case .failure:
       return refused(
         commandID: entry.commandID,
         relativePath: entry.relativePath,
@@ -384,18 +384,18 @@ actor SetCommitCoordinator {
     tripConfirm: Bool
   ) async throws -> EditAcknowledgement {
     switch result {
-    case .confirmed, .unconfirmed, .conflict:
+    case .success, .failure(.unconfirmed), .failure(.conflict):
       return try await outcomeFromFile(
         entry,
         vaultKey: vaultKey,
         mismatched: mismatched,
         tripConfirm: tripConfirm
       )
-    case .interrupted(let boundary):
+    case .failure(.interrupted(let boundary)):
       throw CommitFault(boundary: boundary)
-    case .readOnlyProvider:
+    case .failure(.readOnlyProvider):
       return failed(entry.commandID, SaveFailureReason.readOnly.message)
-    case .cancelled, .timedOut, .staleBookmark, .missingFolder, .failed:
+    case .failure:
       return pending(entry.commandID, Self.commitPendingMessage(result))
     }
   }
@@ -409,14 +409,14 @@ actor SetCommitCoordinator {
   ) async throws -> EditAcknowledgement {
     let readResult = await vault.read(relativePath: entry.relativePath, root: entry.creationRoot)
     switch readResult {
-    case .data(_, let digest) where digest == entry.afterDigest:
+    case .success((_, let digest)) where digest == entry.afterDigest:
       if tripConfirm, let fault = tripped(.beforeConfirm) {
         throw fault
       }
       return remove(entry.commandID, vaultKey: vaultKey, resolved: saved(entry))
-    case .data(_, let digest) where digest == entry.beforeDigest:
+    case .success((_, let digest)) where digest == entry.beforeDigest:
       return pending(entry.commandID, EditCopy.stillPending)
-    case .data(let data, let digest):
+    case .success((let data, let digest)):
       let text = String(data: data, encoding: .utf8) ?? ""
       return refused(
         commandID: entry.commandID,
@@ -426,7 +426,7 @@ actor SetCommitCoordinator {
         currentDigest: digest,
         kind: mismatched
       )
-    case .cancelled, .staleBookmark, .missingFolder, .readOnlyProvider, .timedOut, .failed:
+    case .failure:
       return pending(entry.commandID, Self.readPendingMessage(readResult))
     }
   }

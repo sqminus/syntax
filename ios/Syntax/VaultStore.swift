@@ -21,7 +21,7 @@ actor VaultStore {
   private var opened: OpenedVault?
   private var ignoreSavedRestore = false
   private var busy = false
-  private var waiters: [CheckedContinuation<Void, Never>] = []
+  private var waiters: [(id: UUID, continuation: CheckedContinuation<Bool, Never>)] = []
 
   init(
     bookmarks: any VaultBookmarkClient = SecurityScopedBookmarkClient(),
@@ -47,7 +47,7 @@ actor VaultStore {
 
   /// Drops the open vault and stops security-scoped access, if any is held.
   func close() async {
-    await exclusively {
+    await exclusivelyUncancellable {
       self.opened = nil
       self.scope.release()
     }
@@ -55,19 +55,19 @@ actor VaultStore {
 
   /// Creates the app-container vault. This is the only path that creates one.
   func openInternal(timeout: Duration = .seconds(30)) async -> VaultOpenResult {
-    await exclusively {
+    await exclusively(cancelled: .failure(.cancelled)) {
       let deadline = self.deadline(timeout)
       if let stop = self.stopKind(deadline) {
-        return self.openFailure(stop)
+        return .failure(stop)
       }
       let url = self.internalVaultURL
       do {
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
       } catch let error as NSError {
-        return self.openFailure(vaultFailureKind(error))
+        return .failure(vaultFailureKind(error))
       }
       if self.expired(deadline) {
-        return .timedOut
+        return .failure(.timedOut)
       }
       let readOnly = Self.folderIsReadOnly(url)
       let session = VaultSession(
@@ -76,10 +76,7 @@ actor VaultStore {
         writable: !readOnly
       )
       self.adopt(session)
-      if readOnly {
-        return .readOnlyProvider(session)
-      }
-      return .opened(session)
+      return .success(session)
     }
   }
 
@@ -89,14 +86,14 @@ actor VaultStore {
     _ selection: VaultPickerSelection,
     timeout: Duration = .seconds(30)
   ) async -> VaultOpenResult {
-    await exclusively {
+    await exclusively(cancelled: .failure(.cancelled)) {
       let deadline = self.deadline(timeout)
       if let stop = self.stopKind(deadline) {
-        return self.openFailure(stop)
+        return .failure(stop)
       }
       switch selection {
       case .cancelled:
-        return .cancelled
+        return .failure(.cancelled)
       case .selected(let url):
         return self.adoptExternal(
           url,
@@ -110,13 +107,13 @@ actor VaultStore {
   /// Restores the saved external bookmark. Returns nil when nothing is saved.
   /// Never creates a vault, including when the bookmark is stale or the folder is gone.
   func restoreExternal(timeout: Duration = .seconds(30)) async -> VaultOpenResult? {
-    await exclusively {
+    await exclusively(cancelled: .failure(.cancelled)) {
       if self.ignoreSavedRestore {
         return nil
       }
       let deadline = self.deadline(timeout)
       if let stop = self.stopKind(deadline) {
-        return self.openFailure(stop)
+        return .failure(stop)
       }
       guard let data = self.persistence.load() else {
         return nil
@@ -126,31 +123,15 @@ actor VaultStore {
         return nil
       }
       if self.expired(deadline) {
-        return .timedOut
+        return .failure(.timedOut)
       }
       switch resolution {
-      case .cancelled:
-        return .cancelled
-      case .staleBookmark:
-        return .staleBookmark
-      case .missingFolder:
-        return .missingFolder
-      case .timedOut:
-        return .timedOut
-      case .failed:
-        return .failed
-      case .readOnlyProvider(let url):
-        return self.adoptExternal(
-          url,
-          isStale: false,
-          deadline: deadline,
-          forceReadOnly: true,
-          restoredBookmark: data
-        )
-      case .resolved(let url, _) where DefaultVaultFolder.isAppOwned(url):
+      case .failure(let error):
+        return .failure(error)
+      case .success((let url, _)) where DefaultVaultFolder.isAppOwned(url):
         self.persistence.clear()
         return self.adoptContainer(url)
-      case .resolved(let url, let isStale):
+      case .success((let url, let isStale)):
         return self.adoptExternal(
           url,
           isStale: isStale,
@@ -164,8 +145,8 @@ actor VaultStore {
   func read(
     relativePath: String, root: URL? = nil, timeout: Duration = .seconds(30)
   ) async -> VaultReadResult {
-    await exclusively {
-      if let root, !self.isOpen(root: root) { return .missingFolder }
+    await exclusively(cancelled: .failure(.cancelled)) {
+      if let root, !self.isOpen(root: root) { return .failure(.missingFolder) }
       return await self.readLocked(relativePath: relativePath, timeout: timeout)
     }
   }
@@ -201,13 +182,13 @@ actor VaultStore {
   func inspectOpenVault(
     workoutCount: Int? = nil, timeout: Duration = .seconds(30)
   ) async -> VaultInspectResult {
-    await exclusively {
+    await exclusively(cancelled: .failure(.cancelled)) {
       guard let opened = self.opened else {
-        return .missingFolder
+        return .failure(.missingFolder)
       }
       let deadline = self.deadline(timeout)
       if let stop = self.stopKind(deadline) {
-        return self.inspectFailure(stop)
+        return .failure(stop)
       }
       let box = VaultCaptureBox<VaultInspectResult>()
       let outcome = await self.coordinator.coordinate(
@@ -215,15 +196,15 @@ actor VaultStore {
         gate: DeadlineGate(deadline: deadline, clock: self.clock)
       ) { url in
         do {
-          box.set(.summary(try VaultScanner.inspect(url, workoutCount: workoutCount)))
+          box.set(.success(try VaultScanner.inspect(url, workoutCount: workoutCount)))
         } catch let error as NSError {
-          box.set(inspectResult(vaultFailureKind(error)))
+          box.set(.failure(vaultFailureKind(error)))
         }
       }
       if let failure = self.coordinationFailure(outcome, deadline: deadline) {
-        return self.inspectFailure(failure)
+        return .failure(failure)
       }
-      return box.get() ?? .missingFolder
+      return box.get() ?? .failure(.missingFolder)
     }
   }
 
@@ -243,8 +224,8 @@ actor VaultStore {
     faults: (any CommitFaultInjecting)? = nil
   ) async -> VaultCommitResult {
     let armed = activeFaults(faults)
-    return await exclusively {
-      if let root, !self.isOpen(root: root) { return .missingFolder }
+    return await exclusively(cancelled: .failure(.cancelled)) {
+      if let root, !self.isOpen(root: root) { return .failure(.missingFolder) }
       return await self.commitLocked(
         relativePath: relativePath,
         contents: contents,
@@ -265,8 +246,8 @@ actor VaultStore {
     faults: (any CommitFaultInjecting)? = nil
   ) async -> VaultCommitResult {
     let armed = activeFaults(faults)
-    return await exclusively {
-      if let root, !self.isOpen(root: root) { return .missingFolder }
+    return await exclusively(cancelled: .failure(.cancelled)) {
+      if let root, !self.isOpen(root: root) { return .failure(.missingFolder) }
       return await self.commitLocked(
         relativePath: relativePath,
         contents: contents,
@@ -292,7 +273,7 @@ actor VaultStore {
 
   static func defaultInternalVaultURL(fileManager: FileManager = .default) -> URL {
     #if DEBUG && targetEnvironment(simulator)
-      if let run = SnapshotLaunch.simulatorRunRoot {
+      if let run = SimulatorRun.simulatorRunRoot {
         return run.appending(path: "vault", directoryHint: .isDirectory)
       }
     #endif
@@ -303,16 +284,16 @@ actor VaultStore {
 
   private func readLocked(relativePath: String, timeout: Duration) async -> VaultReadResult {
     guard let opened else {
-      return .missingFolder
+      return .failure(.missingFolder)
     }
     let deadline = deadline(timeout)
     if let stop = stopKind(deadline) {
-      return readFailure(stop)
+      return .failure(stop)
     }
     guard let url = fileURL(root: opened.session.root, relativePath: relativePath) else {
-      return .missingFolder
+      return .failure(.missingFolder)
     }
-    return readFailure(await readBytes(at: url, deadline: deadline))
+    return await readBytes(at: url, deadline: deadline).map { ($0, FileDigest.sha256($0)) }
   }
 
   private func commitLocked(
@@ -324,27 +305,27 @@ actor VaultStore {
     createIfAbsent: Bool = false
   ) async -> VaultCommitResult {
     guard let opened else {
-      return .missingFolder
+      return .failure(.missingFolder)
     }
     if !opened.session.writable {
-      return .readOnlyProvider
+      return .failure(.readOnlyProvider)
     }
     let deadline = deadline(timeout)
     if let stop = stopKind(deadline) {
-      return commitFailure(stop)
+      return .failure(stop)
     }
     guard let url = fileURL(root: opened.session.root, relativePath: relativePath) else {
-      return .missingFolder
+      return .failure(.missingFolder)
     }
     if createIfAbsent {
       let root = opened.session.root.standardizedFileURL
-      guard VaultDirectory.isDirectory(root) else { return .missingFolder }
+      guard VaultDirectory.isDirectory(root) else { return .failure(.missingFolder) }
       let parent = url.deletingLastPathComponent().standardizedFileURL
       if parent.path != root.path, !VaultDirectory.isDirectory(parent) {
         let gate = DeadlineGate(deadline: deadline, clock: clock)
         let made = await VaultDirectory.ensure(parent, coordinator: coordinator, gate: gate)
         if let failure = made.kind ?? coordinationFailure(made.outcome, deadline: deadline) {
-          return commitFailure(failure)
+          return .failure(failure)
         }
       }
     }
@@ -352,7 +333,7 @@ actor VaultStore {
     do {
       tempURL = try replacementURL(appropriateFor: url)
     } catch let error as NSError {
-      return commitFailure(vaultFailureKind(error))
+      return .failure(vaultFailureKind(error))
     }
     defer {
       try? FileManager.default.removeItem(at: tempURL.deletingLastPathComponent())
@@ -360,7 +341,7 @@ actor VaultStore {
     do {
       try contents.write(to: tempURL, options: .atomic)
     } catch let error as NSError {
-      return commitFailure(vaultFailureKind(error))
+      return .failure(vaultFailureKind(error))
     }
     let gate = DeadlineGate(deadline: deadline, clock: clock)
     let box = VaultCaptureBox<ReplaceCapture>()
@@ -394,7 +375,7 @@ actor VaultStore {
             return
           }
           do {
-            try Self.publishNewFile(
+            let method = try Self.publishNewFile(
               tempURL: tempURL,
               to: coordinatedURL,
               contents: contents,
@@ -404,7 +385,7 @@ actor VaultStore {
               crashed.set(fault)
               return
             }
-            box.set(.replaced)
+            box.set(.replaced(method))
           } catch let writeError as NSError {
             box.set(.failed(vaultFailureKind(writeError)))
           }
@@ -434,7 +415,7 @@ actor VaultStore {
         return
       }
       do {
-        try Self.publishReplacement(
+        let method = try Self.publishReplacement(
           tempURL: tempURL,
           to: coordinatedURL,
           contents: contents,
@@ -444,67 +425,56 @@ actor VaultStore {
           crashed.set(fault)
           return
         }
-        box.set(.replaced)
+        box.set(.replaced(method))
       } catch let error as NSError {
         box.set(.failed(vaultFailureKind(error)))
       }
     }
     if let fault = crashed.get() {
-      return .interrupted(fault.boundary)
+      return .failure(.interrupted(fault.boundary))
     }
-    if case .replaced = box.get() {
-      return await confirmedReplace(contents: contents, url: url, deadline: deadline)
+    if case .replaced(let method) = box.get() {
+      return await confirmedReplace(method: method, contents: contents, url: url, deadline: deadline)
     }
     if let failure = coordinationFailure(outcome, deadline: deadline) {
-      return commitFailure(failure)
+      return .failure(failure)
     }
     switch box.get() {
-    case .replaced:
-      return await confirmedReplace(contents: contents, url: url, deadline: deadline)
+    case .replaced(let method):
+      return await confirmedReplace(method: method, contents: contents, url: url, deadline: deadline)
     case .blocked:
-      return .timedOut
+      return .failure(.timedOut)
     case .cancelled:
-      return .cancelled
+      return .failure(.cancelled)
     case .conflict(let actualSHA256):
-      return .conflict(expectedSHA256: expectedSHA256, actualSHA256: actualSHA256)
+      return .failure(.conflict(expectedSHA256: expectedSHA256, actualSHA256: actualSHA256))
     case .failed(let kind):
-      return commitFailure(kind)
+      return .failure(kind)
     case nil:
-      return .unconfirmed(
+      return .failure(.unconfirmed(
         expectedSHA256: FileDigest.sha256(contents),
         actualSHA256: ""
-      )
+      ))
     }
   }
 
-  /// `replaceItemAt` already published the new bytes. Cancellation or a timeout
-  /// after that point does not hide the success.
   private func confirmedReplace(
-    contents: Data,
-    url: URL,
-    deadline: ContinuousClock.Instant
+    method: String, contents: Data, url: URL, deadline: ContinuousClock.Instant
   ) async -> VaultCommitResult {
-    let payloadSHA256 = FileDigest.sha256(contents)
+    let expected = FileDigest.sha256(contents)
     let confirmation = VaultCommitConfirmation(
-      sha256: payloadSHA256,
-      byteCount: contents.count,
-      replaceMethod: VaultBytes.replaceMethod
-    )
+      sha256: expected, byteCount: contents.count, replaceMethod: method)
     switch await readBytes(at: url, deadline: deadline) {
-    case .bytes(let data):
-      let digest = FileDigest.sha256(data)
-      if data == contents, digest == payloadSHA256 {
-        return .confirmed(
-          VaultCommitConfirmation(
-            sha256: digest,
-            byteCount: data.count,
-            replaceMethod: VaultBytes.replaceMethod
-          )
-        )
+    case .success(let data):
+      guard data == contents else {
+        return .failure(.unconfirmed(expectedSHA256: expected, actualSHA256: FileDigest.sha256(data)))
       }
-      return .unconfirmed(expectedSHA256: payloadSHA256, actualSHA256: digest)
-    case .cancelled, .timedOut, .staleBookmark, .missingFolder, .readOnlyProvider, .failed:
-      return .confirmed(confirmation)
+      return .success(confirmation)
+    case .failure(.cancelled), .failure(.timedOut):
+      // INVARIANT: Publication completed before the caller stopped waiting.
+      return .success(confirmation)
+    case .failure(let error):
+      return .failure(error)
     }
   }
 
@@ -512,14 +482,13 @@ actor VaultStore {
     _ url: URL,
     isStale: Bool,
     deadline: ContinuousClock.Instant,
-    forceReadOnly: Bool = false,
     restoredBookmark: Data? = nil
   ) -> VaultOpenResult {
     if let stop = stopKind(deadline) {
-      return openFailure(stop)
+      return .failure(stop)
     }
     guard bookmarks.beginAccess(to: url) else {
-      return .staleBookmark
+      return .failure(.staleBookmark)
     }
     let recoveryKey = persistence.recoveryKey(
       for: Self.externalRecoveryFolderKey(url), restoredBookmark: restoredBookmark)
@@ -532,15 +501,11 @@ actor VaultStore {
     let result = finishExternal(
       url,
       isStale: isStale,
-      deadline: deadline,
-      forceReadOnly: forceReadOnly
+      deadline: deadline
     )
-    switch result {
-    case .opened(let session), .readOnlyProvider(let session):
+    if case .success(let session) = result {
       adopt(session, recoveryKey: recoveryKey)
       handedOff = true
-    case .cancelled, .staleBookmark, .missingFolder, .timedOut, .failed:
-      break
     }
     return result
   }
@@ -562,58 +527,28 @@ actor VaultStore {
   private func finishExternal(
     _ url: URL,
     isStale: Bool,
-    deadline: ContinuousClock.Instant,
-    forceReadOnly: Bool
+    deadline: ContinuousClock.Instant
   ) -> VaultOpenResult {
     if let stop = stopKind(deadline) {
-      return openFailure(stop)
+      return .failure(stop)
     }
     if isStale {
-      switch refreshBookmark(for: url) {
-      case .refreshed:
-        break
-      case .stop(let result):
-        return result
+      switch bookmarks.issueBookmark(for: url) {
+      case .success(let data): persistence.store(data)
+      case .failure(.readOnlyProvider): break
+      case .failure(let error): return .failure(error)
       }
     }
     if let stop = stopKind(deadline) {
-      return openFailure(stop)
-    }
-    if forceReadOnly {
-      return finishReadOnly(url, deadline: deadline)
+      return .failure(stop)
     }
     switch bookmarks.kind(of: url) {
     case .missing:
-      return .missingFolder
+      return .failure(.missingFolder)
     case .readOnlyDirectory:
       return finishReadOnly(url, deadline: deadline)
     case .writableDirectory:
       return finishWritable(url, deadline: deadline)
-    }
-  }
-
-  private enum RefreshStop {
-    case refreshed
-    case stop(VaultOpenResult)
-  }
-
-  private func refreshBookmark(for url: URL) -> RefreshStop {
-    switch bookmarks.issueBookmark(for: url) {
-    case .issued(let data):
-      persistence.store(data)
-      return .refreshed
-    case .cancelled:
-      return .stop(.cancelled)
-    case .staleBookmark:
-      return .stop(.staleBookmark)
-    case .missingFolder:
-      return .stop(.missingFolder)
-    case .readOnlyProvider:
-      return .refreshed
-    case .timedOut:
-      return .stop(.timedOut)
-    case .failed:
-      return .stop(.failed)
     }
   }
 
@@ -622,27 +557,19 @@ actor VaultStore {
     deadline: ContinuousClock.Instant
   ) -> VaultOpenResult {
     if let stop = stopKind(deadline) {
-      return openFailure(stop)
+      return .failure(stop)
     }
     switch bookmarks.issueBookmark(for: url) {
-    case .issued(let data):
+    case .success(let data):
       persistence.store(data)
-    case .cancelled:
-      return .cancelled
-    case .timedOut:
-      return .timedOut
-    case .missingFolder:
-      return .missingFolder
-    case .failed:
-      return .failed
-    case .staleBookmark, .readOnlyProvider:
-      break
+    case .failure(.staleBookmark), .failure(.readOnlyProvider): break
+    case .failure(let error): return .failure(error)
     }
     if let stop = stopKind(deadline) {
-      return openFailure(stop)
+      return .failure(stop)
     }
     let session = VaultSession(kind: .externalSecurityScoped, root: url, writable: false)
-    return .readOnlyProvider(session)
+    return .success(session)
   }
 
   private func finishWritable(
@@ -650,29 +577,19 @@ actor VaultStore {
     deadline: ContinuousClock.Instant
   ) -> VaultOpenResult {
     if let stop = stopKind(deadline) {
-      return openFailure(stop)
+      return .failure(stop)
     }
     switch bookmarks.issueBookmark(for: url) {
-    case .issued(let data):
+    case .success(let data):
       persistence.store(data)
-    case .cancelled:
-      return .cancelled
-    case .staleBookmark:
-      return .staleBookmark
-    case .missingFolder:
-      return .missingFolder
-    case .readOnlyProvider:
-      return finishReadOnly(url, deadline: deadline)
-    case .timedOut:
-      return .timedOut
-    case .failed:
-      return .failed
+    case .failure(.readOnlyProvider): return finishReadOnly(url, deadline: deadline)
+    case .failure(let error): return .failure(error)
     }
     if let stop = stopKind(deadline) {
-      return openFailure(stop)
+      return .failure(stop)
     }
     let session = VaultSession(kind: .externalSecurityScoped, root: url, writable: true)
-    return .opened(session)
+    return .success(session)
   }
 
   func adopt(_ session: VaultSession, recoveryKey: String = "internal") {
@@ -693,50 +610,36 @@ actor VaultStore {
     deadline: ContinuousClock.Instant
   ) async -> ReadCapture {
     if expired(deadline) {
-      return .timedOut
+      return .failure(.timedOut)
     }
     let gate = DeadlineGate(deadline: deadline, clock: clock)
     let box = VaultCaptureBox<ReadCapture>()
     let outcome = await coordinator.coordinate(.read(url), gate: gate) { coordinatedURL in
       if gate.hasExpired() {
-        box.set(.timedOut)
+        box.set(.failure(.timedOut))
         return
       }
       do {
-        box.set(.bytes(try Data(contentsOf: coordinatedURL)))
+        box.set(.success(try Data(contentsOf: coordinatedURL)))
       } catch let error as NSError {
-        box.set(readCapture(for: vaultFailureKind(error)))
+        box.set(.failure(vaultFailureKind(error)))
       }
     }
     if let failure = coordinationFailure(outcome, deadline: deadline) {
-      return readCapture(for: failure)
+      return .failure(failure)
     }
-    return box.get() ?? .missingFolder
+    return box.get() ?? .failure(.missingFolder)
   }
 
   private func coordinationFailure(
     _ outcome: VaultCoordinationOutcome,
     deadline: ContinuousClock.Instant
-  ) -> VaultFailureKind? {
+  ) -> VaultError? {
     if let stop = stopKind(deadline) {
       return stop
     }
-    switch outcome {
-    case .completed:
-      return nil
-    case .cancelled:
-      return .cancelled
-    case .staleBookmark:
-      return .staleBookmark
-    case .missingFolder:
-      return .missingFolder
-    case .readOnlyProvider:
-      return .readOnlyProvider
-    case .timedOut:
-      return .timedOut
-    case .failed:
-      return .failed
-    }
+    if case .failure(let error) = outcome { return error }
+    return nil
   }
 
   private func fileURL(root: URL, relativePath: String) -> URL? {
@@ -762,47 +665,7 @@ actor VaultStore {
     clock.now() >= deadline
   }
 
-  private func openFailure(_ kind: VaultFailureKind) -> VaultOpenResult {
-    switch kind {
-    case .cancelled:
-      return .cancelled
-    case .staleBookmark:
-      return .staleBookmark
-    case .missingFolder:
-      return .missingFolder
-    case .readOnlyProvider:
-      return .missingFolder
-    case .timedOut:
-      return .timedOut
-    case .failed:
-      return .failed
-    }
-  }
-
-  private func readFailure(_ capture: ReadCapture) -> VaultReadResult {
-    switch capture {
-    case .bytes(let data):
-      return .data(data, sha256: FileDigest.sha256(data))
-    case .cancelled:
-      return .cancelled
-    case .staleBookmark:
-      return .staleBookmark
-    case .missingFolder:
-      return .missingFolder
-    case .readOnlyProvider:
-      return .readOnlyProvider
-    case .timedOut:
-      return .timedOut
-    case .failed:
-      return .failed
-    }
-  }
-
-  private func readFailure(_ kind: VaultFailureKind) -> VaultReadResult {
-    readFailure(readCapture(for: kind))
-  }
-
-  private func stopKind(_ deadline: ContinuousClock.Instant) -> VaultFailureKind? {
+  private func stopKind(_ deadline: ContinuousClock.Instant) -> VaultError? {
     do {
       try Task.checkCancellation()
     } catch is CancellationError {
@@ -833,11 +696,13 @@ actor VaultStore {
     to coordinatedURL: URL,
     contents: Data,
     writer: any VaultFileWriting
-  ) throws {
+  ) throws -> String {
     do {
       try writer.replaceItem(at: coordinatedURL, with: tempURL)
+      return "FileManager.replaceItemAt"
     } catch {
       try writer.writeAtomic(contents, to: coordinatedURL)
+      return "Data.write(.atomic)"
     }
   }
 
@@ -846,45 +711,13 @@ actor VaultStore {
     to coordinatedURL: URL,
     contents: Data,
     writer: any VaultFileWriting
-  ) throws {
+  ) throws -> String {
     do {
       try writer.copyItem(at: tempURL, to: coordinatedURL)
+      return "FileManager.copyItem"
     } catch {
       try writer.writeAtomic(contents, to: coordinatedURL)
-    }
-  }
-
-  private func inspectFailure(_ kind: VaultFailureKind) -> VaultInspectResult {
-    switch kind {
-    case .cancelled:
-      return .cancelled
-    case .staleBookmark:
-      return .staleBookmark
-    case .missingFolder:
-      return .missingFolder
-    case .readOnlyProvider:
-      return .readOnlyProvider
-    case .timedOut:
-      return .timedOut
-    case .failed:
-      return .failed
-    }
-  }
-
-  private func commitFailure(_ kind: VaultFailureKind) -> VaultCommitResult {
-    switch kind {
-    case .cancelled:
-      return .cancelled
-    case .staleBookmark:
-      return .staleBookmark
-    case .missingFolder:
-      return .missingFolder
-    case .readOnlyProvider:
-      return .readOnlyProvider
-    case .timedOut:
-      return .timedOut
-    case .failed:
-      return .failed
+      return "Data.write(.atomic)"
     }
   }
 
@@ -895,29 +728,58 @@ actor VaultStore {
     return values?.volumeIsReadOnly == true || values?.isWritable == false
   }
 
-  func exclusively<T>(_ body: () async -> T) async -> T {
-    await acquire()
-    let value = await body()
-    release()
-    return value
-  }
-  private func acquire() async {
-    if !busy {
+  func exclusively<T>(cancelled: T, _ body: () async -> T) async -> T {
+    guard !Task.isCancelled else { return cancelled }
+    if busy {
+      let id = UUID()
+      let acquired = await withTaskCancellationHandler {
+        await withCheckedContinuation { continuation in
+          waiters.append((id, continuation))
+        }
+      } onCancel: {
+        Task { await self.cancelWaiter(id) }
+      }
+      guard acquired else { return cancelled }
+    } else {
       busy = true
-      return
     }
-    await withCheckedContinuation { continuation in
-      waiters.append(continuation)
+    defer {
+      if waiters.isEmpty {
+        busy = false
+      } else {
+        waiters.removeFirst().continuation.resume(returning: true)
+      }
     }
+    guard !Task.isCancelled else { return cancelled }
+    return await body()
   }
-  private func release() {
-    if waiters.isEmpty {
-      busy = false
-      return
+
+  private func exclusivelyUncancellable<T>(_ body: () async -> T) async -> T {
+    if busy {
+      let id = UUID()
+      _ = await withCheckedContinuation { continuation in
+        waiters.append((id, continuation))
+      }
+    } else {
+      busy = true
     }
-    let next = waiters.removeFirst()
-    next.resume()
+    defer {
+      if waiters.isEmpty {
+        busy = false
+      } else {
+        waiters.removeFirst().continuation.resume(returning: true)
+      }
+    }
+    return await body()
   }
+
+  var queuedCount: Int { waiters.count }
+
+  private func cancelWaiter(_ id: UUID) {
+    guard let index = waiters.firstIndex(where: { $0.id == id }) else { return }
+    waiters.remove(at: index).continuation.resume(returning: false)
+  }
+
 }
 
 enum VaultPickerSelection: Equatable, Sendable {
@@ -936,59 +798,21 @@ struct VaultSession: Equatable, Sendable {
   let writable: Bool
 }
 
-enum VaultOpenResult: Equatable, Sendable {
-  case opened(VaultSession)
-  case readOnlyProvider(VaultSession)
-  case cancelled
-  case staleBookmark
-  case missingFolder
-  case timedOut
-  case failed
-}
-
-enum VaultReadResult: Equatable, Sendable {
-  case data(Data, sha256: String)
-  case cancelled
-  case staleBookmark
-  case missingFolder
-  case readOnlyProvider
-  case timedOut
-  case failed
-}
-
-enum VaultInspectResult: Equatable, Sendable {
-  case summary(VaultSummary)
-  case cancelled
-  case staleBookmark
-  case missingFolder
-  case readOnlyProvider
-  case timedOut
-  case failed
-}
+typealias VaultOpenResult = Result<VaultSession, VaultError>
+typealias VaultReadResult = Result<(data: Data, sha256: String), VaultError>
+typealias VaultInspectResult = Result<VaultSummary, VaultError>
 
 struct VaultCommitConfirmation: Equatable, Sendable {
   /// SHA-256 of the bytes returned by the coordinated re-read.
   let sha256: String
   let byteCount: Int
-  /// `FileManager.replaceItemAt` inside a `.forReplacing` claim.
+  /// Method that published the bytes inside the coordinated claim.
   ///
   /// A matching re-read confirms local bytes only, not remote sync completion.
   let replaceMethod: String
 }
 
-enum VaultCommitResult: Equatable, Sendable {
-  case confirmed(VaultCommitConfirmation)
-  case conflict(expectedSHA256: String, actualSHA256: String)
-  case unconfirmed(expectedSHA256: String, actualSHA256: String)
-  case cancelled
-  case staleBookmark
-  case missingFolder
-  case readOnlyProvider
-  case timedOut
-  case failed
-  /// Test seam only. A nil hook never produces this, and it is not a save.
-  case interrupted(CommitFaultBoundary)
-}
+typealias VaultCommitResult = Result<VaultCommitConfirmation, VaultError>
 
 private enum VaultBookmarkKey {
   static let selected = "selectedVaultBookmark"
@@ -1040,25 +864,8 @@ struct UserDefaultsVaultBookmarkPersistence: @unchecked Sendable, VaultBookmarkP
   }
 }
 
-enum VaultBookmarkIssue: Equatable, Sendable {
-  case issued(Data)
-  case cancelled
-  case staleBookmark
-  case missingFolder
-  case readOnlyProvider
-  case timedOut
-  case failed
-}
-
-enum VaultBookmarkResolution: Equatable, Sendable {
-  case resolved(URL, isStale: Bool)
-  case readOnlyProvider(URL)
-  case cancelled
-  case staleBookmark
-  case missingFolder
-  case timedOut
-  case failed
-}
+typealias VaultBookmarkIssue = Result<Data, VaultError>
+typealias VaultBookmarkResolution = Result<(url: URL, isStale: Bool), VaultError>
 
 enum VaultFolderKind: Equatable, Sendable {
   case writableDirectory
@@ -1079,9 +886,9 @@ protocol VaultBookmarkClient: Sendable {
 struct SecurityScopedBookmarkClient: VaultBookmarkClient {
   func issueBookmark(for url: URL) -> VaultBookmarkIssue {
     do {
-      return .issued(try url.bookmarkData())
+      return .success(try url.bookmarkData())
     } catch let error as NSError {
-      return Self.issue(vaultFailureKind(error))
+      return .failure(vaultFailureKind(error))
     }
   }
 
@@ -1089,9 +896,9 @@ struct SecurityScopedBookmarkClient: VaultBookmarkClient {
     var isStale = false
     do {
       let url = try URL(resolvingBookmarkData: data, bookmarkDataIsStale: &isStale)
-      return .resolved(url, isStale: isStale)
+      return .success((url, isStale))
     } catch let error as NSError {
-      return Self.resolution(vaultFailureKind(error))
+      return .failure(vaultFailureKind(error))
     }
   }
 
@@ -1115,39 +922,7 @@ struct SecurityScopedBookmarkClient: VaultBookmarkClient {
     return .writableDirectory
   }
 
-  private static func issue(_ kind: VaultFailureKind) -> VaultBookmarkIssue {
-    switch kind {
-    case .cancelled:
-      return .cancelled
-    case .staleBookmark:
-      return .staleBookmark
-    case .missingFolder:
-      return .missingFolder
-    case .readOnlyProvider:
-      return .readOnlyProvider
-    case .timedOut:
-      return .timedOut
-    case .failed:
-      return .failed
-    }
-  }
 
-  private static func resolution(_ kind: VaultFailureKind) -> VaultBookmarkResolution {
-    switch kind {
-    case .cancelled:
-      return .cancelled
-    case .staleBookmark:
-      return .staleBookmark
-    case .missingFolder:
-      return .missingFolder
-    case .readOnlyProvider:
-      return .missingFolder
-    case .timedOut:
-      return .timedOut
-    case .failed:
-      return .failed
-    }
-  }
 }
 
 enum VaultClaim: Sendable {
@@ -1162,15 +937,7 @@ enum VaultClaim: Sendable {
   }
 }
 
-enum VaultCoordinationOutcome: Equatable, Sendable {
-  case completed
-  case cancelled
-  case staleBookmark
-  case missingFolder
-  case readOnlyProvider
-  case timedOut
-  case failed
-}
+typealias VaultCoordinationOutcome = Result<Void, VaultError>
 
 protocol VaultMutationGate: Sendable {
   func expire()
@@ -1223,28 +990,29 @@ protocol VaultFileCoordinating: Sendable {
 }
 
 struct SystemVaultFileCoordinator: VaultFileCoordinating {
+  static let work = DispatchQueue(label: "com.yuanjiasu.syntax.vault", attributes: .concurrent)
+  static let timer = DispatchQueue(label: "com.yuanjiasu.syntax.vault-timer")
+
   func coordinate(
     _ claim: VaultClaim,
     gate: any VaultMutationGate,
     accessor: @escaping @Sendable (URL) -> Void
   ) async -> VaultCoordinationOutcome {
     if gate.hasExpired() {
-      return .timedOut
+      return .failure(.timedOut)
     }
     do {
       try Task.checkCancellation()
     } catch is CancellationError {
-      return .cancelled
+      return .failure(.cancelled)
     } catch {
-      return .failed
+      return .failure(.failed)
     }
     let holder = VaultCoordinatorBox()
     return await withTaskCancellationHandler {
       await withCheckedContinuation { continuation in
         let once = VaultResumeOnce(continuation)
-        let work = DispatchQueue(label: "com.yuanjiasu.syntax.vault-file-coordinator")
-        let timer = DispatchQueue(label: "com.yuanjiasu.syntax.vault-file-coordinator-timer")
-        work.async {
+        Self.work.async {
           let coordinator = NSFileCoordinator()
           holder.store(coordinator)
           let outcome = Self.perform(
@@ -1255,7 +1023,7 @@ struct SystemVaultFileCoordinator: VaultFileCoordinating {
           )
           holder.clear()
           if gate.hasExpired() {
-            once.resume(.timedOut)
+            once.resume(.failure(.timedOut))
           } else {
             once.resume(outcome)
           }
@@ -1266,11 +1034,11 @@ struct SystemVaultFileCoordinator: VaultFileCoordinating {
           holder.cancel()
         }
         if delay <= 0 {
-          timer.async {
+          Self.timer.async {
             cancelCoordinator()
           }
         } else {
-          timer.asyncAfter(deadline: .now() + delay) {
+          Self.timer.asyncAfter(deadline: .now() + delay) {
             cancelCoordinator()
           }
         }
@@ -1288,7 +1056,7 @@ struct SystemVaultFileCoordinator: VaultFileCoordinating {
     accessor: @escaping @Sendable (URL) -> Void
   ) -> VaultCoordinationOutcome {
     if gate.hasExpired() {
-      return .timedOut
+      return .failure(.timedOut)
     }
     var coordinationError: NSError?
     switch claim {
@@ -1316,33 +1084,21 @@ struct SystemVaultFileCoordinator: VaultFileCoordinating {
       }
     }
     if let coordinationError {
-      return outcome(vaultFailureKind(coordinationError))
+      return .failure(vaultFailureKind(coordinationError))
     }
     if gate.hasExpired() {
-      return .timedOut
+      return .failure(.timedOut)
     }
-    return .completed
+    return .success(())
   }
 
-  private static func outcome(_ kind: VaultFailureKind) -> VaultCoordinationOutcome {
-    switch kind {
-    case .cancelled:
-      return .cancelled
-    case .staleBookmark:
-      return .staleBookmark
-    case .missingFolder:
-      return .missingFolder
-    case .readOnlyProvider:
-      return .readOnlyProvider
-    case .timedOut:
-      return .timedOut
-    case .failed:
-      return .failed
-    }
-  }
+
 }
 
-enum VaultFailureKind: Equatable, Sendable {
+enum VaultError: Error, Equatable, Sendable {
+  case conflict(expectedSHA256: String, actualSHA256: String)
+  case unconfirmed(expectedSHA256: String, actualSHA256: String)
+  case interrupted(CommitFaultBoundary)
   case cancelled
   case staleBookmark
   case missingFolder
@@ -1351,31 +1107,19 @@ enum VaultFailureKind: Equatable, Sendable {
   case failed
 }
 
-private enum ReadCapture: Sendable {
-  case bytes(Data)
-  case cancelled
-  case staleBookmark
-  case missingFolder
-  case readOnlyProvider
-  case timedOut
-  case failed
-}
+private typealias ReadCapture = Result<Data, VaultError>
 
 private enum ReplaceCapture: Sendable {
-  case replaced
+  case replaced(String)
   case blocked
   case cancelled
   case conflict(actualSHA256: String)
-  case failed(VaultFailureKind)
+  case failed(VaultError)
 }
 
 private struct OpenedVault {
   let session: VaultSession
   let recoveryKey: String
-}
-
-private enum VaultBytes {
-  static let replaceMethod = "FileManager.replaceItemAt"
 }
 
 private func replaceBlocked() -> ReplaceCapture {
@@ -1389,40 +1133,6 @@ private func replaceBlocked() -> ReplaceCapture {
   return .blocked
 }
 
-private func readCapture(for kind: VaultFailureKind) -> ReadCapture {
-  switch kind {
-  case .cancelled:
-    return .cancelled
-  case .staleBookmark:
-    return .staleBookmark
-  case .missingFolder:
-    return .missingFolder
-  case .readOnlyProvider:
-    return .readOnlyProvider
-  case .timedOut:
-    return .timedOut
-  case .failed:
-    return .failed
-  }
-}
-
-private func inspectResult(_ kind: VaultFailureKind) -> VaultInspectResult {
-  switch kind {
-  case .cancelled:
-    return .cancelled
-  case .staleBookmark:
-    return .staleBookmark
-  case .missingFolder:
-    return .missingFolder
-  case .readOnlyProvider:
-    return .readOnlyProvider
-  case .timedOut:
-    return .timedOut
-  case .failed:
-    return .failed
-  }
-}
-
 private func fileIsMissing(_ error: NSError) -> Bool {
   if error.domain == NSPOSIXErrorDomain, error.code == Int(ENOENT) {
     return true
@@ -1431,7 +1141,7 @@ private func fileIsMissing(_ error: NSError) -> Bool {
   return code == .fileReadNoSuchFile || code == .fileNoSuchFile
 }
 
-func vaultFailureKind(_ error: NSError) -> VaultFailureKind {
+func vaultFailureKind(_ error: NSError) -> VaultError {
   let kind = classifyVaultFailure(error)
   if kind != .cancelled {
     SyntaxLog.failure(SyntaxLog.vault, "Vault file operation", error)
@@ -1439,7 +1149,7 @@ func vaultFailureKind(_ error: NSError) -> VaultFailureKind {
   return kind
 }
 
-private func classifyVaultFailure(_ error: NSError) -> VaultFailureKind {
+private func classifyVaultFailure(_ error: NSError) -> VaultError {
   if error.code == NSUserCancelledError || error.code == NSURLErrorCancelled {
     return .cancelled
   }

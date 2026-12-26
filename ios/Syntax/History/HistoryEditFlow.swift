@@ -89,31 +89,3 @@ extension View {
     modifier(HistoryEditFlow(request: request, onFinished: onFinished))
   }
 }
-
-/// Opens the editor on the newest editable workout for the `history-edit` snapshot launch.
-struct SnapshotHistoryEditOpener: ViewModifier {
-  let workouts: [HistoryWorkout]
-  @Binding var request: HistoryEditRequest?
-
-  @ViewBuilder
-  func body(content: Content) -> some View {
-    #if DEBUG
-      if SnapshotLaunch.screen == .historyEdit {
-        let newest = newest
-        content.task(id: newest) {
-          guard request == nil, let newest else { return }
-          try? await Task.sleep(for: .milliseconds(500))
-          request = HistoryEditRequest(fileName: newest)
-        }
-      } else {
-        content
-      }
-    #else
-      content
-    #endif
-  }
-
-  private var newest: String? {
-    workouts.filter(\.isEditable).map(\.fileName).max()
-  }
-}
