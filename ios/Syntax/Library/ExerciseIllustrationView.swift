@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// Names the bundled workout-guide line art for a catalog exercise.
 enum ExerciseIllustration {
   static let frameCount = 3
   static let attribution = "Exercise illustrations: Everkinetic / Bryl Lim (CC BY-SA 4.0)"
@@ -41,8 +40,7 @@ enum ExerciseIllustration {
   }
 }
 
-/// The artwork is white line art; template rendering tints it per scheme so it stays visible
-/// on light backgrounds without editing the licensed files.
+// WHY: Artwork is white line art; template rendering tints it per scheme without editing the licensed files.
 struct ExerciseIllustrationView: View {
   let image: UIImage
   var cornerRadius: CGFloat = DesignTokens.radius(.control)
@@ -67,7 +65,6 @@ struct ExerciseIllustrationView: View {
 }
 
 extension ExerciseIllustration {
-  /// The catalog entry a logged or typed name refers to; tolerant of case, plurals and hyphens.
   static func exercise(named name: String, custom: ExerciseNameIndex? = nil) -> CatalogExercise? {
     ExerciseCatalog.bundledNames.entry(named: name, fallback: custom)
   }
@@ -80,7 +77,6 @@ extension ExerciseIllustration {
   }
 }
 
-/// Row thumbnail: first pose, muscle map, or a quiet equipment icon.
 struct ExerciseThumbnail: View {
   let exercise: CatalogExercise?
   var size: CGFloat
@@ -92,7 +88,6 @@ struct ExerciseThumbnail: View {
     self.size = size
   }
 
-  /// Looks a vault name up in the catalog; custom names get a quiet dumbbell.
   init(name: String, size: CGFloat = 40) {
     self.exercise = ExerciseIllustration.exercise(named: name)
     self.size = size
@@ -131,7 +126,6 @@ struct ExerciseThumbnail: View {
   }
 }
 
-/// Compact row of exercise thumbnails with a `+N` count for the rest.
 struct ExerciseThumbnailStrip: View {
   let names: [String]
   var maxCount: Int = 4
@@ -159,7 +153,6 @@ struct ExerciseThumbnailStrip: View {
     .accessibilityHidden(true)
   }
 
-  /// Which names get a thumbnail; repeats of one exercise show once.
   struct Layout: Equatable {
     var visible: [String]
     var overflow: Int

@@ -107,7 +107,6 @@ class VaultRepository(val storage: VaultStorage, private val sdk: WorkoutSdk, pr
             planning, sessions, scheduled)
     }
 
-    /** Uses the entry's own exercises, or the `routine:` program when it lists none. */
     private fun session(entry: ScheduleEntryRecord, planning: VaultPlanning, routines: List<PlanEntry>): PlanEntry {
         val routine = entry.routine?.removeSuffix(".md")?.let { slug ->
             routines.firstOrNull { it.path == "programs/$slug.md" }

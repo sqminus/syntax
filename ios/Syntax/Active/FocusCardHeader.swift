@@ -5,7 +5,6 @@ enum FocusExerciseStatus: String, Equatable {
   case working
   case resting
 
-  /// Rest is session-wide, so it wins over a started exercise while the bar is up.
   static func resolve(loggedSets: Int, resting: Bool) -> FocusExerciseStatus {
     if resting { return .resting }
     if loggedSets > 0 { return .working }

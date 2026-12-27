@@ -69,8 +69,7 @@ struct TrainRoutineCard: View {
     }
   }
 
-  /// Start and delete wait for the sheet to close; the workout cover and the
-  /// confirmation cannot present over it.
+  // WHY: Start and delete wait for the sheet to close because the workout cover and confirmation cannot present over it.
   private func runAfterPreview() {
     let choice = afterPreview
     afterPreview = nil
@@ -125,7 +124,6 @@ enum RoutineCardText {
     return humanized(slug)
   }
 
-  /// `sample-push` reads as "Sample Push" until the file's own title loads.
   static func humanized(_ slug: String) -> String {
     slug.split(whereSeparator: { $0 == "-" || $0 == "_" })
       .map { $0.prefix(1).uppercased() + $0.dropFirst() }

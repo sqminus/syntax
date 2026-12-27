@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Save status for one edit. "Saved." is shown only after a verified re-read.
 struct EditStatusView: View {
   let acknowledgement: EditAcknowledgement
   let reload: () -> Void

@@ -1,6 +1,5 @@
 package com.yuanjiasu.syntax.domain
 
-/** What the mid-workout records sheet shows for one exercise, catalog or ad hoc. */
 data class ExerciseRecords(
     val sessions: Int,
     val best: SetPerformance?,

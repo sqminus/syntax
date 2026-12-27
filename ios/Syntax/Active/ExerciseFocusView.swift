@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The editable set table for the exercise the lifter is working on.
 struct ExerciseFocusView: View {
   @Bindable var model: ExerciseFocusModel
   @Environment(GymKeypadState.self) private var keypad: GymKeypadState?
@@ -47,7 +46,6 @@ struct ExerciseFocusView: View {
     )
   }
 
-  /// Focus moves off rows that are about to shift before the delete lands.
   private func confirmDeletion(_ pending: PendingSetDeletion) async {
     if keypad?.activeFocus === model {
       keypad?.focusedField = keypad?.focusedField?.keptAfterRemoving(slot: pending.index)

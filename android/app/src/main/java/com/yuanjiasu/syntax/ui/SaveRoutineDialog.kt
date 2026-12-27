@@ -52,7 +52,6 @@ private fun SaveRoutineDialog(
     }
 }
 
-/** Keeps a pending overwrite across rotation; the digest still guards against a changed file. */
 private val ConflictSaver = Saver<RoutineSave.Conflict?, ArrayList<String>>(
     save = { conflict ->
         conflict?.let { arrayListOf(it.draft.title, it.draft.path, it.draft.markdown, it.digest, it.vaultId) }

@@ -41,7 +41,7 @@ struct ExerciseAppender {
     return .failed(SaveFailureReason(result) ?? .diskError)
   }
 
-  /// A provider can report an unconfirmed write that a second read shows did land.
+  // WHY: A provider can report an unconfirmed write that a second read shows did land.
   private func landed(_ bytes: Data, path: String) async -> Bool {
     guard case .success((let current, _)) = await vault.read(relativePath: path) else { return false }
     return current == bytes

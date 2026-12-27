@@ -1,6 +1,5 @@
 import Foundation
 
-/// Distance unit for cardio and loaded-carry sets.
 enum DistanceUnit: String, Codable, CaseIterable, Equatable, Sendable {
   case m
   case km
@@ -63,7 +62,6 @@ enum DistanceUnit: String, Codable, CaseIterable, Equatable, Sendable {
   }
 }
 
-/// User-selectable logging layout for an exercise card.
 enum ExerciseLoggingMode: String, Codable, CaseIterable, Equatable, Sendable {
   case loadReps
   case distTime
@@ -89,7 +87,6 @@ enum ExerciseLoggingMode: String, Codable, CaseIterable, Equatable, Sendable {
   }
 }
 
-/// Per-exercise distance unit and loaded-carry classification.
 enum ExerciseDistanceConfig {
   private static let meterKeywords: [String] = [
     "sled push", "sled pull", "sled drag", "prowler",

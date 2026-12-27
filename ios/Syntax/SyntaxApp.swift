@@ -39,7 +39,6 @@ private enum AppTab: String, CaseIterable, Identifiable {
   }
 }
 
-/// One vault and one commit coordinator for the whole app.
 @MainActor
 private final class AppServices {
   let vault = VaultStore()
@@ -121,7 +120,6 @@ private struct AppTabs: View {
       finishModel: finishModel, presentation: presentation, resume: resumeWorkout)
   }
 
-  /// The cover hangs off Train, so Train must be on screen before it can present.
   private func resumeWorkout() {
     guard selection != .train else {
       presentation.isPresented = true
@@ -147,7 +145,6 @@ private struct AppTabs: View {
     }
   }
 
-  /// Train's start flow and its prompts hang off Train, so Train must be on screen first.
   private func repeatWorkout(_ plan: RepeatLastPlan) {
     requestTrainStart(.repeatLast(plan))
   }

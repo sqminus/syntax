@@ -43,8 +43,6 @@ enum SimilarCatalog {
     var offset: Int
   }
 
-  /// Each tier outweighs everything below it, so one shared primary muscle beats a
-  /// matching type, equipment, and secondary muscles together.
   private static func score(_ exercise: CatalogExercise, against source: CatalogExercise) -> Int {
     let primary = overlap(exercise.primaryMuscles, source.primaryMuscles)
     let type = exercise.type == source.type ? 1 : 0

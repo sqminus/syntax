@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// A sheet an exercise card asks its screen to present. Cards live in a `ForEach`,
-/// so the screen owns the only sheet slot and rows never stack presenters.
+// WHY: Cards live in a ForEach, so the screen owns the only sheet slot and rows never stack presenters.
 enum ExerciseCardSheet: Identifiable {
   case replace(ExerciseRecord)
   case guide(name: String, history: ExerciseHistoryIndex, exercise: CatalogExercise?)

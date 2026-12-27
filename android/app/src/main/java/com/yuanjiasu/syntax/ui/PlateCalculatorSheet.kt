@@ -49,10 +49,6 @@ import com.yuanjiasu.syntax.domain.WeightUnit
 import com.yuanjiasu.syntax.domain.quantity
 import kotlin.math.sqrt
 
-/**
- * Splits a target into plates per side, or totals plates tapped onto the bar;
- * [apply] receives the weight actually loaded, in [WeightUnit].
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PlateCalculatorSheet(
@@ -107,7 +103,6 @@ private fun PlateInputs(loadout: PlateLoadout, update: (PlateLoadout) -> Unit) {
     }
 }
 
-/** One chip per plate size; a tap loads that plate on each side. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlatePicker(unit: WeightUnit, add: (Double) -> Unit) {
@@ -145,7 +140,6 @@ private fun PlateResult(breakdown: PlateBreakdown, clear: () -> Unit) {
     }
 }
 
-/** Bar sleeve on the left, plates outward to the right, sized by weight; tapping a plate removes it. */
 @Composable
 private fun PlateDiagram(breakdown: PlateBreakdown, remove: (Int) -> Unit) {
     val sleeve = colors[Tone.Ink3]
@@ -188,7 +182,6 @@ private fun PlateDiagram(breakdown: PlateBreakdown, remove: (Int) -> Unit) {
     }
 }
 
-/** Horizontal pixel span of each plate, in the order drawn. */
 private fun plateSpans(perSide: List<Double>, heaviest: Double, px: (Int) -> Float): List<ClosedFloatingPointRange<Float>> {
     var x = px(12)
     return perSide.map { weight ->

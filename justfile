@@ -14,6 +14,8 @@ fetch-sdk:
 verify-checks:
     bash scripts/check-community.sh
     python3 scripts/localize.py --check
+    python3 scripts/test_check_comments.py
+    python3 scripts/check-comments.py
 
 # Builds the pinned SDK host library so native vault tests run instead of skipping.
 verify-android: fetch-sdk

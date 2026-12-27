@@ -83,7 +83,6 @@ final class ActiveWorkoutModel: ObservableObject {
   @Published internal(set) var computedDuration = ""
   /// Names whose headings did not land; Try Again writes them.
   @Published var pendingHeadings: [NextWorkoutExercise] = []
-  /// A card menu asked for one more set row on this exercise.
   @Published var pendingAddSet: UInt32?
   let queue = ExerciseQueueState()
   @Published var organization = WorkoutOrganization()

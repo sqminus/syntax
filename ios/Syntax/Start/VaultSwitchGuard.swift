@@ -104,7 +104,7 @@ struct VaultSwitchGuard: ViewModifier {
   }
 }
 
-/// Watches one session's file path; the model is an `ObservableObject` the parent does not observe.
+// WHY: Watches one session's file path because the parent does not observe the ObservableObject model directly.
 private struct SessionPathProbe: View {
   @ObservedObject var model: ActiveWorkoutModel
   let changed: (String?) -> Void

@@ -1,19 +1,16 @@
 import Foundation
 
-/// A row position in the focus table, usable as a sheet item.
 struct FocusSetSlot: Identifiable, Equatable {
   let index: Int
   var id: Int { index }
 }
 
-/// A logged set the lifter asked to delete, held until they confirm.
 struct PendingSetDeletion: Identifiable, Equatable {
   let index: Int
   let set: SetRecord
   var id: Int { index }
 }
 
-/// What a set row's number menu offers; `nil` when the row is read-only.
 struct FocusSetMenuPolicy: Equatable {
   enum Removal: Equatable {
     case deleteLogged

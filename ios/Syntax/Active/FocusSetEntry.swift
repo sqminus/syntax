@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// Editable value cells for the open row, or for a logged row being corrected.
 struct FocusSetEntry: View {
   @Bindable var model: ExerciseFocusModel
   var index: Int
@@ -199,7 +198,6 @@ struct FocusSetEntry: View {
   }
 }
 
-/// Set actions behind the SET badge, kept off the row so each row stays compact.
 struct FocusSetRowMenu: View {
   @Bindable var model: ExerciseFocusModel
   var index: Int

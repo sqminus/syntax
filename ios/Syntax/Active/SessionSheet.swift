@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Every sheet the live session can show. One `.sheet(item:)` keeps two
-/// presentations from racing when one closes as the next opens.
+// WHY: Single .sheet(item:) slot keeps two presentations from racing when one closes as the next opens.
 enum SessionSheet: Identifiable {
   case adder
   case plates(SetPlateRequest)
@@ -26,7 +25,6 @@ enum SessionSheet: Identifiable {
 }
 
 extension Binding where Value == SessionSheet? {
-  /// Drives a Bool-based opener (snapshot launch) from the shared sheet slot.
   var showsAdder: Binding<Bool> {
     Binding<Bool>(
       get: { wrappedValue?.isAdder == true },

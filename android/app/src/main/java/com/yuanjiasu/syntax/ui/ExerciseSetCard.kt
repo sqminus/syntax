@@ -110,7 +110,6 @@ internal fun ExerciseSetCard(
     if (records) ExerciseRecordsSheet(model, exercise) { records = false }
 }
 
-/** Seeds from the last logged weight and fills the next pending row's weight. */
 @Composable
 private fun CardPlateCalculator(
     model: SyntaxViewModel, record: ExerciseRecord, draft: ExerciseDraft, index: Int, dismiss: () -> Unit,

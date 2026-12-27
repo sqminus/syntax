@@ -6,18 +6,14 @@ import com.yuanjiasu.syntax.sdk.SetUnitView
 import kotlin.math.floor
 import kotlin.math.roundToLong
 
-/** How a target barbell weight splits into plates on each side. */
 data class PlateBreakdown(
     val target: Double, val bar: Double, val unit: WeightUnit,
-    /** Heaviest first, one entry per plate on a single side. */
     val perSide: List<Double>,
     val fit: Fit,
 ) {
     sealed interface Fit {
         data object Exact : Fit
-        /** Target minus the loaded bar, in the same unit; always positive. */
         data class Remainder(val left: Double) : Fit
-        /** The target is at or under the empty bar, so no plates go on. */
         data object BarOnly : Fit
     }
 
@@ -61,7 +57,6 @@ object PlateCalculator {
         return PlateBreakdown(target, bar, unit, perSide, fit)
     }
 
-    /** Accepts a comma decimal separator. */
     fun parse(text: String): Double? =
         text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 && it <= MAX_TARGET }
 
@@ -74,7 +69,6 @@ object PlateCalculator {
         }
     }
 
-    /** Where the calculator starts: the exercise's last logged weight, else the preferred unit. */
     fun seed(exercise: ExerciseRecord?, preferred: WeightUnit): Pair<Double?, WeightUnit> {
         exercise?.sets?.asReversed()?.forEach { set ->
             val body = set.body as? SetBodyView.Load ?: return@forEach

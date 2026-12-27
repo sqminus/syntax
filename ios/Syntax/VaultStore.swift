@@ -45,7 +45,6 @@ actor VaultStore {
     ignoreSavedRestore = true
   }
 
-  /// Drops the open vault and stops security-scoped access, if any is held.
   func close() async {
     await exclusivelyUncancellable {
       self.opened = nil
@@ -237,7 +236,6 @@ actor VaultStore {
     }
   }
 
-  /// Creates one vault file. A file that is already there is left unchanged.
   func create(
     relativePath: String,
     contents: Data,
@@ -259,7 +257,6 @@ actor VaultStore {
     }
   }
 
-  /// Release builds drop the hook. A nil hook does not change the commit.
   private func activeFaults(
     _ faults: (any CommitFaultInjecting)?
   ) -> (any CommitFaultInjecting)? {
@@ -803,7 +800,6 @@ typealias VaultReadResult = Result<(data: Data, sha256: String), VaultError>
 typealias VaultInspectResult = Result<VaultSummary, VaultError>
 
 struct VaultCommitConfirmation: Equatable, Sendable {
-  /// SHA-256 of the bytes returned by the coordinated re-read.
   let sha256: String
   let byteCount: Int
   /// Method that published the bytes inside the coordinated claim.

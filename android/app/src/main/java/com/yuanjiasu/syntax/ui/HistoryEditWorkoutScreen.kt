@@ -45,7 +45,6 @@ import com.yuanjiasu.syntax.domain.sessionNote
 import com.yuanjiasu.syntax.sdk.ExerciseRecord
 import com.yuanjiasu.syntax.sdk.SetRecord
 
-/** What the saved-workout editor has open; exercises are named by position in the file. */
 internal sealed interface SavedEditPrompt {
     data object Title : SavedEditPrompt
     data object Date : SavedEditPrompt
@@ -60,7 +59,6 @@ internal sealed interface SavedEditPrompt {
     data class Annotate(val exercise: Int, val set: SetRecord, val ordinal: Int) : SavedEditPrompt
 }
 
-/** Edits a finished workout in place: details, note, exercises and sets, each saved as it changes. */
 @Composable
 internal fun HistoryEditWorkoutScreen(entry: WorkoutEntry, model: SyntaxViewModel, done: () -> Unit) {
     var prompt by remember(entry.path) { mutableStateOf<SavedEditPrompt?>(null) }

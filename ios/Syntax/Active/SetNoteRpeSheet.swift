@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// RPE and a short note for one set, kept off the row so the set table stays one line tall.
 struct SetNoteRpeSheet: View {
   var setNumber: Int
   var initial: SetAnnotation
@@ -127,7 +126,6 @@ struct SetNoteRpeSheet: View {
     }
   }
 
-  /// "8.0" read back from a file is the same choice as "8".
   static func matches(_ current: String, _ choice: String) -> Bool {
     let trimmed = current.trimmingCharacters(in: .whitespacesAndNewlines)
     if trimmed.isEmpty || choice.isEmpty { return trimmed == choice }

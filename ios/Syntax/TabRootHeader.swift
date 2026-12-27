@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Width of the centred column tab roots lay their content in on iPad.
 enum TabContentColumn {
   static let maxWidth: CGFloat = 680
 }
@@ -13,14 +12,12 @@ extension View {
   }
 }
 
-/// Keep a screen's search non-nil while it has content: dropping it swaps the root view's identity.
+// INVARIANT: Keep search non-nil while it has content; dropping it swaps the root view's identity.
 struct TabRootSearch {
   var text: Binding<String>
   var prompt: String
 }
 
-/// A tab root's title, trailing control and search: native navigation bar on
-/// iPhone, a row in the content column on iPad so it lines up with the cards.
 struct TabRootHeader<Trailing: View>: ViewModifier {
   let title: String
   var search: TabRootSearch?
@@ -100,7 +97,6 @@ struct TabRootHeader<Trailing: View>: ViewModifier {
   }
 }
 
-/// Shared neutral-ink gear button placed in the trailing slot of every root tab.
 struct SettingsToolbarButton: View {
   let id: String
   let action: () -> Void

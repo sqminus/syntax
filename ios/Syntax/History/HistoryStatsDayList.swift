@@ -6,7 +6,6 @@ struct HistoryCalendarRoute: Hashable {
   let session: Int
 }
 
-/// The workouts logged on one calendar day, with the same actions as the Workouts list.
 struct HistoryStatsDayList: View {
   let fileNames: [String]
   let title: String

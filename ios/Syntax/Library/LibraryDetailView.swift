@@ -3,7 +3,6 @@ import SwiftUI
 struct LibraryDetailView: View {
   var row: LibraryRow
   var history: ExerciseHistoryIndex
-  /// Set only for custom exercises; built-in ones have no delete.
   var deleteExercise: (@MainActor (String) async -> HistoryDeleteOutcome)?
   var onEdited: () -> Void = {}
 

@@ -9,7 +9,7 @@ struct TrainDiscardDialogs: ViewModifier {
   @State private var advancingToDiscard = false
   @State private var confirmingDiscard = false
 
-  /// One dialog with two steps, so the second never stacks on the first while it dismisses.
+  // WHY: One dialog with two steps so the second never stacks on the first while it dismisses.
   private enum Step {
     case choices
     case confirmDiscard

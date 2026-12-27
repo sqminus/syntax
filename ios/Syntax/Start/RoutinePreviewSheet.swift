@@ -11,7 +11,6 @@ enum RoutinePreviewLoad {
   }
 }
 
-/// What a routine looks like before it starts: every movement, with a way to start or delete it.
 struct RoutinePreviewSheet: View {
   enum Choice: Equatable {
     case start
@@ -137,7 +136,6 @@ struct RoutinePreviewSheet: View {
 }
 
 enum RoutinePreviewText {
-  /// Muscle and equipment for catalog movements; custom names have none.
   static func subtitle(_ name: String) -> String? {
     guard let exercise = ExerciseIllustration.exercise(named: name) else { return nil }
     let muscle = exercise.primaryMuscles.first ?? exercise.muscleGroup.rawValue

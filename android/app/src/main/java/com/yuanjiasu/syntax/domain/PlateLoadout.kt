@@ -23,14 +23,12 @@ data class PlateLoadout(
 
     fun editWeight(text: String) = copy(weightText = text, manualPerSide = null)
 
-    /** Adds one plate to each side, starting from whatever is on the bar now. */
     fun addPlate(plate: Double): PlateLoadout {
         if (plate <= 0) return this
         val next = (current() + plate).sortedDescending()
         return if (loadedWith(next) > PlateCalculator.MAX_TARGET) this else manual(next)
     }
 
-    /** Takes the plate at [index] (heaviest first) off each side. */
     fun removePlate(index: Int): PlateLoadout {
         val plates = current()
         if (index !in plates.indices) return this
@@ -39,13 +37,11 @@ data class PlateLoadout(
 
     fun clearPlates() = manual(emptyList())
 
-    /** Hand-loaded plates stay on the new bar; a typed target is re-solved for it. */
     fun selectBar(next: Double): PlateLoadout {
         val moved = copy(bar = next)
         return manualPerSide?.let { moved.manual(it) } ?: moved
     }
 
-    /** Plates do not convert between units, so hand-loaded plates come off. */
     fun selectUnit(next: WeightUnit): PlateLoadout {
         if (next == unit) return this
         val reset = copy(unit = next, bar = PlateCalculator.bars(next).first())

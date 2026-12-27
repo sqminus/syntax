@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// The personal records a finished workout set, one display line per record.
 enum SummaryRecords {
   static func lines(
     exercises: [ExerciseRecord], priorBests: [String: ExerciseBests], unit: WeightUnit
@@ -16,7 +15,6 @@ enum SummaryRecords {
   }
 }
 
-/// Everything the receipt card prints. Built once so the card never reads the environment.
 struct WorkoutShareCardContent: Equatable {
   static let maxExercises = 6
 
@@ -43,7 +41,6 @@ struct WorkoutShareCardContent: Equatable {
   }
 }
 
-/// A receipt-style card: hairline rules, a stat grid, records, then the exercise list.
 struct WorkoutShareCardView: View {
   let content: WorkoutShareCardContent
   let scheme: ColorScheme
@@ -176,7 +173,7 @@ struct WorkoutShareCardView: View {
 }
 
 enum WorkoutShareCardRenderer {
-  /// Fixed Dynamic Type so the shared image looks the same from every phone.
+  // WHY: Fixed Dynamic Type so the shared image looks the same from every phone.
   @MainActor
   static func image(
     _ content: WorkoutShareCardContent, scheme: ColorScheme, scale: CGFloat = 3
@@ -191,7 +188,6 @@ enum WorkoutShareCardRenderer {
   }
 }
 
-/// The system share sheet for an already rendered image; nothing is uploaded by the app.
 struct ShareImageItem: Identifiable {
   let id = UUID()
   let image: UIImage

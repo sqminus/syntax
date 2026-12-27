@@ -92,7 +92,7 @@ enum VaultDeletion: Equatable, Sendable {
   case changed(Data, sha256: String)
 }
 
-/// A direct child of `folder` named `<something><suffix>`, contained in `root`.
+// INVARIANT: Must resolve to a direct child of folder with suffix, strictly contained in root.
 private func vaultFileURL(
   root: URL, relativePath: String, folder: String, suffix: String
 ) -> URL? {

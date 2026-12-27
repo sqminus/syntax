@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// Shared state connecting the focused set field to the docked gym numeric keypad.
 @MainActor
 @Observable
 final class GymKeypadState {

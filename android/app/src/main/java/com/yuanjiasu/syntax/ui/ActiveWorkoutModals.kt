@@ -18,7 +18,7 @@ import com.yuanjiasu.syntax.R
 import com.yuanjiasu.syntax.domain.Exercise
 import com.yuanjiasu.syntax.sdk.SetRecord
 
-/** What the exercise picker is open for. Replace names its target by id, so reordering can't retarget it. */
+// WHY: Replace names its target by id so reordering cannot retarget it.
 internal sealed interface ExercisePicker {
     data object Add : ExercisePicker
     data class Replace(val exerciseId: String) : ExercisePicker

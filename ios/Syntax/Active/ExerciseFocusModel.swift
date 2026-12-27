@@ -76,8 +76,6 @@ final class ExerciseFocusModel {
     ExerciseHistoryLookup.workingSetNumber(at: row, in: exercise, warmupAt: isWarmupDraft)
   }
 
-  /// An unlogged row's warmup flag lives in its overlay, since `UpcomingSetValues`
-  /// never inherits warmup from the active row.
   private func isWarmupDraft(at row: Int) -> Bool {
     overlays[row]?.warmup ?? false
   }

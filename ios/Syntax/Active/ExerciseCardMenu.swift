@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Card-level actions for logging, order, and exercise changes.
 struct ExerciseCardMenu<Editor: ExerciseEditing>: View {
   @ObservedObject var model: Editor
   let exercise: ExerciseRecord

@@ -7,7 +7,6 @@ import com.yuanjiasu.syntax.sdk.ScheduleStatusView
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/** Planned sessions and active goal deadlines on one calendar day. */
 data class PlanningDay(
     val planned: List<ScheduleEntryRecord> = emptyList(),
     val goals: List<GoalRecord> = emptyList(),
@@ -15,7 +14,6 @@ data class PlanningDay(
     val isEmpty get() = planned.isEmpty() && goals.isEmpty()
 }
 
-/** The training plan in `<vault>/schedule.md` and `<vault>/goals.md`. */
 data class VaultPlanning(
     val schedule: List<ScheduleEntryRecord> = emptyList(),
     val goals: List<GoalRecord> = emptyList(),
@@ -63,7 +61,6 @@ data class VaultPlanning(
     }
 }
 
-/** What one calendar cell shows: a logged workout, a planned session, a goal deadline. */
 data class CalendarDayState(val completed: Boolean, val planned: Boolean, val goalDeadline: Boolean) {
     val hasPlan get() = planned || goalDeadline
 }

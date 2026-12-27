@@ -6,7 +6,6 @@ enum HistoryDetailActionCopy {
   static let saveRoutine = String(localized: "Save routine")
 }
 
-/// Which visible actions a saved workout offers.
 struct HistoryDetailAvailability: Equatable {
   var canRepeat = false
   var canEdit = false
@@ -15,7 +14,6 @@ struct HistoryDetailAvailability: Equatable {
 
   var isEmpty: Bool { !(canRepeat || canEdit || canSaveRoutine || canDelete) }
 
-  /// Delete stays offered for read-only and unreadable files: removing them is the only fix.
   static func make(
     workout: HistoryWorkout?, repeats: Bool, edits: Bool, deletes: Bool
   ) -> HistoryDetailAvailability {
@@ -28,7 +26,6 @@ struct HistoryDetailAvailability: Equatable {
   }
 }
 
-/// Quick actions shown under the workout summary.
 struct HistoryDetailActionBar: View {
   let fileName: String
   let title: String

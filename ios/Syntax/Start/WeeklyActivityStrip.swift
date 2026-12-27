@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Monday-first week around today, marking days that have a workout heading.
 struct WeeklyActivity: Equatable {
   struct Day: Equatable, Identifiable {
     var dayKey: String = ""
@@ -13,9 +12,7 @@ struct WeeklyActivity: Equatable {
     var id: String { name }
   }
 
-  /// Month and year of today, as "NOV 2026".
   var month: String
-  /// Today's full date for VoiceOver, as "Sunday, Nov 29".
   var dateLabel: String
   var days: [Day]
 
@@ -206,7 +203,6 @@ struct TrainDayWorkoutsPresenter: ViewModifier {
   }
 }
 
-/// Shows the workout(s) logged on a day tapped in `WeeklyActivityStrip`.
 struct TrainDayWorkoutsSheet: View {
   let dayTitle: String
   let workouts: [HistoryWorkout]

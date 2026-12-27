@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The minimized workout: status dot, title and a live clock; the whole bar resumes.
 struct ActiveWorkoutMiniBar: View {
   @ObservedObject var model: ActiveWorkoutModel
   let resume: () -> Void
@@ -98,8 +97,6 @@ struct ActiveWorkoutMiniBar: View {
   }
 }
 
-/// Shows the mini-bar above the tab bar while a workout runs behind the cover.
-/// iOS 26.1 hosts it as the tab bar accessory; earlier systems inset each tab.
 struct ActiveMiniBarHost: ViewModifier {
   enum Placement { case tabView, tabContent }
 

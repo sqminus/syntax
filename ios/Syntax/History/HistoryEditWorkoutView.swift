@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Edits a finished workout in place.
 struct HistoryEditWorkoutView: View {
   @StateObject private var model: SavedWorkoutEditor
   let relativePath: String
@@ -17,7 +16,7 @@ struct HistoryEditWorkoutView: View {
   @State private var renameText = ""
   @State private var keypad = GymKeypadState()
 
-  /// One sheet slot for the screen and its cards, so presentations never race.
+  // WHY: One sheet slot for the screen and its cards so presentations never race.
   private enum Sheet: Identifiable {
     case adder
     case metadata

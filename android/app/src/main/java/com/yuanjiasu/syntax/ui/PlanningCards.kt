@@ -47,7 +47,6 @@ internal fun GoalBadge(title: String) {
     }
 }
 
-/** One calendar day: logged workouts, a planned `schedule.md` session, and goal deadlines. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PlanDaySheet(
@@ -110,7 +109,6 @@ internal fun GoalRow(goal: GoalRecord) {
     }
 }
 
-/** Active goals under the Stats calendar, so goals without a deadline stay visible too. */
 @Composable
 internal fun GoalsCard(goals: List<GoalRecord>) {
     SyntaxCard {

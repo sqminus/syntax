@@ -2,7 +2,6 @@ import Combine
 import SwiftUI
 import UIKit
 
-/// Hero card that steps through an exercise's poses, by hand or on a loop.
 private struct ExerciseFramePlayer: View {
   let frames: [UIImage]
 

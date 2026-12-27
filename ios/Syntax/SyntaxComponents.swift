@@ -16,7 +16,6 @@ struct SyntaxCardStyle: ViewModifier {
   }
 }
 
-/// Uppercase, tracked caption used above grouped content.
 struct SyntaxSectionLabel: View {
   let text: String
 
@@ -71,7 +70,6 @@ extension View {
     modifier(SyntaxCardStyle(padding: padding))
   }
 
-  /// Puts a tab's root content on the palette's base surface.
   func syntaxScreenBackground(_ scheme: ColorScheme) -> some View {
     background { DesignTokens.color(.surface0, scheme: scheme).ignoresSafeArea() }
   }
@@ -119,7 +117,6 @@ struct SyntaxSecondaryButtonStyle: ButtonStyle {
   }
 }
 
-/// Filter chip: ink fill when selected, quiet surface otherwise.
 struct SyntaxChipStyle: ButtonStyle {
   let isSelected: Bool
 
@@ -153,7 +150,7 @@ extension ButtonStyle where Self == SyntaxSecondaryButtonStyle {
   }
 }
 
-/// Self-drawn toolbar pill for Finish so iOS 26 never strips its fill or double-dims it.
+// WORKAROUND: Self-drawn toolbar pill for Finish so iOS 26 never strips its fill or double-dims it.
 struct SyntaxToolbarFinishButtonStyle: ButtonStyle {
   let enabled: Bool
 
@@ -190,7 +187,6 @@ extension ButtonStyle where Self == SyntaxChipStyle {
   }
 }
 
-/// Duration · Sets · Volume tiles with the same rhythm as the workout summary.
 struct SyntaxStatStrip: View {
   struct Item: Equatable, Identifiable {
     var label: String
@@ -240,7 +236,6 @@ struct SyntaxStatStrip: View {
   }
 }
 
-/// Compact icon-over-label button for visible quick-action rows.
 struct SyntaxQuickActionButtonStyle: ButtonStyle {
   var tone: DesignTokens.ColorName = .ink1
 
@@ -284,7 +279,6 @@ extension ButtonStyle where Self == SyntaxQuickActionButtonStyle {
   }
 }
 
-/// An evenly split row of quick actions, e.g. Repeat · Edit · Save Routine.
 struct SyntaxActionBar<Content: View>: View {
   @ViewBuilder let content: Content
 
@@ -301,8 +295,6 @@ struct SyntaxActionBar<Content: View>: View {
   }
 }
 
-/// Plain inline control that dims and shrinks slightly while pressed, so small targets
-/// such as set badges, checks and card pills still acknowledge the touch.
 struct SyntaxPressableButtonStyle: ButtonStyle {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 

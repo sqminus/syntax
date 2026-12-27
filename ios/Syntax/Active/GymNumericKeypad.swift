@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// Docked large-target numeric keypad for gym logging on iPhone and iPad.
 struct GymNumericKeypad: View {
   private static let keyHeight: CGFloat = 48
   private static let rowSpacing: CGFloat = DesignTokens.Spacing.xs

@@ -2,7 +2,6 @@ package com.yuanjiasu.syntax.domain
 
 import com.yuanjiasu.syntax.sdk.SetRecord
 
-/** RPE and a short note for one set, as the set sheet edits them. */
 data class SetAnnotation(val rpe: Double? = null, val note: String? = null) {
     val label: String?
         get() = listOfNotNull(rpe?.let { "RPE ${quantity(it)}" }, note).joinToString(" · ").ifEmpty { null }

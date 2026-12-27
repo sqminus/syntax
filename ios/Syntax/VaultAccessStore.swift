@@ -164,11 +164,6 @@ final class VaultAccessStore: ObservableObject {
     return true
   }
 
-  /// Reads the open vault through `VaultStore`. The screen does not decide
-  /// whether the folder exists and does not parse Markdown.
-  ///
-  /// With a workout index, routines and settings are inspected while the index
-  /// lists `workouts/`, so Train is ready before a large vault is counted.
   private func inspectOpen(_ url: URL, generation: Int) async {
     inspectionState = .scanning
     workoutIndex?.prefetch()

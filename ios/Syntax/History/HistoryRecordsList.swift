@@ -20,7 +20,6 @@ enum HistoryRecordsCopy {
   static let noMatches = String(localized: "No matching exercises.")
 }
 
-/// Strava-style underline tab bar switching History between Workouts and PRs.
 struct HistoryTabStrip: View {
   @Binding var selection: HistorySectionTab
 

@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The navigation-bar title block: workout name over a live clock and save state.
 struct WorkoutHeaderView: View {
   let title: String
   let startedAt: Date?
@@ -10,8 +9,6 @@ struct WorkoutHeaderView: View {
   @PaletteScheme private var colorScheme
   @Environment(\.horizontalSizeClass) private var sizeClass
 
-  /// The bar sizes a principal item to its text, so an uncapped title runs
-  /// under the minimize, menu and Finish buttons.
   static func maxTitleWidth(_ sizeClass: UserInterfaceSizeClass?) -> CGFloat {
     sizeClass == .regular ? 360 : 150
   }
@@ -79,8 +76,6 @@ struct WorkoutHeaderView: View {
     .foregroundStyle(DesignTokens.color(.ink2, scheme: colorScheme))
   }
 
-  /// The bar has room for a word; the full message shows above the cards.
-  /// A normal save stays quiet so the bar reads as a clock.
   static func barStatus(_ acknowledgement: EditAcknowledgement) -> String {
     switch acknowledgement {
     case .idle, .saved: ""
@@ -100,7 +95,6 @@ struct WorkoutHeaderView: View {
   }
 }
 
-/// Finish sits in the bar as the one prominent action; it never scrolls away.
 struct WorkoutFinishButton: View {
   let enabled: Bool
   let finish: () -> Void

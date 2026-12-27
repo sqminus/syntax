@@ -59,7 +59,6 @@ struct AddExerciseChip: View {
   }
 }
 
-/// One catalog exercise. `selected` is nil when a tap picks straight away.
 struct AddExerciseRow: View {
   let exercise: CatalogExercise
   let query: String

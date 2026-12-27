@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Works out the plates for one side of a barbell, from a target or from tapped plates.
-/// Nothing here is written to the vault.
 struct PlateCalculatorSheet: View {
   private let apply: ((PlateBreakdown) -> Void)?
   @State private var loadout: PlateLoadout
@@ -172,7 +170,6 @@ struct PlateCalculatorSheet: View {
   }
 }
 
-/// One chip per plate size; a tap loads that plate on each side.
 struct PlatePicker: View {
   let unit: WeightUnit
   let add: (Double) -> Void

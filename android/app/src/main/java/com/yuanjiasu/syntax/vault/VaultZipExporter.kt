@@ -11,10 +11,8 @@ import java.time.LocalDate
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-/** One vault file to archive: its vault-relative path and a way to open it. */
 class VaultZipEntry(val path: String, val open: () -> InputStream?)
 
-/** Writes the whole vault folder into a zip so it can be backed up or moved elsewhere. */
 object VaultZipExporter {
     const val EXPORT_DIRECTORY = "exports"
 

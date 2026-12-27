@@ -1,6 +1,5 @@
 import Foundation
 
-/// Owns only the revision and transient card state of a finished file.
 @MainActor
 final class SavedWorkoutEditor: ExerciseEditing {
   @Published private(set) var document: DocumentView?

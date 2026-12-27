@@ -4,7 +4,6 @@ struct UpNextCard: View {
   let file: NextWorkoutFile
   var goalTitle: String?
   let start: () -> Void
-  /// Nil for a `schedule.md` day: Clear only removes `next.md`.
   let clear: (() -> Void)?
   var onRoutineSaved: (String) -> Void = { _ in }
 
@@ -174,8 +173,6 @@ enum UpNextCopy {
   }
 }
 
-/// Reloads `next.md` when Train appears, the vault changes, a workout ends, or
-/// the app returns from Shortcuts.
 struct UpNextLoader: ViewModifier {
   let store: UpNextStore
   let vaultURL: URL?

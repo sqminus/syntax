@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Picks exercises for the session. Adding collects a selection for one batch;
-/// replacing picks the single tapped name.
 struct AddExerciseSheet: View {
   @Binding var query: String
   var replacing: String? = nil
@@ -196,7 +194,6 @@ struct AddExerciseSheet: View {
     }
   }
 
-  /// A typed name joins whatever is already selected in the same batch.
   private func typedButton(_ name: String) -> some View {
     Button("Add '\(name)'") {
       pick(selection.filter { $0 != name } + [name])

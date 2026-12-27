@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// Rows that make the vault usable by an AI coach: status, the MCP config and `coach.md`.
 struct SettingsVaultAIRows: View {
   let vaultURL: URL?
   let inspectionState: VaultInspectionState
@@ -95,7 +94,6 @@ enum VaultAIText {
   }
 }
 
-/// A plain editor for `coach.md`. Saving never overwrites a version changed elsewhere.
 struct CoachFileSheet: View {
   let file: CoachFile
 

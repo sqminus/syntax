@@ -7,7 +7,6 @@ enum RestClock {
   }
 }
 
-/// Rest countdown pinned above the home indicator while a rest is running.
 struct RestTimerBar: View {
   let deadline: Date
   let totalSeconds: Int

@@ -183,14 +183,11 @@ struct SettingsScreen: View {
     }
   }
 
-  /// Anything other than authorized turns the toggle back off, so it never
-  /// claims workouts are being copied, and the footer says why.
   private func authorizeHealth() async {
     let outcome = await HealthKitWorkoutWriter.shared.requestAuthorization()
     apply(outcome)
   }
 
-  /// Permission can be revoked or granted in Apple Health while the app is backgrounded.
   private func syncHealthToggle() {
     guard healthKit || healthProblem == .denied else { return }
     guard let outcome = HealthKitWorkoutWriter.shared.currentAuthorization() else {
@@ -290,7 +287,6 @@ struct SettingsScreen: View {
     }
   }
 
-  /// Keeps a rest saved before these choices existed selectable.
   private var restChoices: [Int] {
     RestChoice.seconds.contains(restSeconds)
       ? RestChoice.seconds : (RestChoice.seconds + [restSeconds]).sorted()
@@ -303,7 +299,6 @@ struct SettingsScreen: View {
   }
 }
 
-/// Label beside a segmented picker, or above it once Dynamic Type leaves no room for both.
 struct SettingsSegmentedRow<Control: View>: View {
   let title: String
   @ViewBuilder let control: () -> Control

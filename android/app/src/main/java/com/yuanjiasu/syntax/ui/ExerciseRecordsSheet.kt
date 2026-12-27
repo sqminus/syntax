@@ -22,7 +22,6 @@ internal object ExerciseRecordsCopy {
     const val MENU = "Exercise & PRs"
 }
 
-/** Best set, progression and recent sessions for the exercise being logged. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ExerciseRecordsSheet(model: SyntaxViewModel, exercise: Exercise, dismiss: () -> Unit) {

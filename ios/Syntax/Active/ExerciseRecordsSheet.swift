@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// What the mid-workout records sheet shows for one exercise, catalog or ad hoc.
 struct ExerciseRecordsSummary: Equatable, Sendable {
   static let recentLimit = 5
 
@@ -17,7 +16,6 @@ struct ExerciseRecordsSummary: Equatable, Sendable {
   }
 }
 
-/// Best set and recent sessions for the exercise being logged.
 struct ExerciseRecordsSheet: View {
   let name: String
   var history: ExerciseHistoryIndex

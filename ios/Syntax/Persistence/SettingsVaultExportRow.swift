@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Settings row that zips the open vault and hands it to the share sheet.
 struct SettingsVaultExportRow: View {
   let vaultURL: URL?
 

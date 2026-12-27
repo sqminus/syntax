@@ -18,7 +18,6 @@ struct HistoryPlanDayRoute: Hashable {
   }
 }
 
-/// One calendar day: logged workouts, planned `schedule.md` sessions, and `goals.md` deadlines.
 struct HistoryPlanDayView: View {
   let route: HistoryPlanDayRoute
 

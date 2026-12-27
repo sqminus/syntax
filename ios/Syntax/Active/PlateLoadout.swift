@@ -6,7 +6,6 @@ struct PlateLoadout: Equatable {
   private(set) var unit: WeightUnit
   private(set) var bar: Double
   private(set) var weightText: String
-  /// Non-nil once the lifter loads plates by hand; the text then mirrors the total.
   private(set) var manualPerSide: [Double]?
 
   init(initialWeight: Double?, unit: WeightUnit) {
@@ -33,7 +32,6 @@ struct PlateLoadout: Equatable {
     manualPerSide = nil
   }
 
-  /// Adds one plate to each side, starting from whatever is on the bar now.
   mutating func addPlate(_ plate: Double) {
     guard plate > 0 else { return }
     let current = breakdown?.perSide ?? []
@@ -42,7 +40,6 @@ struct PlateLoadout: Equatable {
     setManual(next)
   }
 
-  /// Takes the plate at `index` (heaviest first) off each side.
   mutating func removePlate(at index: Int) {
     var current = breakdown?.perSide ?? []
     guard current.indices.contains(index) else { return }
@@ -54,13 +51,11 @@ struct PlateLoadout: Equatable {
     setManual([])
   }
 
-  /// Hand-loaded plates stay on the new bar; a typed target is re-solved for it.
   mutating func selectBar(_ next: Double) {
     bar = next
     if let manualPerSide { setManual(manualPerSide) }
   }
 
-  /// Plates do not convert between units, so hand-loaded plates come off.
   mutating func selectUnit(_ next: WeightUnit) {
     guard next != unit else { return }
     unit = next

@@ -134,5 +134,5 @@ private struct CatalogFile: Codable {
   var exercises: [CatalogExercise]
 }
 
-/// `Bundle(for:)` only resolves the app target when it is given a type from that target.
+// WHY: Bundle(for:) only resolves the app target when given a type from that target.
 private final class CatalogAnchor {}

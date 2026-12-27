@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Form guide for the exercise being logged: poses, what it trains, and recent sessions.
 struct ExerciseGuideSheet: View {
   let name: String
   var history: ExerciseHistoryIndex
@@ -74,7 +73,6 @@ struct ExerciseGuideSheet: View {
   }
 }
 
-/// Recent sessions shown in the guide; fewer than the Library so the sheet stays short.
 enum ExerciseGuideHistory {
   static let limit = 5
 
@@ -89,7 +87,6 @@ enum ExerciseGuideHistory {
   }
 }
 
-/// Muscle group and equipment as quiet tiles tinted by the exercise category.
 private struct ExerciseGuideBadges: View {
   let exercise: CatalogExercise
 

@@ -86,8 +86,7 @@ extension ActiveWorkoutModel {
     return await renameWorkoutInTurn(to: suggested)
   }
 
-  /// Runs after the vault save is confirmed, so neither integration can block
-  /// or undo that save.
+  // WHY: Runs after the vault save is confirmed so neither integration can block or undo that save.
   private func finishIntegrations(exercises: [ExerciseRecord], endedAt: Date) {
     let sessionId = session?.activityID.uuidString
     let watchWorkoutId = sessionId.flatMap { WatchHealthOwnership.shared.workoutId(for: $0) }

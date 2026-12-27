@@ -6,7 +6,6 @@ enum HistoryDetailHeaderCopy {
   static let volume = "Volume"
 }
 
-/// Working-set totals for one saved workout, with volume kept in the unit each set was logged in.
 struct HistoryDetailSummary: Equatable {
   var durationMinutes = 0
   var rawDuration = ""
@@ -52,7 +51,6 @@ struct HistoryDetailSummary: Equatable {
     return minutes == 0 ? "\(hours)h" : "\(hours)h \(minutes)m"
   }
 
-  /// Duration only when the file records one; volume only when something was lifted.
   func items(unit: WeightUnit) -> [SyntaxStatStrip.Item] {
     var items: [SyntaxStatStrip.Item] = []
     if !durationText.isEmpty {
@@ -70,7 +68,6 @@ struct HistoryDetailSummary: Equatable {
   }
 }
 
-/// Duration · Sets · Volume tiles at the top of a saved workout.
 struct HistoryDetailHeader: View {
   let summary: HistoryDetailSummary
 

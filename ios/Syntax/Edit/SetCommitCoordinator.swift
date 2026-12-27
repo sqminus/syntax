@@ -400,7 +400,7 @@ actor SetCommitCoordinator {
     }
   }
 
-  /// Saved is allowed only when this coordinated read matches the candidate.
+  // INVARIANT: Saved is allowed only when this coordinated read matches the candidate.
   private func outcomeFromFile(
     _ entry: RecoveryJournalEntry,
     vaultKey: String,
@@ -431,7 +431,7 @@ actor SetCommitCoordinator {
     }
   }
 
-  /// Removes a journal entry. Failure stays failed and does not count as saved.
+  // INVARIANT: Removing a journal entry that fails stays failed and does not count as saved.
   private func remove(
     _ commandID: UUID,
     vaultKey: String,
@@ -492,7 +492,6 @@ actor SetCommitCoordinator {
     rank(next) >= rank(current) ? next : current
   }
 
-  /// Release builds do not consult the hook.
   private func tripped(_ boundary: CommitFaultBoundary) -> CommitFault? {
     #if DEBUG
       return faults?.fault(at: boundary)

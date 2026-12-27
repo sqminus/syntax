@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Up Next on Train: `next.md` when present, otherwise the next planned `schedule.md` day.
 struct TrainUpNextSection: View {
   let store: UpNextStore
   let vaultURL: URL?

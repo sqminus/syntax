@@ -58,7 +58,6 @@ class SetPropagationAndSmoothnessTest {
             target = if (weight.isNotEmpty()) "${count}x$reps @ ${weight}kg" else "${count}x$reps",
         )
 
-    // Case 1: Prescribed live edit propagates (3x10 @ 60kg: edit Set 1 weight to 70 -> Sets 2 & 3 = 70kg x 10)
     @Test fun case1PrescribedLiveEditPropagates() {
         val base = prescribedDraft(weight = "60", reps = "10", count = 3)
         val edited = base.copy(
@@ -77,7 +76,6 @@ class SetPropagationAndSmoothnessTest {
         assertEquals("10", row2.second)
     }
 
-    // Case 2: Logged set overrides prescription with zero jump on log
     @Test fun case2LoggedSetOverridesPrescriptionZeroJump() {
         requireNativeSdk()
         val journal = RecoveryJournal(logs, sdk, drafts)
@@ -112,7 +110,6 @@ class SetPropagationAndSmoothnessTest {
         assertEquals("8", afterSet3.second)
     }
 
-    // Case 3: Reps-only prescription + history (3x10, previous 80kg x 8)
     @Test fun case3RepsOnlyPrescriptionWithHistory() {
         val draft = prescribedDraft(weight = "", reps = "10", count = 3)
         val history = listOf(loadSet(weight = 80.0, reps = 8u))
@@ -134,7 +131,6 @@ class SetPropagationAndSmoothnessTest {
         assertEquals("12", afterSet3.second)
     }
 
-    // Case 4: Explicit upcoming edit pinned per-field before and after logging Set 1
     @Test fun case4ExplicitUpcomingEditPinnedPerField() {
         val base = prescribedDraft(weight = "60", reps = "10", count = 3)
         val edited = base.copy(
@@ -161,7 +157,6 @@ class SetPropagationAndSmoothnessTest {
         assertEquals("8", set3After.second)
     }
 
-    // Case 5: Warmup isolation (warmup Set 1 never propagates; working Set 1 never overwrites warmup Set 3)
     @Test fun case5WarmupIsolation() {
         val base = prescribedDraft(weight = "60", reps = "10", count = 3)
         val warmupFirst = base.copy(
@@ -191,7 +186,6 @@ class SetPropagationAndSmoothnessTest {
         assertEquals("6", resolvedSet3.second)
     }
 
-    // Case 6: Per-row massUnit propagation and pinning on Android
     @Test fun case6MassUnitPropagationAndPinning() {
         val base = prescribedDraft(weight = "60", reps = "10", count = 3)
         val edited = base.copy(
@@ -209,7 +203,6 @@ class SetPropagationAndSmoothnessTest {
         assertEquals("50", row2.first)
     }
 
-    // Case 7: Clear active field to "" keeps active row "" without blanking upcoming sets; retyping propagates
     @Test fun case7EmptyFieldNonClobber() {
         val base = prescribedDraft(weight = "60", reps = "10", count = 3)
         val cleared = base.copy(
@@ -234,7 +227,6 @@ class SetPropagationAndSmoothnessTest {
         assertEquals("72.5", retyped.resolveRow(2, emptyList(), emptyList(), WeightUnit.Kg).first)
     }
 
-    // Case 9: Burst coalescing (20 rapid draft edits within 100ms -> <= 1 disk write after debounce, final value persisted)
     @Test fun case9BurstCoalescingWritesAtMostOnce() = runBlocking {
         requireNativeSdk()
         val journal = RecoveryJournal(logs, sdk, drafts)
@@ -265,7 +257,6 @@ class SetPropagationAndSmoothnessTest {
         }
     }
 
-    // Case 10: No stale overwrite race (draft edit to 70, immediate log at 75 before debounce -> logged 75 wins)
     @Test fun case10NoStaleOverwriteRace() = runBlocking {
         requireNativeSdk()
         val journal = RecoveryJournal(logs, sdk, drafts)
@@ -299,7 +290,6 @@ class SetPropagationAndSmoothnessTest {
         }
     }
 
-    // Case 11: Background/terminate flush persists immediately before debounce
     @Test fun case11BackgroundFlushPersistsImmediately() {
         requireNativeSdk()
         val journal = RecoveryJournal(logs, sdk, drafts)
@@ -324,7 +314,6 @@ class SetPropagationAndSmoothnessTest {
         }
     }
 
-    // Case 14: Android non-blocking log (burst of 20 draft schedules + immediate log does not contend on queue and persists cleanly)
     @Test fun case14BurstDraftEditsDoNotBlockLog() = runBlocking {
         requireNativeSdk()
         val journal = RecoveryJournal(logs, sdk, drafts)
@@ -346,7 +335,6 @@ class SetPropagationAndSmoothnessTest {
                 }
                 coordinator.schedule(workout)
             }
-            // Immediate log acquires queue without waiting on 20 sequential disk writes
             val logged = queue.withLock {
                 val next = editor.log(workout, 0, rowId, WeightUnit.Kg, loggedAt = { now })
                 coordinator.withStructuralWrite { repo.active.checkpoint(workout, next) }

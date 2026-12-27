@@ -110,7 +110,6 @@ internal fun SetRows(
     }
 }
 
-/** The set the RPE and note sheet is editing: a logged set, or a draft row by id. */
 private data class SetNoteTarget(
     val ordinal: Int, val initial: SetAnnotation, val logged: SetRecord? = null, val draft: String? = null,
 )

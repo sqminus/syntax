@@ -42,6 +42,13 @@ jobs:
           exit $status
       - run: bash scripts/check-community.sh
       - run: python3 scripts/localize.py --check
+      - run: python3 scripts/test_check_comments.py
+      - name: Check added comments
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 scripts/check-comments.py --base "$BASE" --head "$HEAD"
       - name: Select builds from the PR merge diff
         id: paths
         if: github.event_name == 'pull_request'

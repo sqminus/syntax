@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Training category behind each exercise's fallback badge colour.
 enum ExerciseCategory: Equatable {
   case push
   case pull

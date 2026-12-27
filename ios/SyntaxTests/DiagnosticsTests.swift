@@ -415,7 +415,6 @@ final class DiagnosticsTests: XCTestCase {
     return values
   }
 
-  /// Nearest rank. For n=50, p50 is index 24 and p95 is index 47.
   private static func percentile(_ samples: [Double], _ percent: Double) -> Double {
     let sorted = samples.sorted()
     let rank = Int((percent / 100 * Double(sorted.count)).rounded(.up)) - 1

@@ -167,7 +167,6 @@ extension RoutineFile {
     return line.dropFirst(bulletPrefix.count)
   }
 
-  /// A line that is not a name and a whole number is skipped, so one typo keeps the rest.
   private static func target(_ line: String) -> RoutineTarget? {
     guard let body = bulletBody(line), let colon = body.lastIndex(of: ":") else { return nil }
     let muscle = body[..<colon].trimmingCharacters(in: .whitespaces)

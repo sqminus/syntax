@@ -1,19 +1,15 @@
 import Foundation
 
-/// How a target barbell weight splits into plates on each side.
 struct PlateBreakdown: Equatable {
   enum Fit: Equatable {
     case exact
-    /// Target minus the loaded bar, in the same unit; always positive.
     case remainder(Double)
-    /// The target is at or under the empty bar, so no plates go on.
     case barOnly
   }
 
   var target: Double
   var bar: Double
   var unit: WeightUnit
-  /// Heaviest first, one entry per plate on a single side.
   var perSide: [Double]
   var fit: Fit
 
@@ -67,7 +63,6 @@ enum PlateCalculator {
     return PlateBreakdown(target: target, bar: bar, unit: unit, perSide: perSide, fit: fit)
   }
 
-  /// Parses what the lifter typed; accepts a comma decimal separator.
   static func parse(_ text: String) -> Double? {
     let cleaned = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
     guard let value = Double(cleaned), value >= 0, value <= maxTarget else { return nil }
@@ -88,7 +83,6 @@ enum PlateCalculator {
   }
 }
 
-/// Where the calculator starts: the exercise's last logged weight, else the preferred unit.
 enum PlateCalculatorSeed {
   static func isBarbellLoad(_ exercise: ExerciseRecord) -> Bool {
     guard !FocusExerciseKind.isCardio(exercise), !FocusExerciseKind.isTimedOnly(exercise) else {

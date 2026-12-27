@@ -85,7 +85,6 @@ extension ActiveWorkoutModel {
     await queue.turn.release()
   }
 
-  /// Opens the card's set table and adds a row through its focus model.
   func requestAddSet(for index: UInt32) {
     showExercise(index)
     pendingAddSet = index

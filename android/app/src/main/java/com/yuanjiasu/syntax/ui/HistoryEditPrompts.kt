@@ -105,7 +105,6 @@ private fun AddSavedSet(
     }
 }
 
-/** A blank set of [mode]; the add dialog reads its fields and distance unit from it. */
 private fun templateSet(mode: SetMode): SetRecord {
     val body = when (mode) {
         SetMode.Strength -> SetBodyView.Load(0.0, SetUnitView.KG, false, 1u)
