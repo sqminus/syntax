@@ -10,11 +10,13 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/syntax-fitness/id6759859329">App Store</a> ·
-  <a href="https://github.com/sqminus/syntax-site/releases/download/v2.0.1/syntax-2.0.1.apk">Android APK (beta)</a> ·
+  <a href="https://github.com/sqminus/syntax-site/releases/download/v2.0.1/syntax-2.0.1.apk">Android APK 2.0.1 (beta)</a> ·
   <a href="https://syntax.fitness">syntax.fitness</a> ·
   <a href="ARCHITECTURE.md">Architecture</a> ·
   <a href="#build-and-contribute">Build</a>
 </p>
+
+<!-- WHY: waiting on owner -->
 
 <p align="center">
   <sub>iOS · iPadOS · watchOS · Android · Offline-first · Apache-2.0</sub>
@@ -70,7 +72,7 @@ English is the baseline language, with a Simplified Chinese (`zh-Hans`) preview 
 ## Install
 
 - **iOS, iPadOS, and watchOS:** Download from the [App Store](https://apps.apple.com/app/syntax-fitness/id6759859329).
-- **Android (beta):** Download the [direct APK (v2.0.1)](https://github.com/sqminus/syntax-site/releases/download/v2.0.1/syntax-2.0.1.apk), or build from source below.
+- **Android (beta):** The newest APK published for download is [2.0.1](https://github.com/sqminus/syntax-site/releases/download/v2.0.1/syntax-2.0.1.apk). Releases in this repository have no APK yet. For 2.0.5, [build from source](#build-and-contribute).
 
 ## Build and contribute
 
